@@ -403,14 +403,14 @@ opacity: 1;
     .like-btn {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 4px;
       background: none;
       border: 1px solid var(--border2);
       color: var(--t2);
       cursor: pointer;
       font-size: 13px;
       font-weight: 600;
-      padding: 9px 18px;
+      padding: 6px 8px 6px 16px;
       border-radius: 22px;
       font-family: inherit;
       transition: border-color 0.15s, color 0.15s, background 0.15s, transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
@@ -425,6 +425,23 @@ opacity: 1;
       fill: currentColor;
       transition: transform 0.25s cubic-bezier(0.34,1.7,0.64,1);
     }
+    .like-btn button {
+      background: none;
+      border: none;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      padding: 0;
+      display: flex;
+      align-items: center;
+    }
+    #likeCount {
+      min-width: 32px;
+      min-height: 32px;
+      justify-content: center;
+      padding: 0 8px;
+    }
+    #likeList { max-height: 50vh; overflow-y: auto; }
     /* ─── DELETE BTN ─── */
     .delete-btn {
       background: transparent;
@@ -1287,6 +1304,20 @@ opacity: 1;
     </div>
   </div>
 
+  <div class="modal" id="likeModal">
+    <div class="modal-content">
+      <button class="modal-close-btn" type="button" onclick="closeLikes()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+          <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <div class="modal-header">
+        <div class="modal-title">좋아요 <span id="likeModalCount">0</span></div>
+      </div>
+      <div id="likeList"></div>
+    </div>
+  </div>
+
   <div class="modal" id="accessInfoModal">
     <div class="modal-content">
       <button class="modal-close-btn" onclick="closeInfoModal()">
@@ -1736,8 +1767,8 @@ window.toggleSearchPanel = function() {
           return;
         }
         
-        // 작성자 ID 또는 작성자 닉네임(author)이 현재 로그인 유저와 맞는지 철저하게 비교
-        const isAuthor = (activeUser.id === post.author_id) || (activeUser.nickname === post.author);
+        // 작성자 ID가 현재 로그인 유저와 맞는지 철저하게 비교
+        const isAuthor = activeUser.id === post.author_id;
         
         if (!isAuthor) {
           window.location.href = '403.html';
@@ -1745,8 +1776,9 @@ window.toggleSearchPanel = function() {
         }
       }
 
-      const authorProfileImage = await getProfileImage(post.author_id);
-      currentPost = { ...post, author_profile_image: authorProfileImage };
+      const authorRows = await api(`/users?id=eq.${post.author_id}&select=nickname,profile_image`).catch(() => []);
+      const authorUser = authorRows?.[0] || null;
+      currentPost = { ...post, author_profile_image: authorUser?.profile_image || null, author_name: authorUser?.nickname || post.author };
       displayPost(currentPost, postId);
       loadLikes(postId);
     } catch (e) {
@@ -1760,22 +1792,22 @@ window.toggleSearchPanel = function() {
     const timeStr = new Date(post.created_at).toLocaleString('ko-KR', {
       year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit'
     });
-    const isVerified = ["JBJB", "진정오"].includes(post.author);
+    const authorName = post.author_name || post.author;
+    const isVerified = ["JBJB", "진정오"].includes(post.author_id);
     const canDelete = currentUser && (
-      currentUser.nickname === post.author ||
       currentUser.id === post.author_id ||
-      (currentUser.nickname === "JBJB" && currentUser.isVerified)
+      (currentUser.isVerified && ["JBJB", "진정오"].includes(currentUser.id))
     );
     
     // 작성자 스토리 상태 확인 후 HTML 구성
     const hasStory = recentStoryAuthors.has(post.author_id);
-    let avatarInnerHtml = post.author ? post.author[0].toUpperCase() : '?';
+    let avatarInnerHtml = authorName ? authorName[0].toUpperCase() : '?';
     
     if (post.author_profile_image) {
       const url = post.author_profile_image.includes('?')
         ? `${post.author_profile_image}&v=${Date.now()}`
         : `${post.author_profile_image}?v=${Date.now()}`;
-      avatarInnerHtml = `<img src="${escapeHtml(url)}" alt="${escapeHtml(post.author)}">`;
+      avatarInnerHtml = `<img src="${escapeHtml(url)}" alt="${escapeHtml(authorName)}">`;
     }
     
     const avatarHTML = `<div class="story-ring-wrapper ${hasStory ? 'has-story' : ''}"><div class="author-avatar">${avatarInnerHtml}</div></div>`;
@@ -1803,11 +1835,11 @@ window.toggleSearchPanel = function() {
     contentDiv.innerHTML = `
       <div class="post-detail-card">
         <div class="post-detail-header">
-          <div class="author-info" data-uid="${escapeHtml(String(post.author_id))}" data-nick="${escapeHtml(post.author)}" onclick="goToProfile(this.dataset.uid, this.dataset.nick)">
+          <div class="author-info" data-uid="${escapeHtml(String(post.author_id))}" data-nick="${escapeHtml(authorName)}" onclick="goToProfile(this.dataset.uid, this.dataset.nick)">
             ${avatarHTML}
             <div class="author-details">
               <div class="author-name">
-                ${escapeHtml(post.author)}
+                ${escapeHtml(authorName)}
                 ${isVerified ? '<span class="admin-badge">관리자</span>' : ''}
                 ${SharerCategory.badge(post)}
               </div>
@@ -1820,12 +1852,14 @@ window.toggleSearchPanel = function() {
               <span>${accessText}</span>
             </div>
             
-            <button class="like-btn" id="likeBtn" onclick="toggleLike()">
-              <svg class="like-heart" viewBox="0 0 2300 2300" xmlns="http://www.w3.org/2000/svg">
-                <path fill="currentColor" d="M 2169.75708 1273.707397 C 2082.986328 1435.051758 1959.814697 1592.116455 1800.239746 1744.902832 C 1640.756348 1897.699951 1451.88208 2043.705688 1233.619141 2182.920898 C 1220.223145 2191.470215 1206.115234 2198.850586 1191.452637 2204.979248 C 1165.430908 2218.340332 1134.569092 2218.340332 1108.547363 2204.979248 C 1093.884766 2198.850586 1079.776855 2191.470215 1066.380859 2182.920898 C 848.148438 2043.693726 659.267578 1897.687988 499.74292 1744.902832 C 340.21582 1592.116455 217.04187 1435.051758 130.216797 1273.707397 C 43.415771 1112.370728 0 944.232666 0 779.5177 C 0 642.959229 28.581055 527.005981 85.715088 421.457642 C 139.349243 319.653564 219.24231 234.056396 317.106201 173.547607 C 414.637207 113.417725 527.301025 82.374756 641.860352 84.066162 C 755.30127 84.066162 858.310303 112.998535 943.981934 171.086914 C 1030.09082 228.040771 1100.847168 305.330322 1150 396.127686 C 1199.152832 305.330322 1269.90918 228.040771 1356.018066 171.086914 C 1441.689697 112.998535 1544.744385 84.066162 1658.139648 84.066162 C 1772.703369 82.367188 1885.371582 113.411133 1982.904785 173.547607 C 2080.76001 234.048828 2160.637695 319.64917 2214.239258 421.457642 C 2271.384033 527.005981 2300 642.959229 2300 779.5177 C 2300 944.232666 2256.584229 1112.370728 2169.75708 1273.707397 Z"/>
-              </svg>
-              <span id="likeCount">0</span>
-            </button>
+            <div class="like-btn" id="likeBtn">
+              <button type="button" id="likeHeart" onclick="toggleLike()">
+                <svg class="like-heart" viewBox="0 0 2300 2300" xmlns="http://www.w3.org/2000/svg">
+                  <path fill="currentColor" d="M 2169.75708 1273.707397 C 2082.986328 1435.051758 1959.814697 1592.116455 1800.239746 1744.902832 C 1640.756348 1897.699951 1451.88208 2043.705688 1233.619141 2182.920898 C 1220.223145 2191.470215 1206.115234 2198.850586 1191.452637 2204.979248 C 1165.430908 2218.340332 1134.569092 2218.340332 1108.547363 2204.979248 C 1093.884766 2198.850586 1079.776855 2191.470215 1066.380859 2182.920898 C 848.148438 2043.693726 659.267578 1897.687988 499.74292 1744.902832 C 340.21582 1592.116455 217.04187 1435.051758 130.216797 1273.707397 C 43.415771 1112.370728 0 944.232666 0 779.5177 C 0 642.959229 28.581055 527.005981 85.715088 421.457642 C 139.349243 319.653564 219.24231 234.056396 317.106201 173.547607 C 414.637207 113.417725 527.301025 82.374756 641.860352 84.066162 C 755.30127 84.066162 858.310303 112.998535 943.981934 171.086914 C 1030.09082 228.040771 1100.847168 305.330322 1150 396.127686 C 1199.152832 305.330322 1269.90918 228.040771 1356.018066 171.086914 C 1441.689697 112.998535 1544.744385 84.066162 1658.139648 84.066162 C 1772.703369 82.367188 1885.371582 113.411133 1982.904785 173.547607 C 2080.76001 234.048828 2160.637695 319.64917 2214.239258 421.457642 C 2271.384033 527.005981 2300 642.959229 2300 779.5177 C 2300 944.232666 2256.584229 1112.370728 2169.75708 1273.707397 Z"/>
+                </svg>
+              </button>
+              <button type="button" id="likeCount" onclick="openLikes()">0</button>
+            </div>
             ${canDelete ? `<button class="delete-btn" onclick="openDeleteModal('${postId}')">삭제</button>` : ''}
           </div>
         </div>
@@ -1919,9 +1953,10 @@ window.toggleSearchPanel = function() {
     if (!currentPost) return;
 
     const btn = document.getElementById('likeBtn');
+    const heart = document.getElementById('likeHeart');
     const countEl = document.getElementById('likeCount');
-    if (!btn || btn.classList.contains('sharer-busy') || btn.classList.contains('sharer-done')) return;
-    window.SharerBusy?.(btn, true);
+    if (!btn || !heart || heart.classList.contains('sharer-busy') || heart.classList.contains('sharer-done')) return;
+    window.SharerBusy?.(heart, true);
     let ok = false;
     try {
       const [likeRecords, likeCountResult] = await Promise.all([
@@ -1969,7 +2004,7 @@ window.toggleSearchPanel = function() {
         countEl.textContent = Math.max(0, countRes?.[0]?.count || 0);
       } catch (recoveryErr) { console.error("복구 실패:", recoveryErr); }
     } finally {
-      window.SharerBusy?.(btn, false, ok);
+      window.SharerBusy?.(heart, false, ok);
     }
   };
 
@@ -1980,19 +2015,19 @@ window.toggleSearchPanel = function() {
     }
     try {
       const comments = await api(`/comments?post_id=eq.${postId}&select=*&order=created_at.desc`);
-      const userIds = [...new Set(comments.map(c => c.user_id))];
-      const profileImages = {};
+      const userIds = [...new Set(comments.map(c => c.user_id).filter(Boolean))];
+      const userMap = {};
       
-      await Promise.all(userIds.map(async (uid) => {
-        const img = await getProfileImage(uid);
-        if (img) profileImages[uid] = img;
-      }));
+      if (userIds.length) {
+        const users = await api(`/users?id=in.(${userIds.map(encodeURIComponent).join(',')})&select=id,nickname,profile_image`).catch(() => []);
+        (users || []).forEach(u => { userMap[u.id] = u; });
+      }
       
-      displayComments(comments || [], profileImages);
+      displayComments(comments || [], userMap);
     } catch (e) { console.error('댓글 로드 오류:', e); }
   }
 
-  function displayComments(comments, profileImages = {}) {
+  function displayComments(comments, userMap = {}) {
     const list = document.getElementById('commentList');
     list.innerHTML = '';
     
@@ -2019,12 +2054,14 @@ window.toggleSearchPanel = function() {
     
     // 댓글 및 답글 프로필에 렌더링 시 스토리 테두리 링을 포함시킵니다.
     function renderAvatar(userName, userId) {
-      let avatarInner = userName ? userName[0].toUpperCase() : '?';
-      if (profileImages[userId]) {
-        const url = profileImages[userId].includes('?')
-          ? `${profileImages[userId]}&v=${Date.now()}`
-          : `${profileImages[userId]}?v=${Date.now()}`;
-        avatarInner = `<img src="${escapeHtml(url)}" alt="${escapeHtml(userName)}">`;
+      const resolvedName = userMap[userId]?.nickname || userName;
+      let avatarInner = resolvedName ? resolvedName[0].toUpperCase() : '?';
+      const profileImage = userMap[userId]?.profile_image;
+      if (profileImage) {
+        const url = profileImage.includes('?')
+          ? `${profileImage}&v=${Date.now()}`
+          : `${profileImage}?v=${Date.now()}`;
+        avatarInner = `<img src="${escapeHtml(url)}" alt="${escapeHtml(resolvedName)}">`;
       }
       const hasStory = recentStoryAuthors.has(userId);
       return `<div class="story-ring-wrapper ${hasStory ? 'has-story' : ''}"><div class="comment-avatar">${avatarInner}</div></div>`;
@@ -2035,8 +2072,9 @@ window.toggleSearchPanel = function() {
       const date = new Date(c.created_at).toLocaleString('ko-KR', {
         year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit'
       });
-      const isVerified = ["JBJB", "진정오"].includes(c.user_name);
-      const avatarContent = renderAvatar(c.user_name, c.user_id);
+      const commentName = userMap[c.user_id]?.nickname || c.user_name;
+      const isVerified = ["JBJB", "진정오"].includes(c.user_id);
+      const avatarContent = renderAvatar(commentName, c.user_id);
       const linkedText = parseMarkdown(c.text);
       const replyCount = (repliesByParent[c.id] || []).length;
       const hasReplies = replyCount > 0;
@@ -2070,17 +2108,18 @@ window.toggleSearchPanel = function() {
             const rDate = new Date(r.created_at).toLocaleString('ko-KR', {
               year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit'
             });
-            const rIsVerified = ["JBJB", "진정오"].includes(r.user_name);
-            const rAvatarContent = renderAvatar(r.user_name, r.user_id);
+            const rCommentName = userMap[r.user_id]?.nickname || r.user_name;
+            const rIsVerified = ["JBJB", "진정오"].includes(r.user_id);
+            const rAvatarContent = renderAvatar(rCommentName, r.user_id);
             const rLinkedText = parseMarkdown(r.text);
 
             return `
               <div class="reply-item">
                 <div class="comment-header">
-                  <div class="comment-author-wrapper" data-uid="${escapeHtml(String(r.user_id))}" data-nick="${escapeHtml(r.user_name)}" onclick="goToProfile(this.dataset.uid, this.dataset.nick)">
+                  <div class="comment-author-wrapper" data-uid="${escapeHtml(String(r.user_id))}" data-nick="${escapeHtml(rCommentName)}" onclick="goToProfile(this.dataset.uid, this.dataset.nick)">
                     ${rAvatarContent}
                     <span class="comment-author">
-                      ${escapeHtml(r.user_name)}
+                      ${escapeHtml(rCommentName)}
                       ${rIsVerified ? '<span class="admin-badge">관리자</span>' : ''}
                     </span>
                   </div>
@@ -2096,10 +2135,10 @@ window.toggleSearchPanel = function() {
       
       return `
         <div class="comment-header">
-          <div class="comment-author-wrapper" data-uid="${escapeHtml(String(c.user_id))}" data-nick="${escapeHtml(c.user_name)}" onclick="goToProfile(this.dataset.uid, this.dataset.nick)">
+          <div class="comment-author-wrapper" data-uid="${escapeHtml(String(c.user_id))}" data-nick="${escapeHtml(commentName)}" onclick="goToProfile(this.dataset.uid, this.dataset.nick)">
             ${avatarContent}
             <span class="comment-author">
-              ${escapeHtml(c.user_name)}
+              ${escapeHtml(commentName)}
               ${isVerified ? '<span class="admin-badge">관리자</span>' : ''}
             </span>
           </div>
@@ -2137,6 +2176,46 @@ window.toggleSearchPanel = function() {
   }
 
   // ─── INFO MODAL 추가 로직 ───
+  let likeRequest = 0;
+  window.openLikes = async function() {
+    if (!postId) return;
+    const requestId = ++likeRequest;
+    const modal = document.getElementById('likeModal');
+    const list = document.getElementById('likeList');
+    const title = document.getElementById('likeModalCount');
+    modal.classList.add('open');
+    title.textContent = '0';
+    list.innerHTML = '<div class="sharer-dots-row" role="status" aria-label="불러오는 중"><i></i><i></i><i></i></div>';
+    try {
+      const likes = await api(`/likes?post_id=eq.${postId}&select=user_id`) || [];
+      if (requestId !== likeRequest) return;
+      const ids = [...new Set(likes.map(l => l.user_id).filter(Boolean))];
+      title.textContent = String(ids.length);
+      if (!ids.length) {
+        list.innerHTML = '<div style="text-align:center;color:var(--t3);padding:24px 0;">아직 좋아요가 없습니다.</div>';
+        return;
+      }
+      const users = await api(`/users?id=in.(${ids.map(encodeURIComponent).join(',')})&select=id,nickname,profile_image`) || [];
+      if (requestId !== likeRequest) return;
+      const map = {};
+      users.forEach(u => { map[u.id] = u; });
+      list.innerHTML = ids.map(id => {
+        const u = map[id] || {};
+        const name = u.nickname || id;
+        const av = u.profile_image
+          ? `<div class="comment-avatar"><img src="${escapeHtml(u.profile_image)}" alt=""></div>`
+          : `<div class="comment-avatar">${escapeHtml((name[0] || '?').toUpperCase())}</div>`;
+        return `<div class="comment-item"><div class="comment-header"><div class="comment-author-wrapper" data-uid="${escapeHtml(String(id))}" data-nick="${escapeHtml(name)}" onclick="goToProfile(this.dataset.uid, this.dataset.nick)">${av}<span class="comment-author" style="flex-direction:column;align-items:flex-start;gap:2px">${escapeHtml(name)}<span class="comment-date">@${escapeHtml(String(id))}</span></span></div></div></div>`;
+      }).join('');
+    } catch (e) {
+      if (requestId !== likeRequest) return;
+      list.innerHTML = '<div style="text-align:center;color:var(--pink);padding:24px 0;">불러오지 못했습니다.</div>';
+    }
+  };
+  window.closeLikes = function() {
+    document.getElementById('likeModal')?.classList.remove('open');
+  };
+
   window.openInfoModal = function() {
     document.getElementById('accessInfoModal').classList.add('open');
   };
@@ -2148,9 +2227,9 @@ window.toggleSearchPanel = function() {
   // 모달 영역 밖 클릭 시 닫기
   window.addEventListener('click', (e) => {
     const infoModal = document.getElementById('accessInfoModal');
-    if (e.target === infoModal) {
-      closeInfoModal();
-    }
+    if (e.target === infoModal) closeInfoModal();
+    const likeModal = document.getElementById('likeModal');
+    if (e.target === likeModal) closeLikes();
   });
 
   window.openDeleteModal = function(id) {

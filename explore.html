@@ -407,7 +407,13 @@ opacity: 1;
     .action-btn.liked { color: #fff; }
     .action-btn.liked svg { color: var(--pink, #ff6b6b); fill: currentColor; stroke: currentColor; }
     .action-btn:active { transform: scale(0.92); }
+    .action-like { display: flex; flex-direction: column; align-items: center; gap: 2px; }
     .action-count { font-size: 12px; font-weight: 650; }
+    button.action-count {
+      background: none; border: 0; color: #fff; font: inherit;
+      font-size: 12px; font-weight: 650; cursor: pointer;
+      min-width: 36px; min-height: 32px; padding: 4px 8px;
+    }
     .nav-buttons {
       position: fixed;
       right: 100px;
@@ -984,6 +990,7 @@ opacity: 1;
       html[data-theme="light"] .action-count { color: #111; }
       .action-btn svg { width: 20px; height: 20px; }
       .action-count { font-size: 10px; line-height: 1; color: #fff; }
+      button.action-count { font-size: 12px; line-height: 1; color: #fff; min-height: 28px; }
       .short-avatar { width: 32px; height: 32px; font-size: 14px; }
       .skeleton-author-bar {
         left: 10px;
@@ -1131,6 +1138,15 @@ opacity: 1;
     <div class="nav-btn" id="navUpBtn" onclick="scrollToPrevious()">▲</div>
     <div class="nav-btn" id="navDownBtn" onclick="scrollToNext()">▼</div>
   </div>
+  <div class="comment-modal-overlay" id="likeOverlay" onclick="closeLikes()"></div>
+  <div class="comment-modal" id="likeModal">
+    <div class="comment-drag-area"><div class="comment-grab"></div></div>
+    <div class="comment-modal-header">
+      <div class="comment-modal-title">좋아요 <span id="likeCountTitle">0</span></div>
+      <button class="comment-close-btn" type="button" onclick="closeLikes()">✕</button>
+    </div>
+    <div class="comment-modal-list" id="likeList"></div>
+  </div>
   <div class="comment-modal-overlay" id="commentOverlay" onclick="closeComments()"></div>
   <div class="comment-modal" id="commentModal">
     <div class="comment-drag-area" id="commentDragArea">
@@ -1221,6 +1237,7 @@ window.addEventListener('DOMContentLoaded', () => {
   let currentUser = JSON.parse(localStorage.getItem('snsUser')) || null;
   let allPosts = [];
   let displayedPosts = [];
+  let authorInfoMap = {};
   let currentPostIndex = 0;
   let currentCommentPostId = null;
   let currentScrollIndex = 0;
@@ -1449,6 +1466,15 @@ window.addEventListener('DOMContentLoaded', () => {
         showNoPosts();
         return;
       }
+
+      const authorIds = [...new Set(allPosts.map(p => p.author_id).filter(Boolean))];
+      authorInfoMap = {};
+      if (authorIds.length) {
+        try {
+          const users = await api(`/users?id=in.(${authorIds.map(encodeURIComponent).join(',')})&select=id,nickname,profile_image`);
+          (users || []).forEach(u => { authorInfoMap[u.id] = u; });
+        } catch (e) { console.warn('작성자 정보 로드 실패:', e); }
+      }
       shuffleAndDisplay();
     } catch (error) {
       console.error('loadAllPosts 전체 오류:', error);
@@ -1562,18 +1588,20 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 
   async function createShortItem(post, index) {
-    const isVerified = ["JBJB", "진정오"].includes(post.author);
+    const authorInfo = authorInfoMap[post.author_id];
+    const authorName = authorInfo?.nickname || post.author;
+    const isVerified = ["JBJB", "진정오"].includes(post.author_id);
     const hasImage = !!post.image_url;
     const hasContent = !!post.content?.trim();
 
     // 작성자 프로필 이미지 비동기 가져오기
-    const authorProfileUrl = await getProfileImage(post.author_id);
+    const authorProfileUrl = authorInfo?.profile_image || await getProfileImage(post.author_id);
     const hasStory = recentStoryAuthors.has(post.author_id);
-    let avatarInnerHtml = post.author ? post.author[0].toUpperCase() : '?';
+    let avatarInnerHtml = authorName ? authorName[0].toUpperCase() : '?';
     
     if (authorProfileUrl) {
       const cacheBuster = authorProfileUrl.includes('?') ? '&' : '?';
-      avatarInnerHtml = `<img src="${escapeHtml(authorProfileUrl)}${cacheBuster}v=${Date.now()}" alt="${escapeHtml(post.author)}">`;
+      avatarInnerHtml = `<img src="${escapeHtml(authorProfileUrl)}${cacheBuster}v=${Date.now()}" alt="${escapeHtml(authorName)}">`;
     }
     const avatarHTML = `<div class="story-ring-wrapper ${hasStory ? 'has-story' : ''}"><div class="short-avatar">${avatarInnerHtml}</div></div>`;
 
@@ -1583,9 +1611,9 @@ window.addEventListener('DOMContentLoaded', () => {
     const caption = hasImage && hasContent ? `<div class="short-caption"><div class="short-caption-text">${parseMarkdown(post.content)}</div></div>` : '';
     const overlay = `
       <div class="short-overlay">
-        <div class="short-author-info" data-uid="${escapeHtml(String(post.author_id))}" data-nick="${escapeHtml(post.author)}" onclick="goToProfile(this.dataset.uid, this.dataset.nick)">
+        <div class="short-author-info" data-uid="${escapeHtml(String(post.author_id))}" data-nick="${escapeHtml(authorName)}" onclick="goToProfile(this.dataset.uid, this.dataset.nick)">
           ${avatarHTML}
-          <div class="short-author-name">${escapeHtml(post.author)}${isVerified ? '<span class="verification-badge"></span>' : ''}</div>
+          <div class="short-author-name">${escapeHtml(authorName)}${isVerified ? '<span class="verification-badge"></span>' : ''}</div>
         </div>
         ${caption}
       </div>`;
@@ -1609,10 +1637,12 @@ window.addEventListener('DOMContentLoaded', () => {
       <div class="short-stage">
         <div class="short-frame">${contentHTML}</div>
         <div class="short-actions">
-          <button type="button" class="action-btn" onclick="toggleLike('${post.id}')" data-like-btn="${post.id}">
-            ${heart}
-            <span class="action-count" data-like-count="${post.id}">0</span>
-          </button>
+          <div class="action-like">
+            <button type="button" class="action-btn" onclick="toggleLike('${post.id}')" data-like-btn="${post.id}">
+              ${heart}
+            </button>
+            <button type="button" class="action-count" data-like-count="${escapeHtml(String(post.id))}" onclick="openLikes(this.dataset.likeCount)">0</button>
+          </div>
           <button type="button" class="action-btn" onclick="openComments('${post.id}')">
             ${comment}
             <span class="action-count" data-comment-count="${post.id}">0</span>
@@ -1681,6 +1711,45 @@ window.addEventListener('DOMContentLoaded', () => {
       btn.classList.remove('liked');
     }
   }
+
+  let likeRequest = 0;
+  window.openLikes = async function(postId) {
+    const requestId = ++likeRequest;
+    document.getElementById('likeOverlay').classList.add('active');
+    document.getElementById('likeModal').classList.add('active');
+    document.getElementById('likeCountTitle').textContent = '0';
+    const list = document.getElementById('likeList');
+    list.innerHTML = '<div class="sharer-dots-row" role="status" aria-label="불러오는 중"><i></i><i></i><i></i></div>';
+    try {
+      const likes = await api(`/likes?post_id=eq.${postId}&select=user_id`) || [];
+      if (requestId !== likeRequest) return;
+      const ids = [...new Set(likes.map(l => l.user_id).filter(Boolean))];
+      document.getElementById('likeCountTitle').textContent = String(ids.length);
+      if (!ids.length) {
+        list.innerHTML = '<div style="text-align:center;color:var(--t3);padding:40px 20px;">아직 좋아요가 없습니다.</div>';
+        return;
+      }
+      const users = await api(`/users?id=in.(${ids.map(encodeURIComponent).join(',')})&select=id,nickname,profile_image`) || [];
+      if (requestId !== likeRequest) return;
+      const map = {};
+      users.forEach(u => { map[u.id] = u; });
+      list.innerHTML = ids.map(id => {
+        const u = map[id] || {};
+        const name = u.nickname || id;
+        const av = u.profile_image
+          ? `<div class="comment-avatar"><img src="${escapeHtml(u.profile_image)}" alt=""></div>`
+          : `<div class="comment-avatar">${escapeHtml((name[0] || '?').toUpperCase())}</div>`;
+        return `<div class="comment-item"><div class="comment-header"><div class="comment-author-wrapper" data-uid="${escapeHtml(String(id))}" data-nick="${escapeHtml(name)}" onclick="goToProfile(this.dataset.uid, this.dataset.nick)">${av}<span class="comment-author" style="flex-direction:column;align-items:flex-start;gap:2px">${escapeHtml(name)}<span class="comment-date">@${escapeHtml(String(id))}</span></span></div></div></div>`;
+      }).join('');
+    } catch (e) {
+      if (requestId !== likeRequest) return;
+      list.innerHTML = '<div style="text-align:center;color:var(--pink);padding:40px 20px;">불러오지 못했습니다.</div>';
+    }
+  };
+  window.closeLikes = function() {
+    document.getElementById('likeOverlay')?.classList.remove('active');
+    document.getElementById('likeModal')?.classList.remove('active');
+  };
 
   window.toggleLike = async function(postId) {
     if (!currentUser) {
@@ -1770,14 +1839,18 @@ window.addEventListener('DOMContentLoaded', () => {
 
       listDiv.innerHTML = '';
 
-      const uniqueUserIds = [...new Set(comments.map(c => c.user_id))];
+      const uniqueUserIds = [...new Set(comments.map(c => c.user_id).filter(Boolean))];
       const profileMap = {};
-      await Promise.all(
-        uniqueUserIds.map(async uid => {
-          const url = await getProfileImage(uid);
-          if (url) profileMap[uid] = url;
-        })
-      );
+      const nameMap = {};
+      if (uniqueUserIds.length) {
+        try {
+          const users = await api(`/users?id=in.(${uniqueUserIds.map(encodeURIComponent).join(',')})&select=id,nickname,profile_image`);
+          (users || []).forEach(u => {
+            if (u.profile_image) profileMap[u.id] = u.profile_image;
+            if (u.nickname) nameMap[u.id] = u.nickname;
+          });
+        } catch (e) { console.warn('댓글 사용자 정보 로드 실패:', e); }
+      }
 
       const roots = [];
       const repliesByParent = {};
@@ -1796,12 +1869,13 @@ window.addEventListener('DOMContentLoaded', () => {
       });
 
       function renderAvatar(userName, userId) {
-        let avatarInner = userName ? userName[0].toUpperCase() : '?';
+        const resolvedName = nameMap[userId] || userName;
+        let avatarInner = resolvedName ? resolvedName[0].toUpperCase() : '?';
         if (profileMap[userId]) {
           const url = profileMap[userId].includes('?')
             ? `${profileMap[userId]}&v=${Date.now()}`
             : `${profileMap[userId]}?v=${Date.now()}`;
-          avatarInner = `<img src="${escapeHtml(url)}" alt="${escapeHtml(userName)}">`;
+          avatarInner = `<img src="${escapeHtml(url)}" alt="${escapeHtml(resolvedName)}">`;
         }
         const hasStory = recentStoryAuthors.has(userId);
         return `<div class="story-ring-wrapper ${hasStory ? 'has-story' : ''}"><div class="comment-avatar">${avatarInner}</div></div>`;
@@ -1812,8 +1886,9 @@ window.addEventListener('DOMContentLoaded', () => {
         const date = new Date(c.created_at).toLocaleString('ko-KR', {
           year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit'
         });
-        const isVerified = ["JBJB", "진정오"].includes(c.user_name);
-        const avatarContent = renderAvatar(c.user_name, c.user_id);
+        const commentName = nameMap[c.user_id] || c.user_name;
+        const isVerified = ["JBJB", "진정오"].includes(c.user_id);
+        const avatarContent = renderAvatar(commentName, c.user_id);
         const linkedText = parseMarkdown(c.text);
 
         const replyCount = (repliesByParent[c.id] || []).length;
@@ -1846,16 +1921,17 @@ window.addEventListener('DOMContentLoaded', () => {
               const rDate = new Date(r.created_at).toLocaleString('ko-KR', {
                 year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit'
               });
-              const rIsVerified = ["JBJB", "진정오"].includes(r.user_name);
-              const rAvatarContent = renderAvatar(r.user_name, r.user_id);
+              const rCommentName = nameMap[r.user_id] || r.user_name;
+              const rIsVerified = ["JBJB", "진정오"].includes(r.user_id);
+              const rAvatarContent = renderAvatar(rCommentName, r.user_id);
               const rLinkedText = parseMarkdown(r.text);
               return `
                 <div class="reply-item">
                   <div class="comment-header">
-                    <div class="comment-author-wrapper" data-uid="${escapeHtml(String(r.user_id))}" data-nick="${escapeHtml(r.user_name)}" onclick="goToProfile(this.dataset.uid, this.dataset.nick)">
+                    <div class="comment-author-wrapper" data-uid="${escapeHtml(String(r.user_id))}" data-nick="${escapeHtml(rCommentName)}" onclick="goToProfile(this.dataset.uid, this.dataset.nick)">
                       ${rAvatarContent}
                       <span class="comment-author">
-                        ${escapeHtml(r.user_name)}
+                        ${escapeHtml(rCommentName)}
                         ${rIsVerified ? '<span class="verification-badge" style="width:12px;height:12px;"></span>' : ''}
                       </span>
                     </div>
@@ -1871,10 +1947,10 @@ window.addEventListener('DOMContentLoaded', () => {
 
         return `
           <div class="comment-header">
-            <div class="comment-author-wrapper" data-uid="${escapeHtml(String(c.user_id))}" data-nick="${escapeHtml(c.user_name)}" onclick="goToProfile(this.dataset.uid, this.dataset.nick)">
+            <div class="comment-author-wrapper" data-uid="${escapeHtml(String(c.user_id))}" data-nick="${escapeHtml(commentName)}" onclick="goToProfile(this.dataset.uid, this.dataset.nick)">
               ${avatarContent}
               <span class="comment-author">
-                ${escapeHtml(c.user_name)}
+                ${escapeHtml(commentName)}
                 ${isVerified ? '<span class="verification-badge" style="width:13px;height:13px;"></span>' : ''}
               </span>
             </div>
