@@ -425,6 +425,7 @@
 <script>
   // 기존 사용자 데이터 저장 백엔드 URL
   const API_BASE = "https://sharer-api.alexeom97.workers.dev/api";
+  const oauthTicket = new URLSearchParams(location.search).get('a') || '';
   // 새로 만드신 인증번호 발송 테스트용 백엔드 URL
   const EMAIL_WORKER_URL = "https://white-salad-5eb7.alexeom97.workers.dev/";
 
@@ -458,6 +459,59 @@
   }
 
   window.goHome = function() { window.location.href = 'index.html'; }
+
+  async function finishOauthJoin() {
+    const nickname = document.getElementById('signupNickname').value.trim();
+    const id = document.getElementById('signupId').value.trim();
+    const err = document.getElementById('nicknameError');
+    try {
+      const res = await fetch(API_BASE + '/auth/oauth-complete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ticket: oauthTicket, id, nickname })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || '가입에 실패했습니다.');
+      SharerAuth.setSession(data);
+      document.getElementById('loadingAvatar').textContent = (nickname[0] || '?').toUpperCase();
+      document.getElementById('loadingTitle').textContent = '계정 설정 중';
+      document.getElementById('verificationCode').style.display = 'none';
+      document.getElementById('verifyBtn').style.display = 'none';
+      nextStep(6);
+      setTimeout(() => {
+        document.getElementById('loadingStatusText').innerHTML = `<span style="color:var(--green)">가입이 완료되었습니다</span>`;
+        setTimeout(() => {
+          window.location.href = `user.html?nickname=${encodeURIComponent(nickname)}&id=${encodeURIComponent(id)}&u=new`;
+        }, 800);
+      }, 1200);
+    } catch (e) {
+      if (err) err.textContent = e.message || '가입에 실패했습니다.';
+    }
+  }
+
+  (async function initOauthJoin() {
+    if (!oauthTicket) return;
+    try {
+      const res = await fetch(API_BASE + '/auth/oauth-session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ticket: oauthTicket })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || '연동 세션이 만료되었습니다.');
+      const nick = document.getElementById('signupNickname');
+      if (nick && data.nickname && !nick.value) nick.value = data.nickname;
+      const steps = document.querySelectorAll('.slider-step');
+      const label = data.provider === 'kakao' ? '카카오' : '구글';
+      const idDesc = steps[2] && steps[2].querySelector('.intro-desc');
+      const nickDesc = steps[3] && steps[3].querySelector('.intro-desc');
+      if (idDesc) idDesc.textContent = label + ' 계정과 연결됩니다. 로그인에 쓸 아이디를 직접 정해주세요.';
+      if (nickDesc) nickDesc.textContent = '다른 사람에게 보일 닉네임을 정해주세요.';
+    } catch (e) {
+      alert(e.message || '연동 세션이 만료되었습니다. 다시 로그인해 주세요.');
+      window.location.href = 'login.html';
+    }
+  })();
 
   async function nextStep(stepIndex, btn) {
     const track = document.getElementById('sliderTrack');
@@ -541,6 +595,10 @@
       } finally {
         btn.innerHTML = originalText;
         btn.disabled = false;
+      }
+      if (oauthTicket) {
+        finishOauthJoin();
+        return;
       }
     }
 

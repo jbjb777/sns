@@ -849,6 +849,11 @@
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'google auth failed');
+      if (data.need_signup && data.ticket) {
+        hideGoogleModal();
+        window.location.href = 'join.html?a=' + encodeURIComponent(data.ticket);
+        return;
+      }
       SharerAuth.setSession(data);
       successDiv.textContent = '구글 로그인 성공!';
       window.SharerNotify?.('구글 로그인에 성공했습니다.', { type: 'success', title: '환영합니다' });
@@ -880,6 +885,10 @@
           });
           const data = await res.json().catch(() => ({}));
           if (!res.ok) throw new Error(data.error || 'kakao auth failed');
+          if (data.need_signup && data.ticket) {
+            window.location.href = 'join.html?a=' + encodeURIComponent(data.ticket);
+            return;
+          }
           SharerAuth.setSession(data);
           successDiv.textContent = '카카오 로그인 성공!';
           window.SharerNotify?.('카카오 로그인에 성공했습니다.', { type: 'success', title: '환영합니다' });
