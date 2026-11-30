@@ -286,6 +286,21 @@
       margin: 10px 0 20px 0;
       min-height: 65px;
     }
+    .oauth-photo-preview {
+      width: 110px;
+      height: 110px;
+      margin: 8px auto 20px;
+      border-radius: 50%;
+      background: var(--bg3);
+      border: 1px dashed var(--border3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .oauth-photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+    .oauth-photo-preview span { font-size: 32px; color: var(--t2); font-weight: 600; }
   </style>
 </head>
 <body>
@@ -353,14 +368,31 @@
           </div>
 
           <div class="slider-step">
-            <img src="key.png" class="step-icon" alt="비밀번호 설정" onerror="this.style.removeProperty('display')">
-            <h2>비밀번호 설정</h2>
-            <p class="intro-desc">안전한 비밀번호를 설정해주세요.</p>
-            <input type="password" id="signupPassword" placeholder="비밀번호">
-            <div class="error-message" id="passwordError"></div>
-            <div style="margin-top:auto;">
-              <button class="btn-secondary" onclick="prevStep(3)">이전</button>
-              <button onclick="nextStep(5, this)">다음으로</button>
+            <div id="passwordStepNormal">
+              <img src="key.png" class="step-icon" alt="비밀번호 설정" onerror="this.style.removeProperty('display')">
+              <h2>비밀번호 설정</h2>
+              <p class="intro-desc">안전한 비밀번호를 설정해주세요.</p>
+              <input type="password" id="signupPassword" placeholder="비밀번호">
+              <div class="error-message" id="passwordError"></div>
+              <div style="margin-top:auto;">
+                <button class="btn-secondary" onclick="prevStep(3)">이전</button>
+                <button onclick="nextStep(5, this)">다음으로</button>
+              </div>
+            </div>
+            <div id="oauthPhotoStep" style="display:none;flex-direction:column;flex:1;">
+              <h2>프로필 사진</h2>
+              <p class="intro-desc">다른 사람에게 보일 사진을 직접 올려주세요. 나중에 바꿔도 됩니다.</p>
+              <label class="oauth-photo-preview" for="oauthPhotoInput">
+                <img id="oauthPhotoImg" alt="" style="display:none">
+                <span id="oauthPhotoLetter">+</span>
+              </label>
+              <input type="file" id="oauthPhotoInput" accept="image/*" hidden>
+              <div class="error-message" id="oauthPhotoError"></div>
+              <div style="margin-top:auto;">
+                <button class="btn-secondary" type="button" onclick="prevStep(3)">이전</button>
+                <button class="btn-secondary" type="button" onclick="finishOauthJoin(true)">나중에</button>
+                <button type="button" id="oauthJoinBtn" onclick="finishOauthJoin(false)">가입하기</button>
+              </div>
             </div>
           </div>
 
@@ -460,15 +492,19 @@
 
   window.goHome = function() { window.location.href = 'index.html'; }
 
-  async function finishOauthJoin() {
+  let oauthPhotoUrl = '';
+
+  async function finishOauthJoin(skipPhoto) {
     const nickname = document.getElementById('signupNickname').value.trim();
     const id = document.getElementById('signupId').value.trim();
-    const err = document.getElementById('nicknameError');
+    const err = document.getElementById('oauthPhotoError') || document.getElementById('nicknameError');
+    const btn = document.getElementById('oauthJoinBtn');
+    if (btn) { btn.disabled = true; }
     try {
       const res = await fetch(API_BASE + '/auth/oauth-complete', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ticket: oauthTicket, id, nickname })
+        body: JSON.stringify({ ticket: oauthTicket, id, nickname, profile_image: skipPhoto ? '' : oauthPhotoUrl })
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || '가입에 실패했습니다.');
@@ -486,6 +522,7 @@
       }, 1200);
     } catch (e) {
       if (err) err.textContent = e.message || '가입에 실패했습니다.';
+      if (btn) btn.disabled = false;
     }
   }
 
@@ -500,13 +537,23 @@
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || '연동 세션이 만료되었습니다.');
       const nick = document.getElementById('signupNickname');
-      if (nick && data.nickname && !nick.value) nick.value = data.nickname;
+      if (nick && data.nickname) nick.placeholder = data.nickname;
+      document.getElementById('passwordStepNormal').style.display = 'none';
+      document.getElementById('oauthPhotoStep').style.display = 'flex';
+      if (data.picture) {
+        oauthPhotoUrl = data.picture;
+        const img = document.getElementById('oauthPhotoImg');
+        const letter = document.getElementById('oauthPhotoLetter');
+        img.src = data.picture;
+        img.style.display = 'block';
+        letter.style.display = 'none';
+      }
       const steps = document.querySelectorAll('.slider-step');
       const label = data.provider === 'kakao' ? '카카오' : '구글';
       const idDesc = steps[2] && steps[2].querySelector('.intro-desc');
       const nickDesc = steps[3] && steps[3].querySelector('.intro-desc');
-      if (idDesc) idDesc.textContent = label + ' 계정과 연결됩니다. 로그인에 쓸 아이디를 직접 정해주세요.';
-      if (nickDesc) nickDesc.textContent = '다른 사람에게 보일 닉네임을 정해주세요.';
+      if (idDesc) idDesc.textContent = label + ' 연동 후 로그인에 쓸 아이디를 직접 정해주세요.';
+      if (nickDesc) nickDesc.textContent = '다른 사람에게 보일 닉네임을 직접 정해주세요.';
     } catch (e) {
       alert(e.message || '연동 세션이 만료되었습니다. 다시 로그인해 주세요.');
       window.location.href = 'login.html';
@@ -597,7 +644,7 @@
         btn.disabled = false;
       }
       if (oauthTicket) {
-        finishOauthJoin();
+        track.style.transform = `translateX(-${4 * (100 / 7)}%)`;
         return;
       }
     }
@@ -799,6 +846,29 @@
   document.getElementById('verificationCode').addEventListener('input', function() {
     this.classList.remove('input-error');
     document.getElementById('codeVerifyError').textContent = '';
+  });
+  document.getElementById('oauthPhotoInput').addEventListener('change', async function() {
+    const file = this.files && this.files[0];
+    const err = document.getElementById('oauthPhotoError');
+    if (err) err.textContent = '';
+    if (!file) return;
+    const img = document.getElementById('oauthPhotoImg');
+    const letter = document.getElementById('oauthPhotoLetter');
+    img.src = URL.createObjectURL(file);
+    img.style.display = 'block';
+    letter.style.display = 'none';
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('upload_preset', 'unsigned_preset');
+      const res = await fetch('https://api.cloudinary.com/v1_1/dretlhsrk/image/upload', { method: 'POST', body: fd });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.secure_url) throw new Error('upload');
+      oauthPhotoUrl = data.secure_url;
+    } catch (e) {
+      oauthPhotoUrl = '';
+      if (err) err.textContent = '사진 업로드에 실패했습니다. 다시 선택해주세요.';
+    }
   });
   document.getElementById('signupEmail').addEventListener('keypress', (e) => {
     if (e.key === 'Enter') handleSignup();
