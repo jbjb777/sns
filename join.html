@@ -458,6 +458,7 @@
   // 기존 사용자 데이터 저장 백엔드 URL
   const API_BASE = "https://sharer-api.alexeom97.workers.dev/api";
   const oauthTicket = new URLSearchParams(location.search).get('a') || '';
+  const oauthSetup = oauthTicket === 'setup';
   // 새로 만드신 인증번호 발송 테스트용 백엔드 URL
   const EMAIL_WORKER_URL = "https://white-salad-5eb7.alexeom97.workers.dev/";
 
@@ -494,6 +495,25 @@
 
   let oauthPhotoUrl = '';
 
+  function showOauthJoinUi(label, picture) {
+    document.getElementById('passwordStepNormal').style.display = 'none';
+    document.getElementById('oauthPhotoStep').style.display = 'flex';
+    if (picture) {
+      oauthPhotoUrl = picture;
+      const img = document.getElementById('oauthPhotoImg');
+      const letter = document.getElementById('oauthPhotoLetter');
+      img.src = picture;
+      img.style.display = 'block';
+      letter.style.display = 'none';
+    }
+    const steps = document.querySelectorAll('.slider-step');
+    const idDesc = steps[2] && steps[2].querySelector('.intro-desc');
+    const nickDesc = steps[3] && steps[3].querySelector('.intro-desc');
+    if (idDesc) idDesc.textContent = (label || '소셜') + ' 연동 후 로그인에 쓸 아이디를 직접 정해주세요.';
+    if (nickDesc) nickDesc.textContent = '다른 사람에게 보일 닉네임을 직접 정해주세요.';
+    document.getElementById('sliderTrack').style.transform = 'translateX(-' + (2 * (100 / 7)) + '%)';
+  }
+
   async function finishOauthJoin(skipPhoto) {
     const nickname = document.getElementById('signupNickname').value.trim();
     const id = document.getElementById('signupId').value.trim();
@@ -501,10 +521,14 @@
     const btn = document.getElementById('oauthJoinBtn');
     if (btn) { btn.disabled = true; }
     try {
-      const res = await fetch(API_BASE + '/auth/oauth-complete', {
+      const path = oauthSetup ? '/auth/social-profile' : '/auth/oauth-complete';
+      const payload = oauthSetup
+        ? { id, nickname, profile_image: skipPhoto ? '' : oauthPhotoUrl }
+        : { ticket: oauthTicket, id, nickname, profile_image: skipPhoto ? '' : oauthPhotoUrl };
+      const res = await fetch(API_BASE + path, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ticket: oauthTicket, id, nickname, profile_image: skipPhoto ? '' : oauthPhotoUrl })
+        body: JSON.stringify(payload)
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || '가입에 실패했습니다.');
@@ -528,6 +552,15 @@
 
   (async function initOauthJoin() {
     if (!oauthTicket) return;
+    if (oauthSetup) {
+      let user = null;
+      try { user = JSON.parse(localStorage.getItem('snsUser') || 'null'); } catch (_) {}
+      const label = user && String(user.id || '').includes('@') ? '구글' : '카카오';
+      const nick = document.getElementById('signupNickname');
+      if (nick && user && user.nickname) nick.placeholder = user.nickname;
+      showOauthJoinUi(label, user && user.profile_image);
+      return;
+    }
     try {
       const res = await fetch(API_BASE + '/auth/oauth-session', {
         method: 'POST',
@@ -538,22 +571,7 @@
       if (!res.ok) throw new Error(data.error || '연동 세션이 만료되었습니다.');
       const nick = document.getElementById('signupNickname');
       if (nick && data.nickname) nick.placeholder = data.nickname;
-      document.getElementById('passwordStepNormal').style.display = 'none';
-      document.getElementById('oauthPhotoStep').style.display = 'flex';
-      if (data.picture) {
-        oauthPhotoUrl = data.picture;
-        const img = document.getElementById('oauthPhotoImg');
-        const letter = document.getElementById('oauthPhotoLetter');
-        img.src = data.picture;
-        img.style.display = 'block';
-        letter.style.display = 'none';
-      }
-      const steps = document.querySelectorAll('.slider-step');
-      const label = data.provider === 'kakao' ? '카카오' : '구글';
-      const idDesc = steps[2] && steps[2].querySelector('.intro-desc');
-      const nickDesc = steps[3] && steps[3].querySelector('.intro-desc');
-      if (idDesc) idDesc.textContent = label + ' 연동 후 로그인에 쓸 아이디를 직접 정해주세요.';
-      if (nickDesc) nickDesc.textContent = '다른 사람에게 보일 닉네임을 직접 정해주세요.';
+      showOauthJoinUi(data.provider === 'kakao' ? '카카오' : '구글', data.picture);
     } catch (e) {
       alert(e.message || '연동 세션이 만료되었습니다. 다시 로그인해 주세요.');
       window.location.href = 'login.html';
@@ -564,13 +582,15 @@
     const track = document.getElementById('sliderTrack');
     
     if(stepIndex === 2) {
-      const turnstileResponse = document.querySelector('[name="cf-turnstile-response"]');
-      const err = document.getElementById('turnstileError');
-      if(!turnstileResponse || !turnstileResponse.value) {
-        if(err) err.textContent = '봇 방지 인증을 완료해주세요.';
-        return;
+      if (!oauthTicket) {
+        const turnstileResponse = document.querySelector('[name="cf-turnstile-response"]');
+        const err = document.getElementById('turnstileError');
+        if(!turnstileResponse || !turnstileResponse.value) {
+          if(err) err.textContent = '봇 방지 인증을 완료해주세요.';
+          return;
+        }
+        if(err) err.textContent = '';
       }
-      if(err) err.textContent = '';
     }
 
     if(stepIndex === 3) {

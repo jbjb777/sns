@@ -658,6 +658,24 @@
 <script>
   const API_BASE = "https://sharer-api.alexeom97.workers.dev/api";
 
+  function isPlaceholderSocialId(id) {
+    const s = String(id || '');
+    return s.includes('@') || /^kakao_\d+$/i.test(s);
+  }
+  function goSocialJoin(data) {
+    if (data && data.need_signup && data.ticket) {
+      window.location.href = 'join.html?a=' + encodeURIComponent(data.ticket);
+      return true;
+    }
+    const id = data && data.user && data.user.id;
+    if (id && isPlaceholderSocialId(id)) {
+      try { SharerAuth.setSession(data); } catch (_) {}
+      window.location.href = 'join.html?a=setup';
+      return true;
+    }
+    return false;
+  }
+
   // 카카오 SDK 초기화
   Kakao.init("bc817345a961eaced5fe86e5e1f2ca2e");
 
@@ -849,15 +867,11 @@
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'google auth failed');
-      if (data.need_signup && data.ticket) {
-        hideGoogleModal();
-        window.location.href = 'join.html?a=' + encodeURIComponent(data.ticket);
-        return;
-      }
+      hideGoogleModal();
+      if (goSocialJoin(data)) return;
       SharerAuth.setSession(data);
       successDiv.textContent = '구글 로그인 성공!';
       window.SharerNotify?.('구글 로그인에 성공했습니다.', { type: 'success', title: '환영합니다' });
-      hideGoogleModal();
       setTimeout(() => window.location.href = 'index.html', 1000);
     } catch (err) {
       console.error(err);
@@ -885,10 +899,7 @@
           });
           const data = await res.json().catch(() => ({}));
           if (!res.ok) throw new Error(data.error || 'kakao auth failed');
-          if (data.need_signup && data.ticket) {
-            window.location.href = 'join.html?a=' + encodeURIComponent(data.ticket);
-            return;
-          }
+          if (goSocialJoin(data)) return;
           SharerAuth.setSession(data);
           successDiv.textContent = '카카오 로그인 성공!';
           window.SharerNotify?.('카카오 로그인에 성공했습니다.', { type: 'success', title: '환영합니다' });
