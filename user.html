@@ -925,6 +925,7 @@ opacity: 1;
         width: 100%;
         padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
       }
+      .main-wrapper > .header { display: none; }
       .container { padding: 20px 16px;
       }
       .post-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px;
@@ -958,7 +959,7 @@ opacity: 1;
 </head>
 <body>
   <div class="mobile-topbar-iframe-wrap">
-  <iframe src="header.html" id="mobileTopbarFrame" title="상단바" frameborder="0" scrolling="no"></iframe>
+  <iframe src="header.html?p=user" id="mobileTopbarFrame" title="상단바" frameborder="0" scrolling="no"></iframe>
 </div>
   <div id="splash">
     <div class="splash-inner">

@@ -140,7 +140,89 @@
     }
     .back-btn:hover { color: var(--t1); background: var(--bg3); }
     .back-btn:active { transform: scale(0.82); }
-    .header-title { font-size: 16px; font-weight: 600; color: var(--t1); }
+    .header-title { font-size: 16px; font-weight: 600; color: var(--t1); flex: 1; }
+    #floatLikeBtn {
+      position: fixed;
+      top: 14px;
+      right: 20px;
+      z-index: 200;
+      background: var(--bg);
+      opacity: 0;
+      filter: blur(8px);
+      transform: translateY(4px) scale(0.96);
+      pointer-events: none;
+      transition: opacity 0.45s ease, filter 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s, color 0.15s;
+    }
+    #floatLikeBtn.show {
+      opacity: 1;
+      filter: blur(0);
+      transform: none;
+      pointer-events: auto;
+    }
+    #floatLikeBtn.show:active { transform: scale(0.92); }
+    .float-comment-btn {
+      position: fixed;
+      right: 20px;
+      bottom: 28px;
+      z-index: 90;
+      width: 56px;
+      height: 56px;
+      padding: 0;
+      border: 1px solid var(--border2);
+      border-radius: 16px;
+      background: rgba(18, 18, 18, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: var(--t1);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+      opacity: 0;
+      filter: blur(8px);
+      transform: translateY(8px) scale(0.96);
+      pointer-events: none;
+      transition: opacity 0.45s ease, filter 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html[data-theme="light"] .float-comment-btn {
+      background: rgba(255, 255, 255, 0.78);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    }
+    .float-comment-btn.show {
+      opacity: 1;
+      filter: blur(0);
+      transform: none;
+      pointer-events: auto;
+    }
+    .float-comment-btn:hover { opacity: 0.92; }
+    .float-comment-btn.show:active { transform: scale(0.92); }
+    .float-comment-inner { position: relative; width: 30px; height: 30px; }
+    .float-comment-inner svg { position: absolute; left: 1px; top: 0; width: 24px; height: 24px; display: block; }
+    .float-comment-count {
+      position: absolute;
+      right: -3px;
+      bottom: -3px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #fff;
+      color: #111;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 18px;
+      text-align: center;
+      box-sizing: border-box;
+      pointer-events: none;
+      box-shadow: 0 0 0 2px rgba(18, 18, 18, 0.9);
+    }
+    html[data-theme="light"] .float-comment-count {
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.95);
+    }
+    .comment-section { scroll-margin-top: 72px; }
     /* ─── CONTAINER ─── */
 
 
@@ -435,7 +517,8 @@ opacity: 1;
       display: flex;
       align-items: center;
     }
-    #likeCount {
+    #likeCount,
+    #floatLikeCount {
       min-width: 32px;
       min-height: 32px;
       justify-content: center;
@@ -912,6 +995,9 @@ opacity: 1;
       .sidebar-container { left: 0; right: 0; top: auto; bottom: 0; width: 100%; min-width: 0; height: calc(64px + env(safe-area-inset-bottom, 0px)); }
       .sidebar-container iframe { width: 100% !important; height: 100% !important; }
       .main-wrapper { margin-left: 0; width: 100%; padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+      #floatLikeBtn { display: none !important; }
+      .main-wrapper > .header { display: none; }
+      .float-comment-btn { right: 16px; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
       .container { padding: 20px 16px; }
       .post-detail-header { flex-direction: column; align-items: flex-start; gap: 16px; }
       .header-actions { align-self: flex-end; }
@@ -1255,7 +1341,7 @@ opacity: 1;
 </head>
 <body>
   <div class="mobile-topbar-iframe-wrap">
-  <iframe src="header.html" id="mobileTopbarFrame" title="상단바" frameborder="0" scrolling="no"></iframe>
+  <iframe src="header.html?p=view" id="mobileTopbarFrame" title="상단바" frameborder="0" scrolling="no"></iframe>
 </div>
   <div id="pullRefresh">
     <svg class="material-spinner" viewBox="0 0 110 110" id="pullSpinnerSvg">
@@ -1411,7 +1497,7 @@ opacity: 1;
         </div>
       </div>
       
-      <div class="comment-section">
+      <div class="comment-section" id="commentSection">
         <div class="comment-input-wrapper">
           <textarea id="commentInput" class="comment-input" placeholder="댓글을 입력하세요 (최대 500자)" maxlength="500"></textarea>
           <button class="comment-submit-btn" onclick="addComment()">업로드</button>
@@ -1429,6 +1515,21 @@ opacity: 1;
       <div class="footer-text">본 서비스는 대한민국의 중2 개발자 1인이 만든 프로젝트입니다 모든 소스 코드 및 파일의 출처는 전적으로 개발자에게 있음을 알립니다.</div>
     </div>
   </div>
+
+  <div class="like-btn" id="floatLikeBtn">
+    <button type="button" id="floatLikeHeart" onclick="toggleLike()">
+      <svg class="like-heart" viewBox="0 0 2300 2300" xmlns="http://www.w3.org/2000/svg">
+        <path fill="currentColor" d="M 2169.75708 1273.707397 C 2082.986328 1435.051758 1959.814697 1592.116455 1800.239746 1744.902832 C 1640.756348 1897.699951 1451.88208 2043.705688 1233.619141 2182.920898 C 1220.223145 2191.470215 1206.115234 2198.850586 1191.452637 2204.979248 C 1165.430908 2218.340332 1134.569092 2218.340332 1108.547363 2204.979248 C 1093.884766 2198.850586 1079.776855 2191.470215 1066.380859 2182.920898 C 848.148438 2043.693726 659.267578 1897.687988 499.74292 1744.902832 C 340.21582 1592.116455 217.04187 1435.051758 130.216797 1273.707397 C 43.415771 1112.370728 0 944.232666 0 779.5177 C 0 642.959229 28.581055 527.005981 85.715088 421.457642 C 139.349243 319.653564 219.24231 234.056396 317.106201 173.547607 C 414.637207 113.417725 527.301025 82.374756 641.860352 84.066162 C 755.30127 84.066162 858.310303 112.998535 943.981934 171.086914 C 1030.09082 228.040771 1100.847168 305.330322 1150 396.127686 C 1199.152832 305.330322 1269.90918 228.040771 1356.018066 171.086914 C 1441.689697 112.998535 1544.744385 84.066162 1658.139648 84.066162 C 1772.703369 82.367188 1885.371582 113.411133 1982.904785 173.547607 C 2080.76001 234.048828 2160.637695 319.64917 2214.239258 421.457642 C 2271.384033 527.005981 2300 642.959229 2300 779.5177 C 2300 944.232666 2256.584229 1112.370728 2169.75708 1273.707397 Z"/>
+      </svg>
+    </button>
+    <button type="button" id="floatLikeCount" onclick="openLikes()">0</button>
+  </div>
+  <button type="button" class="float-comment-btn" id="floatCommentBtn" aria-label="댓글로 이동" onclick="scrollToComments()">
+    <span class="float-comment-inner">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></svg>
+      <span class="float-comment-count" id="floatCommentCount">0</span>
+    </span>
+  </button>
 
 <script src="markdown.js"></script>
 <script src="sharer-category.js"></script>
@@ -1896,6 +1997,7 @@ window.toggleSearchPanel = function() {
         setTimeout(() => initCarouselIndicators(postId, urls.length), 100);
       }
     }
+    bindFloatActions();
   }
 
   function initCarouselIndicators(postIdStr, count) {
@@ -1936,6 +2038,22 @@ window.toggleSearchPanel = function() {
     } catch (e) { console.error('loadLikes 오류:', e); }
   }
 
+  function likeHearts() {
+    return [document.getElementById('likeHeart'), document.getElementById('floatLikeHeart')].filter(Boolean);
+  }
+  function syncFloatLike() {
+    const src = document.getElementById('likeBtn');
+    const dest = document.getElementById('floatLikeBtn');
+    const srcCount = document.getElementById('likeCount');
+    const destCount = document.getElementById('floatLikeCount');
+    if (!src || !dest) return;
+    dest.classList.toggle('liked', src.classList.contains('liked'));
+    if (srcCount && destCount) destCount.textContent = srcCount.textContent;
+  }
+  function setLikeBusy(on, done) {
+    likeHearts().forEach(heart => window.SharerBusy?.(heart, on, done));
+  }
+
   function updateLikeUI(likes) {
     const btn = document.getElementById('likeBtn');
     const countEl = document.getElementById('likeCount');
@@ -1946,6 +2064,7 @@ window.toggleSearchPanel = function() {
     } else {
       btn.classList.remove('liked');
     }
+    syncFloatLike();
   }
 
   window.toggleLike = async function() {
@@ -1956,7 +2075,7 @@ window.toggleSearchPanel = function() {
     const heart = document.getElementById('likeHeart');
     const countEl = document.getElementById('likeCount');
     if (!btn || !heart || heart.classList.contains('sharer-busy') || heart.classList.contains('sharer-done')) return;
-    window.SharerBusy?.(heart, true);
+    setLikeBusy(true);
     let ok = false;
     try {
       const [likeRecords, likeCountResult] = await Promise.all([
@@ -2004,7 +2123,8 @@ window.toggleSearchPanel = function() {
         countEl.textContent = Math.max(0, countRes?.[0]?.count || 0);
       } catch (recoveryErr) { console.error("복구 실패:", recoveryErr); }
     } finally {
-      window.SharerBusy?.(heart, false, ok);
+      setLikeBusy(false, ok);
+      syncFloatLike();
     }
   };
 
@@ -2033,6 +2153,7 @@ window.toggleSearchPanel = function() {
     
     if (comments.length === 0) {
       list.innerHTML = '<div style="text-align:center; color:var(--t3); padding:48px 20px; font-size:14px;">아직 댓글이 없습니다. 첫 댓글을 남겨보세요!</div>';
+      setFloatCommentCount(0);
       return;
     }
 
@@ -2164,6 +2285,48 @@ window.toggleSearchPanel = function() {
       item.innerHTML = renderOneComment(c, { showReplyButton: true });
       list.appendChild(item);
     });
+    setFloatCommentCount(comments.length);
+  }
+
+  function setFloatCommentCount(n) {
+    const el = document.getElementById('floatCommentCount');
+    if (!el) return;
+    const count = Math.max(0, Number(n) || 0);
+    el.textContent = count > 99 ? '99+' : String(count);
+  }
+
+  window.scrollToComments = function() {
+    const section = document.getElementById('commentSection') || document.querySelector('.comment-section');
+    if (!section) return;
+    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('commentInput')?.focus({ preventScroll: true });
+  };
+
+  let floatLikeObserver = null;
+  let floatCommentObserver = null;
+  function bindFloatActions() {
+    const likeBtn = document.getElementById('likeBtn');
+    const floatLike = document.getElementById('floatLikeBtn');
+    const commentSection = document.getElementById('commentSection');
+    const commentBtn = document.getElementById('floatCommentBtn');
+    if (floatLikeObserver) { floatLikeObserver.disconnect(); floatLikeObserver = null; }
+    if (floatCommentObserver) { floatCommentObserver.disconnect(); floatCommentObserver = null; }
+    if (likeBtn && floatLike && window.matchMedia('(min-width: 769px)').matches) {
+      floatLikeObserver = new IntersectionObserver((entries) => {
+        const entry = entries[0];
+        const away = entry && !entry.isIntersecting && entry.boundingClientRect.top < 8;
+        floatLike.classList.toggle('show', !!away);
+      }, { threshold: 0, rootMargin: '-8px 0px 0px 0px' });
+      floatLikeObserver.observe(likeBtn);
+    }
+    if (commentSection && commentBtn) {
+      floatCommentObserver = new IntersectionObserver((entries) => {
+        const entry = entries[0];
+        commentBtn.classList.toggle('show', !!(entry && !entry.isIntersecting));
+      }, { threshold: 0.05 });
+      floatCommentObserver.observe(commentSection);
+    }
+    syncFloatLike();
   }
 
   function showError(msg) {
