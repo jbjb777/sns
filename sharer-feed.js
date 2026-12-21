@@ -91,19 +91,28 @@
     if (!cfg.showAll && cfg.columns.length > 1) return [cfg.columns[0]];
     return cfg.columns.slice();
   }
+  function mobileChipLabel(c) {
+    if (window.SharerCategory && SharerCategory.chipIconHtml) {
+      return SharerCategory.chipIconHtml(
+        Object.assign({ lucide: c.lucide, icon: c.icon }, c),
+        { fileIcons: true }
+      ).replace(/sc-ico/g, 'sf-ico');
+    }
+    return c.icon ? c.icon + ' ' : '';
+  }
   function mobileChips(active) {
-    var list = [{ id: 'all', label: '전체', icon: '' }].concat(
+    var list = [{ id: 'all', label: '전체', icon: '', lucide: 'all.svg' }].concat(
       (window.SharerCategory && SharerCategory.CATEGORIES) || [
-        { id: 'text', label: '텍스트', icon: '📝' },
-        { id: 'photo', label: '사진', icon: '📷' },
-        { id: 'gif', label: '짧은 동영상(GIF)', icon: '🎞️' },
-        { id: 'dday', label: '디데이', icon: '📅' },
-        { id: 'game', label: 'HTML5 게임', icon: '🎮' }
+        { id: 'text', label: '텍스트', icon: '📝', lucide: 'text.svg' },
+        { id: 'photo', label: '사진', icon: '📷', lucide: 'photo.svg' },
+        { id: 'gif', label: '짧은 동영상(GIF)', icon: '🎞️', lucide: 'gif.svg' },
+        { id: 'dday', label: '디데이', icon: '📅', lucide: 'dday.svg' },
+        { id: 'game', label: 'HTML5 게임', icon: '🎮', lucide: 'game.svg' }
       ]
     );
     return '<div class="sf-mchips">' + list.map(function (c) {
       return '<button type="button" class="sf-mchip' + (c.id === active ? ' on' : '') + '" data-mcat="' + c.id + '">' +
-        (c.icon ? c.icon + ' ' : '') + esc(c.label) + '</button>';
+        mobileChipLabel(c) + esc(c.label) + '</button>';
     }).join('') + '</div>';
   }
 
@@ -188,6 +197,10 @@
       '.sf-mchips::-webkit-scrollbar{display:none}',
       '.sf-mchip{flex:0 0 auto;border:0;background:var(--bg3,#1a1a1a);color:var(--t1,#fff);font:inherit;font-size:14px;font-weight:650;padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}',
       '.sf-mchip.on{background:var(--t1,#fff);color:var(--bg,#000)}',
+      '.sf-mchip{display:inline-flex;align-items:center;gap:5px}',
+      '.sf-mchip .sf-ico{display:inline-flex;align-items:center;line-height:0}',
+      '.sf-mchip .sf-ico img{width:16px;height:16px;display:block;filter:brightness(0) invert(1)}',
+      '.sf-mchip.on .sf-ico img{filter:brightness(0)}',
       '.sf-menu button{display:flex;width:100%;text-align:left;align-items:center;justify-content:space-between;gap:8px;background:transparent;border:0;color:var(--t1,#fff);font:inherit;font-size:14px;padding:9px 10px;border-radius:10px;cursor:pointer}',
       '.sf-menu button:hover{background:var(--bg4,#222)}',
       '.sf-menu button.on{font-weight:700}',

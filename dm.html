@@ -19,9 +19,9 @@
   }
   </script>
   <link rel="icon" type="image/svg+xml" href="./logo.svg">
+  <script src="sharer-app-nav.js"></script>
   <link rel="stylesheet" href="https://unpkg.com/nprogress/nprogress.css">
   <script src="https://unpkg.com/nprogress/nprogress.js"></script>
-  <script>window.NProgress = window.NProgress || { configure(){}, start(){}, done(){}, set(){}, inc(){} };</script>
   <script src="sharer-notifications.js"></script>
   <script>
     const savedTheme = localStorage.getItem('theme') || 'dark';
@@ -1426,11 +1426,11 @@
       setTimeout(finishSplash, 3000);
     })();
   </script>
-  <div class="sidebar-container">
-    <iframe src="sidebar.html" id="sidebarFrame" width="72" height="100%" frameborder="0"></iframe>
+  <div class="sidebar-container" id="sharerSidebarShell" data-turbo-permanent>
+    <iframe src="sidebar.html?v=shell5" id="sidebarFrame" width="72" height="100%" frameborder="0"></iframe>
   </div>
 
-  <div id="searchPanel" class="search-panel">
+  <div id="searchPanel" class="search-panel" data-turbo-permanent>
     <div class="search-panel-header">
       <h2>검색</h2>
       <button class="search-close-btn" onclick="toggleSearchPanel()">✕</button>
@@ -1444,7 +1444,7 @@
     <span id="customAlertMsg">알림 메시지</span>
   </div>
 
-  <div class="main-wrapper">
+  <div class="main-wrapper sharer-main-swap">
     <div class="dm-container" id="dmContainer">
       <div class="room-list-pane">
         <div class="header">
@@ -1603,6 +1603,17 @@
   </div>
 
 
+  <div class="modal" id="leaveRoomConfirmModal">
+    <div class="modal-content" style="max-width:360px;text-align:center;padding-top:28px;">
+      <div class="modal-title" style="margin-bottom:12px;">채팅방 나가기</div>
+      <p style="font-size:14px;color:var(--t2);line-height:1.5;margin:0 0 22px;">정말로 이 채팅방에서 나가시겠습니까?</p>
+      <div style="display:flex;gap:10px;">
+        <button type="button" class="modal-btn" style="flex:1;background:var(--bg3);color:var(--t1);border:1px solid var(--border2);" onclick="closeLeaveRoomConfirm()">취소</button>
+        <button type="button" class="modal-btn danger" style="flex:1;margin-top:0;" id="leaveRoomConfirmBtn">나가기</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 채팅방 정보 모달 (새로 추가) -->
   <div class="modal" id="roomInfoModal">
     <div class="modal-content">
@@ -1619,7 +1630,7 @@
         <label>참여 멤버 리스트</label>
         <div class="user-select-list" id="roomMembersList"></div>
       </div>
-      <button class="modal-btn danger" onclick="leaveRoom()">방 나가기</button>
+      <button class="modal-btn danger" onclick="openLeaveRoomConfirm()">방 나가기</button>
     </div>
   </div>
 
@@ -1678,16 +1689,8 @@
     }
     let searchPanelOpen = false;
     window.toggleSearchPanel = function() {
-      const panel = document.getElementById('searchPanel');
-      searchPanelOpen = !searchPanelOpen;
-      const frame = document.getElementById('sidebarFrame');
-      if (searchPanelOpen) {
-        panel.classList.add('open');
-        frame?.contentWindow?.postMessage({ type: 'activateSearch', active: true }, '*');
-      } else {
-        panel.classList.remove('open');
-        frame?.contentWindow?.postMessage({ type: 'activateSearch', active: false }, '*');
-      }
+      if (window.SharerAppNav) SharerAppNav.go('search.html');
+      else location.href = 'search.html';
     };
     window.addEventListener('message', (event) => {
       const { type, page } = event.data || {};
@@ -1695,11 +1698,18 @@
         window.toggleSearchPanel();
       }
       if (type === 'navigate') {
-        if (page === 'home') location.href = 'index.html';
+        if (page === 'home' && window.SharerAppNav) SharerAppNav.visit('index.html');
+        else if (page === 'explore' && window.SharerAppNav) SharerAppNav.visit('explore.html');
+        else if (page === 'set' && window.SharerAppNav) SharerAppNav.visit('set.html');
+        else if ((page === 'dm' || page === 'message' || page === 'messages') && window.SharerAppNav) SharerAppNav.visit('dm.html');
+        else if (page === 'home') location.href = 'index.html';
         else if (page === 'explore') location.href = 'explore.html';
         else if (page === 'set') location.href = 'set.html';
         else if (page === 'dm' || page === 'message' || page === 'messages') location.href = 'dm.html';
         else if (page) location.href = page + '.html';
+      }
+      if (type === 'sharerAppNav' && event.data.url && window.SharerAppNav) {
+        SharerAppNav.visit(event.data.url);
       }
       if (type === 'logout') {
         localStorage.removeItem('snsUser');
@@ -2058,6 +2068,10 @@
       cancelReplyMode();
       document.getElementById('dmContainer').classList.add('room-active');
       document.body.classList.add('chat-room-active');
+      try {
+        (window.parent !== window ? window.parent : window).postMessage({ type: 'sharerDmRoom', active: true }, '*');
+        if (window.top && window.top !== window) window.top.postMessage({ type: 'sharerDmRoom', active: true }, '*');
+      } catch (e) {}
       document.getElementById('chatEmptyState').style.display = 'none';
       document.getElementById('chatHeader').style.display = 'flex';
       document.getElementById('chatMessages').style.display = 'flex';
@@ -2083,6 +2097,10 @@
     function closeRoom() {
       cancelReplyMode();
       document.body.classList.remove('chat-room-active');
+      try {
+        (window.parent !== window ? window.parent : window).postMessage({ type: 'sharerDmRoom', active: false }, '*');
+        if (window.top && window.top !== window) window.top.postMessage({ type: 'sharerDmRoom', active: false }, '*');
+      } catch (e) {}
       activeRoomId = null;
       currentMessages = [];
       document.getElementById('dmContainer').classList.remove('room-active');
@@ -2104,6 +2122,10 @@ function closeChatRoom() {
 }
 document.querySelector('.back-btn').addEventListener('click', () => {
   document.body.classList.remove('chat-room-active');
+  try {
+    (window.parent !== window ? window.parent : window).postMessage({ type: 'sharerDmRoom', active: false }, '*');
+    if (window.top && window.top !== window) window.top.postMessage({ type: 'sharerDmRoom', active: false }, '*');
+  } catch (e) {}
 });
 
 
@@ -3489,18 +3511,25 @@ document.querySelector('.back-btn').addEventListener('click', () => {
 
         // 마이페이지 이동 링크 처리 (profile.html로 가정)
         item.onclick = () => {
-          window.location.href = `user.html?id=${u.id}`;
+          (window.SharerAppNav ? SharerAppNav.go(`user.html?id=${u.id}`) : (window.location.href = `user.html?id=${u.id}`));
         };
         
         container.appendChild(item);
       });
     }
 
-    async function leaveRoom() {
+    function closeLeaveRoomConfirm() {
+      document.getElementById('leaveRoomConfirmModal')?.classList.remove('open');
+    }
+    function openLeaveRoomConfirm() {
+      if (!activeRoomId) return;
+      document.getElementById('leaveRoomConfirmModal')?.classList.add('open');
+    }
+    window.closeLeaveRoomConfirm = closeLeaveRoomConfirm;
+    window.openLeaveRoomConfirm = openLeaveRoomConfirm;
+    async function leaveRoomConfirmed() {
       if(!activeRoomId) return;
-      if(!confirm("정말로 이 채팅방에서 나가시겠습니까?")) return;
-      
-      NProgress.start();
+      closeLeaveRoomConfirm();
       try {
         // 나감 시스템 메시지 발송
         const sysMsg = `[SYSTEM] ${currentUser.nickname}님이 나갔습니다.`;
@@ -3743,7 +3772,7 @@ window.addEventListener('DOMContentLoaded', () => {
         tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
       );
     }
-//ㅇㅇㅇㅇㅇㅇㅇ
+    document.getElementById('leaveRoomConfirmBtn')?.addEventListener('click', leaveRoomConfirmed);
     initPage();
   </script>
   <script src="sharer-profile-sheet-host.js"></script>

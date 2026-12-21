@@ -690,12 +690,20 @@
           function isInIframe() {
             try { return window.self !== window.top; } catch(e){ return false; }
           }
+          function goNotiLink(link) {
+            try {
+              var nav = (window.top && window.top.SharerAppNav) || (window.parent && window.parent.SharerAppNav);
+              if (nav && typeof nav.go === 'function') { nav.go(link); return true; }
+            } catch (e) {}
+            return false;
+          }
 
           // 1) 사이드바에서 데스크탑 신호를 받은 경우: 부모 페이지에서 직접 이동 (요청사항)
           if (hasSignal && isEmbedSignal && isDesktopSignal) {
             try {
               // 요청하신대로 parent.location.href 우선
               if (window.parent && window.parent !== window) {
+                if (goNotiLink(link)) return;
                 window.parent.location.href = link;
                 return;
               }

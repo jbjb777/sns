@@ -264,6 +264,10 @@
     function navigateParent(url) {
       try {
         if (window.parent && window.parent !== window) {
+          if (window.parent.SharerAppNav && typeof window.parent.SharerAppNav.go === 'function') {
+            window.parent.SharerAppNav.go(url);
+            return;
+          }
           window.parent.location.href = url;
         } else {
           window.location.href = url;
@@ -305,6 +309,10 @@
         if (window.parent && window.parent !== window) {
           if (window.parent.history.length > 1) {
             window.parent.history.back();
+            return;
+          }
+          if (window.parent.SharerAppNav && typeof window.parent.SharerAppNav.go === 'function') {
+            window.parent.SharerAppNav.go('index.html');
             return;
           }
           window.parent.location.href = 'index.html';

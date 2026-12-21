@@ -746,6 +746,24 @@
       return window.matchMedia('(min-width: 200px)').matches;
     }
 
+    function sharerTopNavigate(file) {
+      try {
+        if (window.top.SharerAppNav && typeof window.top.SharerAppNav.go === 'function' && window.top.SharerAppNav.isAppPage(file)) {
+          window.top.SharerAppNav.go(file);
+          return;
+        }
+        if (window.top.SharerAppNav && typeof window.top.SharerAppNav.visit === 'function' && window.top.SharerAppNav.isAppPage(file)) {
+          window.top.SharerAppNav.visit(file);
+          return;
+        }
+      } catch (e) {}
+      try {
+        window.top.location.href = file;
+      } catch (e2) {
+        location.href = file;
+      }
+    }
+
     function triggerBorderFlow() {
       if (sessionStorage.getItem('sharerAnimationPlayed')) return;
       createBtnSpinner.classList.remove('animate');
@@ -872,29 +890,19 @@ dmIcon.src = isLight? 'sendO.svg' : 'send.svg';
       }
     }
 
-    logoContainer.onclick = () => {
-      window.top.location.href = 'https://sharer.r-e.kr/index.html';
-    };
-    homeNav.onclick = () => {
-      window.top.location.href = 'https://sharer.r-e.kr/index.html';
-    };
-    exploreNav.onclick = () => {
-      window.top.location.href = 'https://sharer.r-e.kr/explore.html';
-    };
+    logoContainer.onclick = () => { sharerTopNavigate('index.html'); };
+    homeNav.onclick = () => { sharerTopNavigate('index.html'); };
+    exploreNav.onclick = () => { sharerTopNavigate('explore.html'); };
     searchNav.onclick = () => {
-      parent.postMessage({ type: 'toggleSearch' }, '*');
+      sharerTopNavigate('search.html');
     };
     if (notiNav) {
       notiNav.onclick = () => {
         toggleNotiPanelFromSidebar();
       };
     }
-    setNav.onclick = () => {
-      window.top.location.href = 'https://sharer.r-e.kr/set.html';
-    };
-    dmNav.onclick = () => {
-      window.top.location.href = 'https://sharer.r-e.kr/dm.html';
-    };
+    setNav.onclick = () => { sharerTopNavigate('set.html'); };
+    dmNav.onclick = () => { sharerTopNavigate('dm.html'); };
     discordNav.onclick = () => {
       window.open('https://discord.gg/8s6XuWkfQb', '_blank');
     };
@@ -911,7 +919,7 @@ dmIcon.src = isLight? 'sendO.svg' : 'send.svg';
         return;
       }
       if (isLoggedIn && currentUserId && currentUserNickname) {
-        window.top.location.href = `https://sharer.r-e.kr/user.html?id=${currentUserId}&nickname=${encodeURIComponent(currentUserNickname)}`;
+        sharerTopNavigate(`user.html?id=${currentUserId}&nickname=${encodeURIComponent(currentUserNickname)}`);
       }
     };
 
@@ -923,7 +931,7 @@ dmIcon.src = isLight? 'sendO.svg' : 'send.svg';
       if (isMobileBottomLayout()) return;
       if (isLoggedIn && currentUserId && currentUserNickname) {
         closeProfileSheet();
-        window.top.location.href = `https://sharer.r-e.kr/user.html?id=${currentUserId}&nickname=${encodeURIComponent(currentUserNickname)}`;
+        sharerTopNavigate(`user.html?id=${currentUserId}&nickname=${encodeURIComponent(currentUserNickname)}`);
       }
     };
     sheetLogoutBtn.onclick = (e) => {
@@ -939,7 +947,7 @@ dmIcon.src = isLight? 'sendO.svg' : 'send.svg';
     sheetSetBtn.onclick = (e) => {
       e.stopPropagation();
       closeProfileSheet();
-      window.top.location.href = 'https://sharer.r-e.kr/set.html';
+      sharerTopNavigate('set.html');
     };
 
     [
@@ -1009,6 +1017,10 @@ dmIcon.src = isLight? 'sendO.svg' : 'send.svg';
       if (data.type === 'activateSearch') {
         if (data.active) {
           searchNav.classList.add('active');
+          homeNav.classList.remove('active');
+          exploreNav.classList.remove('active');
+          setNav.classList.remove('active');
+          dmNav.classList.remove('active');
           // 검색이 열리면 알림 패널 닫기
           try {
             const pd = window.parent.document;
@@ -1439,20 +1451,27 @@ dmIcon.src = isLight? 'sendO.svg' : 'send.svg';
         const pd = window.parent.document;
         const pw = window.parent;
         if (!pd || !pw) return null;
-        if (pd.getElementById('notiPanel')) return pd.getElementById('notiPanel');
+        const existingPanel = pd.getElementById('notiPanel');
+        if (existingPanel) {
+          const existingClose = existingPanel.querySelector('#notiPanelCloseBtn');
+          if (existingClose && !existingClose.querySelector('svg')) {
+            existingClose.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x preview-icon"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+          }
+          return existingPanel;
+        }
         const style = pd.createElement('style');
         style.id = 'notiPanelStyle';
         style.textContent = `
           .noti-panel {
             position: fixed;
             top: 0;
-            left: 72px;
+            left: 0;
             width: 380px;
-            max-width: calc(100vw - 72px);
+            max-width: 100vw;
             height: 100vh;
             background: var(--bg, #000);
             border-right: 1px solid var(--border, #1e1e1e);
-            z-index: 90;
+            z-index: 120;
             transform: translateX(-100%);
             transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
             display: flex;
@@ -1477,7 +1496,8 @@ dmIcon.src = isLight? 'sendO.svg' : 'send.svg';
             background: var(--bg2, #111);
           }
           .noti-panel-header h2 { font-size:16px; font-weight:600; margin:0; color:var(--t1, #fff); letter-spacing:-0.02em; }
-          .noti-close-btn { background:transparent; border:none; color:var(--t2, #888); font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:color 0.2s, transform 0.2s; width:32px; height:32px; border-radius:50%; }
+          .noti-close-btn { background:transparent; border:none; color:var(--t2, #888); cursor:pointer; display:flex; align-items:center; justify-content:center; transition:color 0.2s, transform 0.2s; width:32px; height:32px; border-radius:50%; padding:0; }
+          .noti-close-btn svg { width:20px; height:20px; display:block; }
           .noti-close-btn:hover { color:var(--t1, #fff); background:var(--bg3, #1a1a1a); transform:scale(1.05); }
           .noti-panel iframe { width:100%; flex:1; border:none; background:var(--bg, #000); }
           @media (max-width:768px) {
@@ -1496,7 +1516,7 @@ dmIcon.src = isLight? 'sendO.svg' : 'send.svg';
         panel.innerHTML = `
           <div class="noti-panel-header">
             <h2>알림</h2>
-            <button class="noti-close-btn" id="notiPanelCloseBtn" aria-label="닫기">✕</button>
+            <button class="noti-close-btn" id="notiPanelCloseBtn" type="button" aria-label="닫기"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x preview-icon"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
           </div>
           <iframe src="notification.html?embed=1" frameborder="0" id="notiPanelFrame" title="알림"></iframe>
         `;
@@ -1609,6 +1629,8 @@ dmIcon.src = isLight? 'sendO.svg' : 'send.svg';
           let panel = pd.getElementById('notiPanel');
           if (!panel) {
             panel = injectNotiPanelToParent();
+          } else {
+            injectNotiPanelToParent();
           }
           if (!panel) {
             window.top.location.href = 'notification.html';

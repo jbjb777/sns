@@ -59,9 +59,9 @@
     }
   </script>
 
+  <script src="sharer-app-nav.js"></script>
   <link rel="stylesheet" href="https://unpkg.com/nprogress/nprogress.css">
   <script src="https://unpkg.com/nprogress/nprogress.js"></script>
-  <script>window.NProgress = window.NProgress || { configure(){}, start(){}, done(){}, set(){}, inc(){} };</script>
   <script src="sharer-notifications.js"></script>
   <style>
     .splash-text {
@@ -352,20 +352,6 @@ opacity: 1;
       border-radius: 50%;
       flex-shrink: 0;
       vertical-align: middle;
-    }
-    .story-ring-wrapper.has-story {
-      padding: 2.5px;
-      background: linear-gradient(270deg, #1917FF, #7A00FF, #00E76F, #1917FF);
-      background-size: 200% 200%;
-      animation: storyRing 3s linear infinite;
-    }
-    @keyframes storyRing {
-      0% { background-position: 0% 50%; }
-      100% { background-position: 200% 50%; }
-    }
-    .story-ring-wrapper.has-story .post-author-avatar,
-    .story-ring-wrapper.has-story .profile-avatar {
-      border: 3px solid var(--bg) !important;
     }
 
     .profile-nickname {
@@ -1183,12 +1169,24 @@ opacity: 1;
       pointer-events: auto;
       overflow: hidden;
     }
+    .mobile-topbar-iframe-wrap[hidden] {
+      display: none !important;
+    }
     @media (max-width: 768px) {
       .mobile-topbar-iframe-wrap {
         display: block;
       }
+      .mobile-topbar-iframe-wrap[hidden] {
+        display: none !important;
+      }
       body {
         padding-top: 56px !important;
+      }
+      body:has(.mobile-topbar-iframe-wrap[hidden]) {
+        padding-top: 0 !important;
+      }
+      html.sharer-dm-room body {
+        padding-top: 0 !important;
       }
     }
     @media (min-width: 769px) {
@@ -1286,10 +1284,29 @@ opacity: 1;
 </head>
 <body>
 
-  <div class="mobile-topbar-iframe-wrap">
+  <div class="mobile-topbar-iframe-wrap" id="sharerMobileTopbar" data-turbo-permanent>
   <iframe src="header.html" id="mobileTopbarFrame" title="상단바" frameborder="0" scrolling="no"></iframe>
 </div>
 
+<div class="sidebar-container" id="sharerSidebarShell" data-turbo-permanent>
+  <iframe src="sidebar.html?v=shell5" id="sidebarFrame" width="72" height="100%" frameborder="0"></iframe>
+</div>
+
+<button id="mobileCreateBtn" class="mobile-create-fab" data-turbo-permanent type="button" aria-label="새 게시물 만들기">
+  <img src="new.png" alt="만들기">
+</button>
+
+<div id="searchPanel" class="search-panel" data-turbo-permanent>
+  <div class="search-panel-header">
+    <h2>검색</h2>
+    <button class="search-close-btn" onclick="toggleSearchPanel()">✕</button>
+  </div>
+  <iframe src="search.html" frameborder="0"></iframe>
+</div>
+
+<div id="sharerProfileSheetHost" class="sharer-profile-sheet-host" hidden></div>
+
+<div class="sharer-main-swap" id="sharerMainSwap">
 <div id="pullRefresh">
   <svg class="material-spinner" viewBox="0 0 110 110" id="pullSpinnerSvg">
     <defs>
@@ -1321,24 +1338,6 @@ opacity: 1;
     <div class="splash-spinner" aria-hidden="true"></div>
   </div>
 </div>
-
-<div class="sidebar-container">
-  <iframe src="sidebar.html" id="sidebarFrame" width="72" height="100%" frameborder="0"></iframe>
-</div>
-
-<button id="mobileCreateBtn" class="mobile-create-fab" type="button" aria-label="새 게시물 만들기">
-  <img src="new.png" alt="만들기">
-</button>
-
-<div id="searchPanel" class="search-panel">
-  <div class="search-panel-header">
-    <h2>검색</h2>
-    <button class="search-close-btn" onclick="toggleSearchPanel()">✕</button>
-  </div>
-  <iframe src="search.html" frameborder="0"></iframe>
-</div>
-
-<div id="sharerProfileSheetHost" class="sharer-profile-sheet-host" hidden></div>
 
 <div class="main-wrapper">
 
@@ -1415,14 +1414,7 @@ opacity: 1;
     <div class="feed-board" id="feedBoard"></div>
   </div>
 
-  <div class="footer">
-    <div class="footer-links">
-      <a href="/privacy.html">개인정보처리방침</a>
-      <a href="/policy.html">이용약관</a>
-      <a href="/cdn-cgi/l/email-protection#a0c1ccc5d8c5cfcd9997e0cfd5d4cccfcfcb8ec3cfcd">문의하기</a>
-    </div>
-    <div class="footer-text">본 서비스는 대한민국의 중2 개발자 1인이 만든 프로젝트입니다 모든 소스 코드 및 파일의 출처는 전적으로 개발자에게 있음을 알립니다.</div>
-  </div>
+</div>
 </div>
 
 <script src="markdown.js"></script>
@@ -1510,27 +1502,6 @@ const postAuthorIdMap = Object.create(null);
 const cloudName = 'dretlhsrk';
 const uploadPreset = 'unsigned_preset';
 
-let recentStoryAuthors = new Set();
-
-async function fetchRecentStories() {
-  try {
-    const twoDaysAgo = new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString();
-    const posts = await api(`/posts?created_at=gte.${twoDaysAgo}&select=author_id&limit=200`);
-    if (posts) {
-      posts.forEach(p => {
-        if (p.author_id) recentStoryAuthors.add(p.author_id);
-      });
-      document.querySelectorAll('.post-author-info[data-uid]').forEach(el => {
-        if (!recentStoryAuthors.has(el.dataset.uid)) return;
-        const ring = el.querySelector('.story-ring-wrapper');
-        if (ring) ring.classList.add('has-story');
-      });
-    }
-  } catch (e) {
-    console.error("스토리 상태 확인 실패", e);
-  }
-}
-
 async function createNotification(targetUserId, detail, link) {
   if (!targetUserId || targetUserId === currentUser?.id) return;
   try {
@@ -1601,15 +1572,8 @@ function updateSidebarMode() {
 
 let searchPanelOpen = false;
 window.toggleSearchPanel = function() {
-  const panel = document.getElementById('searchPanel');
-  searchPanelOpen = !searchPanelOpen;
-  if (searchPanelOpen) {
-    panel.classList.add('open');
-    document.getElementById('sidebarFrame').contentWindow.postMessage({ type: 'activateSearch', active: true }, '*');
-  } else {
-    panel.classList.remove('open');
-    document.getElementById('sidebarFrame').contentWindow.postMessage({ type: 'activateSearch', active: false }, '*');
-  }
+  if (window.SharerAppNav) SharerAppNav.go('search.html');
+  else location.href = 'search.html';
 };
 
 window.addEventListener('message', (event) => {
@@ -1623,9 +1587,15 @@ window.addEventListener('message', (event) => {
     window.toggleSearchPanel();
   }
   if (type === 'navigate') {
-    if (page === 'home') location.href = 'index.html';
-    if (page === 'explore') location.href = 'explore.html';
-    if (page === 'set') location.href = 'set.html';
+    if (page === 'home' && window.SharerAppNav) SharerAppNav.visit('index.html');
+    else if (page === 'explore' && window.SharerAppNav) SharerAppNav.visit('explore.html');
+    else if (page === 'set' && window.SharerAppNav) SharerAppNav.visit('set.html');
+    else if (page === 'home') location.href = 'index.html';
+    else if (page === 'explore') location.href = 'explore.html';
+    else if (page === 'set') location.href = 'set.html';
+  }
+  if (type === 'sharerAppNav' && event.data.url && window.SharerAppNav) {
+    SharerAppNav.visit(event.data.url);
   }
   if (type === 'logout') { localStorage.removeItem('snsUser'); currentUser = null; location.reload(); }
   if (type === 'requestUserInfo') updateSidebar();
@@ -1683,11 +1653,10 @@ window.addEventListener('message', (event) => {
     closeMakeIframeModal();
     // 피드 새로고침
     try { loadPosts(); } catch(e){}
-    try { fetchRecentStories(); } catch(e){}
     // 링크/비공개면 상세 페이지로 이동, 아니면 토스트 느낌으로 유지
     const { id, access } = data;
     if ((access === 'link' || access === 'private') && id) {
-      setTimeout(() => { window.location.href = `view.html?id=${id}`; }, 350);
+      setTimeout(() => { (window.SharerAppNav ? SharerAppNav.go(`view.html?id=${id}`) : (window.location.href = `view.html?id=${id}`)); }, 350);
     } else {
       // 성공 피드백 - 기존 UI에 살짝 표시
       const feed = panes[0]?.el || document.querySelector('.sf-col-body');
@@ -2003,7 +1972,7 @@ async function runSearch(q, input, out) {
   out.innerHTML = html || '<div class="sf-empty">검색 결과가 없습니다.</div>';
   bindUserRows(out);
   out.querySelectorAll('.sf-hit').forEach(el => {
-    el.onclick = () => { window.location.href = `view.html?id=${el.dataset.id}`; };
+    el.onclick = () => { (window.SharerAppNav ? SharerAppNav.go(`view.html?id=${el.dataset.id}`) : (window.location.href = `view.html?id=${el.dataset.id}`)); };
   });
 }
 
@@ -2017,7 +1986,7 @@ function fillProfile(body) {
     : escapeHtml((currentUser.nickname || currentUser.id || '?').charAt(0).toUpperCase());
   body.innerHTML = `<div class="sf-profile"><div class="sf-user-av sf-profile-av">${av}</div><div class="sf-user-name">${escapeHtml(currentUser.nickname || currentUser.id)}</div><div class="sf-user-sub">@${escapeHtml(currentUser.id)}</div><button type="button" class="sf-profile-btn">프로필 보기</button></div>`;
   body.querySelector('.sf-profile-btn').onclick = () => {
-    window.location.href = `user.html?id=${encodeURIComponent(currentUser.id)}&nickname=${encodeURIComponent(currentUser.nickname || '')}`;
+    (window.SharerAppNav ? SharerAppNav.go(`user.html?id=${encodeURIComponent(currentUser.id)}&nickname=${encodeURIComponent(currentUser.nickname || '')}`) : (window.location.href = `user.html?id=${encodeURIComponent(currentUser.id)}&nickname=${encodeURIComponent(currentUser.nickname || '')}`));
   };
 }
 
@@ -2197,14 +2166,13 @@ async function loadPane(pane, more) {
       const commentCount = commentCountMap[post.id] || 0;
       const liked = myLikeSet.has(post.id);
       
-      const hasStory = recentStoryAuthors.has(post.author_id);
       const isAdminPost = post.type === 'admin';
 
       const avatarInnerHtml = authorAvatar
         ? `<img src="${escapeHtml(authorAvatar)}" class="post-author-avatar" style="object-fit:cover;" alt="${escapeHtml(authorNickname)}">`
         : `<div class="post-author-avatar">${(authorNickname[0] || '?').toUpperCase()}</div>`;
         
-      const avatarHTML = `<div class="story-ring-wrapper ${hasStory ? 'has-story' : ''}">${avatarInnerHtml}</div>`;
+      const avatarHTML = `<div class="story-ring-wrapper">${avatarInnerHtml}</div>`;
 
       const noticeBadgeHTML = isAdminPost ? `<span class="notice-badge"><img src="alert.svg" alt="" class="notice-icon">공지사항</span>` : '';
 
@@ -2254,7 +2222,7 @@ async function loadPane(pane, more) {
       `;
       postCard.onclick = (e) => {
         if (!e.target.closest('.like-button') && !e.target.closest('.like-count') && !e.target.closest('.delete-btn') && !e.target.closest('.post-author-info') && !e.target.closest('.post-image-nav')) {
-          window.location.href = `view.html?id=${post.id}`;
+          (window.SharerAppNav ? SharerAppNav.go(`view.html?id=${post.id}`) : (window.location.href = `view.html?id=${post.id}`));
         }
       };
       feedDiv.appendChild(postCard);
@@ -2317,7 +2285,7 @@ window.closeLikes = function() {
 };
 
 window.goToProfile = (userId, nickname) => {
-  if (userId && nickname) window.location.href = `user.html?id=${userId}&nickname=${encodeURIComponent(nickname)}`;
+  if (userId && nickname) (window.SharerAppNav ? SharerAppNav.go(`user.html?id=${userId}&nickname=${encodeURIComponent(nickname)}`) : (window.location.href = `user.html?id=${userId}&nickname=${encodeURIComponent(nickname)}`));
 };
 
 window.deletePost = async (postId) => {
@@ -2354,7 +2322,6 @@ if (currentUser) {
   });
 }
 
-fetchRecentStories();
 loadPosts();
 
 (function() {
@@ -2423,7 +2390,6 @@ loadPosts();
       buildBoard();
 
       try {
-        await fetchRecentStories();
         await loadPosts();
       } catch (err) {
         console.error("새로고침 중 오류:", err);

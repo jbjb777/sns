@@ -6,14 +6,23 @@
 (function () {
   'use strict';
 
+  var LUCIDE_ICON_DIR = 'icons/lucide/';
   var CATEGORIES = [
-    { id: 'text',  label: '텍스트',            icon: '📝' },
-    { id: 'photo', label: '사진',              icon: '📷' },
-    { id: 'gif',   label: '짧은 동영상(GIF)',  icon: '🎞️' },
-    { id: 'dday',  label: '디데이',            icon: '📅' },
-    { id: 'game',  label: 'HTML5 게임',        icon: '🎮' }
+    { id: 'text',  label: '텍스트',            icon: '📝', lucide: 'text.svg' },
+    { id: 'photo', label: '사진',              icon: '📷', lucide: 'photo.svg' },
+    { id: 'gif',   label: '짧은 동영상(GIF)',  icon: '🎞️', lucide: 'gif.svg' },
+    { id: 'dday',  label: '디데이',            icon: '📅', lucide: 'dday.svg' },
+    { id: 'game',  label: 'HTML5 게임',        icon: '🎮', lucide: 'game.svg' }
   ];
-  var FILTERS = [{ id: 'all', label: '전체', icon: '' }].concat(CATEGORIES);
+  var FILTERS = [{ id: 'all', label: '전체', icon: '', lucide: 'all.svg' }].concat(CATEGORIES);
+
+  function chipIconHtml(item, opts) {
+    opts = opts || {};
+    if (!opts.fileIcons || !item.lucide) {
+      return item.icon ? item.icon + ' ' : '';
+    }
+    return '<span class="sc-ico" aria-hidden="true"><img src="' + LUCIDE_ICON_DIR + item.lucide + '" alt="" width="16" height="16" decoding="async"></span> ';
+  }
   var DDAY_COLORS = ['#ff6b6b', '#ff9f43', '#feca57', '#4ade80', '#48a9f8', '#a78bfa', '#f472b6'];
   var GAME_MAX_BYTES = 400 * 1024;   // Worker 본문 제한(1MB) 안쪽
   var GIF_MAX_BYTES = 8 * 1024 * 1024;
@@ -65,11 +74,16 @@
       'font:inherit;font-size:13px;font-weight:600;padding:7px 13px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:all .15s}',
       '.sc-chip:hover{color:var(--t1,#fff);border-color:var(--border3,#333)}',
       '.sc-chip.active{background:var(--t1,#fff);color:var(--bg,#000);border-color:var(--t1,#fff)}',
+      '.sc-chip{display:inline-flex;align-items:center;gap:5px}',
+      '.sc-chip .sc-ico{display:inline-flex;align-items:center;justify-content:center;line-height:0}',
+      '.sc-chip .sc-ico img{width:16px;height:16px;display:block;filter:brightness(0) invert(1)}',
+      '.sc-chip.active .sc-ico img{filter:brightness(0)}',
       '.sc-filterbar{margin:0 0 14px}',
       '.sc-float{position:fixed;top:10px;left:72px;right:0;z-index:40;display:flex;justify-content:center;padding:0 12px;pointer-events:none}',
       '.sc-float .sc-chips{pointer-events:auto;max-width:100%;background:color-mix(in srgb,var(--bg,#000) 70%,transparent);',
       'backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:6px;border-radius:999px}',
       '@media (max-width:768px){.sc-float{left:0}}',
+      '@media (min-width:769px){.sc-chip .sc-ico{display:none!important}}',
       '.sc-badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:6px;',
       'background:var(--bg4,#222);color:var(--t2,#888);vertical-align:middle}',
       '.sc-picker{margin:0 0 14px}',
@@ -110,7 +124,7 @@
     var current = getSaved();
     host.innerHTML = '<div class="sc-chips" role="tablist">' + FILTERS.map(function (f) {
       return '<button type="button" class="sc-chip' + (f.id === current ? ' active' : '') + '" data-f="' + f.id + '">' +
-        (f.icon ? f.icon + ' ' : '') + esc(f.label) + '</button>';
+        chipIconHtml(f, opts) + esc(f.label) + '</button>';
     }).join('') + '</div>';
     host.addEventListener('click', function (e) {
       var b = e.target.closest('.sc-chip');
@@ -307,6 +321,8 @@
   }
 
   window.SharerCategory = {
+    chipIconHtml: chipIconHtml,
+    LUCIDE_ICON_DIR: LUCIDE_ICON_DIR,
     CATEGORIES: CATEGORIES, FILTERS: FILTERS, DDAY_COLORS: DDAY_COLORS,
     GAME_MAX_BYTES: GAME_MAX_BYTES, GIF_MAX_BYTES: GIF_MAX_BYTES,
     labelOf: labelOf, normalize: normalize, getSaved: getSaved, save: save, queryFor: queryFor,

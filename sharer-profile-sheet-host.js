@@ -98,7 +98,7 @@
   nick
 ) {
     const profileUrl =
-      'https://sharer.r-e.kr/user.html?id=' +
+      'user.html?id=' +
       encodeURIComponent(id) +
       '&nickname=' +
       encodeURIComponent(nick);
@@ -175,7 +175,8 @@
 
     prof.onclick = () => {
       animateClose(host, () => {
-        location.href = profileUrl;
+        if (window.SharerAppNav && SharerAppNav.isAppPage(profileUrl)) SharerAppNav.go(profileUrl);
+        else location.href = profileUrl;
       });
     };
     lo.onclick = () => {

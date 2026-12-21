@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
+  <script src="sharer-app-nav.js"></script>
   <script src="sharer-auth.js?v=4"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="stylesheet" href="sharer-ui.css">
@@ -309,7 +310,6 @@ opacity: 1;
     }
     @keyframes slideUp { to { opacity: 1; transform: translateY(0); } }
     
-    /* ─── STORY RING (스토리 프로필 테두리 그라데이션) ─── */
     .story-ring-wrapper {
       position: relative;
       display: inline-flex;
@@ -318,20 +318,6 @@ opacity: 1;
       border-radius: 50%;
       flex-shrink: 0;
       vertical-align: middle;
-    }
-    .story-ring-wrapper.has-story {
-      padding: 2.5px;
-      background: linear-gradient(270deg, #1917FF, #7A00FF, #00E76F, #1917FF);
-      background-size: 200% 200%;
-      animation: storyRing 3s linear infinite;
-    }
-    @keyframes storyRing {
-      0% { background-position: 0% 50%; }
-      100% { background-position: 200% 50%; }
-    }
-    .story-ring-wrapper.has-story .author-avatar,
-    .story-ring-wrapper.has-story .comment-avatar {
-      border: 3px solid var(--bg) !important;
     }
 
     /* ─── POST DETAIL CARD ─── */
@@ -1390,6 +1376,17 @@ opacity: 1;
     </div>
   </div>
 
+  <div class="delete-modal-overlay" id="commentDeleteModal">
+    <div class="delete-modal">
+      <img src="careful.png" alt="주의">
+      <div class="delete-modal-title">댓글을 삭제하시겠습니까?</div>
+      <div class="delete-modal-buttons">
+        <button class="delete-modal-btn cancel" onclick="closeCommentDeleteModal()">취소</button>
+        <button class="delete-modal-btn delete" id="confirmCommentDeleteBtn">삭제</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal" id="likeModal">
     <div class="modal-content">
       <button class="modal-close-btn" type="button" onclick="closeLikes()">
@@ -1451,8 +1448,8 @@ opacity: 1;
     </div>
   </div>
 
-  <div class="sidebar-container">
-    <iframe src="sidebar.html" id="sidebarFrame" width="72" height="100%" frameborder="0"></iframe>
+  <div class="sidebar-container" id="sharerSidebarShell" data-turbo-permanent>
+    <iframe src="sidebar.html?v=shell5" id="sidebarFrame" width="72" height="100%" frameborder="0"></iframe>
   </div>
   <div id="sharerProfileSheetHost" class="sharer-profile-sheet-host" hidden></div>
 <div id="searchPanel" class="search-panel">
@@ -1462,7 +1459,7 @@ opacity: 1;
   </div>
   <iframe src="search.html" frameborder="0"></iframe>
 </div>
-  <div class="main-wrapper">
+  <div class="main-wrapper sharer-main-swap">
     <div class="header">
       <button class="back-btn" onclick="goHome()">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
@@ -1598,22 +1595,6 @@ opacity: 1;
   let currentLightboxImages = [];
   let currentLightboxIndex = 0;
   
-  // ─── 48시간 내 게시물 작성 유저 추적 ───
-  let recentStoryAuthors = new Set();
-  async function fetchRecentStories() {
-    try {
-      const twoDaysAgo = new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString();
-      const posts = await api(`/posts?created_at=gte.${twoDaysAgo}&select=author_id`);
-      if (posts) {
-        posts.forEach(p => {
-          if (p.author_id) recentStoryAuthors.add(p.author_id);
-        });
-      }
-    } catch (e) {
-      console.error("스토리 상태 확인 실패", e);
-    }
-  }
-
   const urlParams = new URLSearchParams(window.location.search);
   const postId = urlParams.get('id');
   
@@ -1677,12 +1658,18 @@ opacity: 1;
       window.toggleSearchPanel();
     }
     if (type === 'navigate') {
-      if (page === 'home') location.href = 'index.html';
-      if (page === 'explore') location.href = 'explore.html';
-      if (page === 'set') location.href = 'set.html';
-      if (page === 'search') location.href = 'search.html';
-      if (page === 'notifications') location.href = 'notifications.html';
-      if (page === 'profile') location.href = 'profile.html';
+      if (page === 'home' && window.SharerAppNav) SharerAppNav.go('index.html');
+      else if (page === 'explore' && window.SharerAppNav) SharerAppNav.go('explore.html');
+      else if (page === 'set' && window.SharerAppNav) SharerAppNav.go('set.html');
+      else if (page === 'home') location.href = 'index.html';
+      else if (page === 'explore') location.href = 'explore.html';
+      else if (page === 'set') location.href = 'set.html';
+      else if (page === 'search') location.href = 'search.html';
+      else if (page === 'notifications') location.href = 'notifications.html';
+      else if (page === 'profile') location.href = 'profile.html';
+    }
+    if (type === 'sharerAppNav' && event.data.url && window.SharerAppNav) {
+      SharerAppNav.visit(event.data.url);
     }
   });
   window.onSharerProfileLogout = function () {
@@ -1732,11 +1719,8 @@ window.addEventListener('DOMContentLoaded', () => {
   if (!postId) {
     showError('게시물 ID가 없습니다.');
   } else {
-    // 렌더링 전 최신 스토리 유저 목록부터 가져오기
-    fetchRecentStories().then(() => {
-      loadPost(postId);
-      listenComments(postId);
-    });
+    loadPost(postId);
+    listenComments(postId);
   }
 
   async function getProfileImage(userId) {
@@ -1804,15 +1788,8 @@ window.addEventListener('DOMContentLoaded', () => {
   };
 let searchPanelOpen = false;
 window.toggleSearchPanel = function() {
-  const panel = document.getElementById('searchPanel');
-  searchPanelOpen = !searchPanelOpen;
-  if (searchPanelOpen) {
-    panel.classList.add('open');
-    document.getElementById('sidebarFrame').contentWindow.postMessage({ type: 'activateSearch', active: true }, '*');
-  } else {
-    panel.classList.remove('open');
-    document.getElementById('sidebarFrame').contentWindow.postMessage({ type: 'activateSearch', active: false }, '*');
-  }
+  if (window.SharerAppNav) SharerAppNav.go('search.html');
+  else location.href = 'search.html';
 };
   window.closeLightbox = function() {
     const lightbox = document.getElementById('imageLightbox');
@@ -1900,8 +1877,6 @@ window.toggleSearchPanel = function() {
       (currentUser.isVerified && ["JBJB", "진정오", "jbeom"].includes(currentUser.id))
     );
     
-    // 작성자 스토리 상태 확인 후 HTML 구성
-    const hasStory = recentStoryAuthors.has(post.author_id);
     let avatarInnerHtml = authorName ? authorName[0].toUpperCase() : '?';
     
     if (post.author_profile_image) {
@@ -1911,7 +1886,7 @@ window.toggleSearchPanel = function() {
       avatarInnerHtml = `<img src="${escapeHtml(url)}" alt="${escapeHtml(authorName)}">`;
     }
     
-    const avatarHTML = `<div class="story-ring-wrapper ${hasStory ? 'has-story' : ''}"><div class="author-avatar">${avatarInnerHtml}</div></div>`;
+    const avatarHTML = `<div class="story-ring-wrapper"><div class="author-avatar">${avatarInnerHtml}</div></div>`;
     const linkedContent = parseMarkdown(post.content || '');
 
     // 공개 범위(access)에 따른 아이콘, 텍스트, 스타일 분기 처리
@@ -1972,7 +1947,7 @@ window.toggleSearchPanel = function() {
         <div class="share-container">
           <div class="share-label">게시물 공유</div>
           <div class="share-box-wrapper">
-            <div class="share-url-box">${window.location.href}</div>
+            <div class="share-url-box">${(function(){ try { var u = new URL(window.location.href); u.searchParams.delete('embed'); return u.toString(); } catch(e) { return window.location.href; } })()}</div>
             <button class="copy-btn" id="copyBtn" onclick="copyShareLink()">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <rect x="9" y="9" width="13" height="13" rx="2"></rect>
@@ -2184,8 +2159,7 @@ window.toggleSearchPanel = function() {
           : `${profileImage}?v=${Date.now()}`;
         avatarInner = `<img src="${escapeHtml(url)}" alt="${escapeHtml(resolvedName)}">`;
       }
-      const hasStory = recentStoryAuthors.has(userId);
-      return `<div class="story-ring-wrapper ${hasStory ? 'has-story' : ''}"><div class="comment-avatar">${avatarInner}</div></div>`;
+      return `<div class="story-ring-wrapper"><div class="comment-avatar">${avatarInner}</div></div>`;
     }
 
     function renderOneComment(c, { showReplyButton }) {
@@ -2333,7 +2307,7 @@ window.toggleSearchPanel = function() {
     document.getElementById('postContent').innerHTML = `
       <div style="padding:80px 20px; text-align:center;">
         <div style="color:var(--pink); font-size:15px; margin-bottom:20px;">${msg}</div>
-        <button onclick="window.history.back()" style="background:var(--t1); color:var(--bg); border:none; padding:12px 28px; border-radius:var(--r2); font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; transition:opacity 0.15s;" onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">돌아가기</button>
+        <button onclick="(window.SharerAppNav && SharerAppNav.isEmbed() && window.parent !== window) ? window.parent.history.back() : window.history.back()" style="background:var(--t1); color:var(--bg); border:none; padding:12px 28px; border-radius:var(--r2); font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; transition:opacity 0.15s;" onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">돌아가기</button>
       </div>
     `;
   }
@@ -2408,7 +2382,7 @@ window.toggleSearchPanel = function() {
   };
   
   window.goToProfile = function(userId, nickname) {
-    window.location.href = `user.html?id=${userId}&nickname=${encodeURIComponent(nickname)}`;
+    (window.SharerAppNav ? SharerAppNav.go(`user.html?id=${userId}&nickname=${encodeURIComponent(nickname)}`) : (window.location.href = `user.html?id=${userId}&nickname=${encodeURIComponent(nickname)}`));
   };
   
   window.addComment = async function() {
@@ -2508,23 +2482,36 @@ window.toggleSearchPanel = function() {
     }
   };
   
-  window.deleteComment = async function(commentId) {
-    if (!confirm('댓글을 삭제하시겠습니까?')) return;
+  let pendingDeleteCommentId = null;
+  window.closeCommentDeleteModal = function () {
+    pendingDeleteCommentId = null;
+    document.getElementById('commentDeleteModal')?.classList.remove('show');
+  };
+  window.deleteComment = function (commentId) {
+    pendingDeleteCommentId = commentId;
+    document.getElementById('commentDeleteModal')?.classList.add('show');
+  };
+  document.getElementById('confirmCommentDeleteBtn').onclick = async function () {
+    if (!pendingDeleteCommentId) return;
+    const id = pendingDeleteCommentId;
+    closeCommentDeleteModal();
     try {
-      await api(`/comments?id=eq.${commentId}`, { method: "DELETE" });
+      await api('/comments?id=eq.' + id, { method: 'DELETE' });
       listenComments(postId);
     } catch (e) { alert('댓글 삭제 실패'); }
   };
   
   window.copyShareLink = function() {
-    navigator.clipboard.writeText(window.location.href).then(() => {
+    var shareUrl = window.location.href;
+    try { var u = new URL(shareUrl); u.searchParams.delete('embed'); shareUrl = u.toString(); } catch (e) {}
+    navigator.clipboard.writeText(shareUrl).then(() => {
       const btn = document.getElementById('copyBtn');
       btn.classList.add('success');
       setTimeout(() => btn.classList.remove('success'), 1500);
     });
   };
 
-  window.goHome = () => window.location.href = "index.html";
+  window.goHome = () => { (window.SharerAppNav ? SharerAppNav.go('index.html') : (window.location.href = 'index.html')); };
   window.showPrivacyPolicy = () => window.location.href = "privacy.html";
   window.showTerms = () => window.location.href = "policy.html";
 
@@ -2621,7 +2608,6 @@ window.toggleSearchPanel = function() {
 
         try {
           // 데이터 다시 불러오기
-          await fetchRecentStories();
           await loadPost(postId);
           await listenComments(postId);
         } catch (err) {

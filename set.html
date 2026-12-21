@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="sharer-ui.css">
   <title>설정 : Sharer</title>
   <link rel="icon" type="image/svg+xml" href="./logo.svg">
+  <script src="sharer-app-nav.js"></script>
   <link rel="stylesheet" href="https://unpkg.com/nprogress/nprogress.css">
   <script src="https://unpkg.com/nprogress/nprogress.js"></script>
   <script src="sharer-notifications.js"></script>
@@ -552,10 +553,10 @@
 <body>
   <div id="splash"><img src="logo.svg" class="splash-logo" alt="Sharer"></div>
 
-  <div class="sidebar-container">
-    <iframe src="sidebar.html" id="sidebarFrame" frameborder="0"></iframe>
+  <div class="sidebar-container" id="sharerSidebarShell" data-turbo-permanent>
+    <iframe src="sidebar.html?v=shell5" id="sidebarFrame" frameborder="0"></iframe>
   </div>
-  <div id="searchPanel" class="search-panel">
+  <div id="searchPanel" class="search-panel" data-turbo-permanent>
     <div class="search-panel-header">
       <h2>검색</h2>
       <button class="search-close-btn" type="button" onclick="toggleSearchPanel()">✕</button>
@@ -564,7 +565,7 @@
   </div>
   <div id="sharerProfileSheetHost" class="sharer-profile-sheet-host" hidden></div>
 
-  <div class="main-wrapper">
+  <div class="main-wrapper sharer-main-swap">
     <div class="header">
       <button class="back-btn" onclick="history.back()">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
@@ -777,8 +778,13 @@
   window.addEventListener('message', (event) => {
     const { type, page } = event.data || {};
     if (type === 'navigate') {
-      if (page === 'home') { NProgress.start(); location.href = 'index.html'; }
-      if (page === 'explore') { NProgress.start(); location.href = 'explore.html'; }
+      if (page === 'home' && window.SharerAppNav) SharerAppNav.visit('index.html');
+      else if (page === 'explore' && window.SharerAppNav) SharerAppNav.visit('explore.html');
+      else if (page === 'home') location.href = 'index.html';
+      else if (page === 'explore') location.href = 'explore.html';
+    }
+    if (type === 'sharerAppNav' && event.data.url && window.SharerAppNav) {
+      SharerAppNav.visit(event.data.url);
     }
     if (type === 'logout') {
       localStorage.removeItem('snsUser');
@@ -792,14 +798,8 @@
 
   let searchPanelOpen = false;
   window.toggleSearchPanel = function() {
-    const panel = document.getElementById('searchPanel');
-    if (!panel) return;
-    searchPanelOpen = !searchPanelOpen;
-    panel.classList.toggle('open', searchPanelOpen);
-    const frame = document.getElementById('sidebarFrame');
-    if (frame && frame.contentWindow) {
-      frame.contentWindow.postMessage({ type: 'activateSearch', active: searchPanelOpen }, '*');
-    }
+    if (window.SharerAppNav) SharerAppNav.go('search.html');
+    else location.href = 'search.html';
   };
 
   window.onSharerProfileLogout = function () {
