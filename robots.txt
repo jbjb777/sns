@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://sharer.r-e.kr/sitemap.xml
