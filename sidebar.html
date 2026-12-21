@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <script src="sharer-auth.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="sharer-ui.css">
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: transparent!important;
+      height: 100vh;
+      overflow: hidden;
+    }
+   .sidebar-root {
+      min-height: 100vh;
+      height: 100%;
+      box-sizing: border-box;
+      position: relative;
+    }
+   .sidebar {
+      width: 72px!important;
+      max-width: 72px!important;
+      min-width: 72px!important;
+      height: 100vh;
+      background: transparent;
+      border-right: none;
+      padding: 16px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-y: auto;
+      overflow-x: hidden;
+      box-sizing: border-box;
+      position: relative;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border2, #2a2a2a) transparent;
+    }
+   .logo-container {
+      margin: 0 auto 32px;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+   .logo-container:hover { transform: scale(1.1); }
+   .logo-svg {
+      width: 40px;
+      height: 40px;
+    }
+   .logo-text { display: none; }
+   .mob-nav-left,
+   .mob-nav-right {
+      display: contents;
+    }
+   .nav-item {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 16px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.25s;
+      background: transparent;
+      overflow: visible;
+    }
+   .nav-item:hover {
+      transform: scale(1.08);
+    }
+   .nav-item:active {
+      transform: scale(0.88);
+      transition: transform 0.08s cubic-bezier(0.4, 0, 0.2, 1);
+      filter: brightness(0.85);
+    }
+   .nav-item.active {
+      /* 배경 그라데이션 및 그림자 제거 (필요시 다시 추가 가능) */
+    }
+    /* 비활성 상태일 때 아이콘 밝기 낮춤 */
+.nav-item:not(.active) .nav-icon-img,
+.nav-item:not(.active) .nav-icon-img-home,
+.nav-item:not(.active) .nav-icon-img-explore {
+   filter: brightness(70%);
+}
+   .nav-item:not(.active).nav-icon-img-home,
+   .nav-item:not(.active).nav-icon-img-explore {
+      filter: brightness(70%);
+    }
+   .nav-icon-img,.nav-icon-img-home,.nav-icon-img-explore {
+      width: 32px;
+      height: 32px;
+      margin: 0;
+      transition: filter 0.2s ease;
+    }
+   .nav-text { display: none; }
+
+    /* === DM 안읽은 메시지 파란 점 배지 === */
+    #dmNav {
+      position: relative;
+      overflow: visible;
+    }
+   .dm-unread-dot {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 9px;
+      height: 9px;
+      background: #ff4d3a;
+      border-radius: 50%;
+      display: none;
+      pointer-events: none;
+      z-index: 3;
+      box-shadow: 0 0 0 2px rgba(0,0,0,0.85), 0 0 8px rgba(255,77,58,0.65);
+      animation: dmDotPulse 2s ease-in-out infinite;
+    }
+   .dm-unread-dot.show {
+      display: block;
+    }
+    @keyframes dmDotPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.18); opacity: 0.92; }
+    }
+    body.light-mode #dmNav .dm-unread-dot {
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.96), 0 0 8px rgba(255,77,58,0.5);
+    }
+
+    /* ─── 알림 빨간 말풍선 배지 (헤더와 동일) ─── */
+    #notiNav {
+      position: relative;
+      overflow: visible;
+    }
+    .noti-bubble {
+      position: absolute;
+      top: -1px;
+      right: -4px;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      background: #ff3040;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      border-radius: 11px;
+      border: 2px solid rgba(0,0,0,0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: center bottom;
+      transform: scale(0) translateY(12px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 5;
+      will-change: transform, opacity;
+      box-shadow: 0 3px 10px rgba(255,48,64,0.38);
+    }
+    .noti-bubble.show { opacity: 1; }
+    .noti-bubble.pop-in { animation: notiBubblePopIn 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    .noti-bubble.pop-out { animation: notiBubblePopOut 0.4s cubic-bezier(0.4, 0, 0.7, 1) forwards; }
+    @keyframes notiBubblePopIn {
+      0% { transform: scale(0) translateY(14px); opacity: 0; }
+      40% { transform: scale(1.4) translateY(-8px); opacity: 1; }
+      65% { transform: scale(0.9) translateY(2px); opacity: 1; }
+      85% { transform: scale(1.08) translateY(-3px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    @keyframes notiBubblePopOut {
+      0% { transform: scale(1) translateY(0); opacity: 1; }
+      20% { transform: scale(1.15) translateY(-4px); opacity: 1; }
+      100% { transform: scale(0) translateY(-20px); opacity: 0; }
+    }
+    body.light-mode #notiNav .noti-bubble {
+      border-color: #ffffff;
+      box-shadow: 0 3px 10px rgba(255,48,64,0.32);
+    }
+    @media (min-width: 200px) {
+      #notiNav .noti-bubble {
+        top: 3px;
+        right: 4px;
+        min-width: 18px;
+        height: 18px;
+        font-size: 10px;
+        padding: 0 5px;
+      }
+    }
+
+    /* ─── 만들기 버튼용 컨테이너 및 텍스처 시스템 ─── */
+   .create-btn-container {
+      position: relative;
+      display: inline-block;
+      margin: 0 auto 16px;
+      width: 56px;
+      height: 56px;
+    }
+
+   .create-btn {
+      width: 100%;
+      height: 100%;
+      border: none;
+      border-radius: 35%;
+      background: linear-gradient(
+        135deg,
+        #2c3d88,
+        #37205f
+      );
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: 0 0 18px rgba(82,105,255,0.18);
+      transition: all.25s ease;
+      position: relative;
+      z-index: 2;
+    }
+   .create-btn:hover {
+      transform: translateY(-2px) scale(1.05);
+      border-color: rgba(255,255,255,0.16);
+      box-shadow:
+        0 10px 24px rgba(0,0,0,0.5),
+        0 0 20px rgba(255,255,255,0.04);
+    }
+   .create-btn:active {
+      transform: scale(0.9);
+      transition: transform 0.08s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+   .btn-icon-img {
+      width: 32px;
+      height: 32px;
+      margin: 0;
+      filter: drop-shadow(0 0 8px rgba(255,255,255,0.18));
+    }
+   .btn-text { display: none; }
+
+    /* ─── 버튼 외곽 라인 패널 (흐름 효과 애니메이션) ─── */
+   .btn-material-spinner {
+      position: absolute;
+      top: -3px;
+      left: -3px;
+      width: calc(100% + 6px);
+      height: calc(100% + 6px);
+      z-index: 1;
+      pointer-events: none;
+      display: none;
+    }
+    /*.animate 클래스가 활성화될 때만 표시 */
+   .btn-material-spinner.animate {
+      display: block;
+    }
+
+   .btn-spinner-path {
+      /* 모서리가 둥근 사각형(rx/ry=20) 둘레 기준 */
+      stroke-dasharray: 230;
+      /* 정확히 3번 반복 후 멈추도록 유한 루프 적용 (2초 * 3회 = 6초) */
+      animation: btn-line-flow 2s cubic-bezier(0.4, 0, 0.2, 1) 2;
+    }
+
+    @keyframes btn-line-flow {
+      0% {
+        stroke-dashoffset: 230;
+      }
+      50% {
+        stroke-dashoffset: 115;
+      }
+      100% {
+        stroke-dashoffset: -230;
+      }
+    }
+
+   .user-info {
+      margin-top: auto;
+      padding: 10px 0 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      width: 100%;
+      gap: 4px;
+    }
+   .user-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3478f6, #53b6f9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      color: white;
+      overflow: hidden;
+    }
+   .user-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+   .user-details,.logout-icon-btn,.verification-badge,.user-page-label {
+      display: none;
+    }
+   .logout-icon-btn-mobile {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(54, 99, 255, 0.8);
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 8px auto 0;
+      transition: all 0.2s;
+    }
+   .logout-icon-btn-mobile:hover { transform: scale(1.1); }
+   .logout-icon-btn-mobile img {
+      width: 20px!important;
+      height: 20px!important;
+    }
+   .sidebar::-webkit-scrollbar {
+      width: 4px;
+    }
+   .sidebar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+   .sidebar::-webkit-scrollbar-thumb {
+      background: var(--border2, #2a2a2a);
+      border-radius: 2px;
+    }
+   .sidebar::-webkit-scrollbar-thumb:hover {
+      background: var(--border3, #333);
+    }
+
+    /* TOOLTIP (Desktop only) */
+   .nav-item[data-tooltip],.create-btn-container[data-tooltip],.user-info[data-tooltip] {
+      position: relative;
+    }
+   .nav-item[data-tooltip]::after,.create-btn-container[data-tooltip]::after,.user-info[data-tooltip]::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      left: 100%;
+      top: 50%;
+      transform: translateY(-50%) translateX(8px);
+      background: rgba(15, 15, 15, 0.95);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 1000;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      border: 1px solid rgba(255,255,255,0.1);
+      letter-spacing: 0.02em;
+    }
+   .nav-item[data-tooltip]:hover::after,.create-btn-container[data-tooltip]:hover::after,.user-info[data-tooltip]:hover::after {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(-50%) translateX(16px);
+    }
+   .nav-item[data-tooltip]::before,.create-btn-container[data-tooltip]::before,.user-info[data-tooltip]::before {
+      content: '';
+      position: absolute;
+      left: 100%;
+      top: 50%;
+      transform: translateY(-50%) translateX(2px);
+      border: 6px solid transparent;
+      border-right-color: rgba(15, 15, 15, 0.95);
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 1000;
+      pointer-events: none;
+    }
+   .nav-item[data-tooltip]:hover::before,.create-btn-container[data-tooltip]:hover::before,.user-info[data-tooltip]:hover::before {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(-50%) translateX(10px);
+    }
+
+   .mobile-profile-sheet-inner.sheet-logout {
+      width: 100%;
+      box-sizing: border-box;
+      margin-top: 10px;
+      padding: 14px 16px;
+      border: none;
+      border-radius: 14px;
+      background: rgba(255, 80, 80, 0.15);
+      color: #ff8a8a;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+   .mobile-profile-sheet-inner.sheet-discord-join {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 14px 16px;
+      border: 1px solid rgba(88, 101, 242, 0.9);
+      border-radius: 14px;
+      background: transparent;
+      color: #aeb7ff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+   .mobile-profile-sheet-inner.sheet-discord-join img {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      object-fit: contain;
+    }
+
+   .mobile-profile-sheet-inner.sheet-set {
+      width: 100%;
+      box-sizing: border-box;
+      margin-top: 10px;
+      padding: 14px 16px;
+      border: 1px solid rgba(145, 145, 145, 0.9);
+      border-radius: 14px;
+      background: transparent;
+      color: #a5a5a5;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+   .mobile-profile-sheet-inner.sheet-set img {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      object-fit: contain;
+    }
+
+    /* 데스크톱 iframe(좁음): 시트 숨김 — 뷰포트 min-width는 iframe 너비 기준이라 72px에서는 아래 블록 미적용 */
+   .mobile-sheet-backdrop,
+   .mobile-profile-sheet {
+      display: none;
+    }
+
+    @media (min-width: 200px) {
+      html, body {
+        height: 100%!important;
+        min-height: 100%!important;
+        overflow: hidden;
+      }
+     .sidebar-root {
+        min-height: 0;
+        height: auto;
+      }
+     .sidebar {
+        width: 100%!important;
+        max-width: 100%!important;
+        min-width: 100%!important;
+        height: auto;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        column-gap: 12px;
+        align-items: center;
+        justify-items: center;
+        padding: 8px 14px calc(8px + env(safe-area-inset-bottom, 0px));
+        box-sizing: border-box;
+        overflow: visible;
+        border-right: none;
+        background: rgba(10, 10, 10, 0.92);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        top: auto;
+        z-index: 2;
+        pointer-events: auto;
+      }
+     .sidebar.has-profile {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+     .logo-container { display: none; }
+      #setNav,
+      #sendNav,
+      #discordNav {
+        display: none!important;
+      }
+     .mob-nav-left,
+     .mob-nav-right {
+        display: contents;
+      }
+     .nav-item {
+        width: 48px;
+        height: 48px;
+        max-width: 48px;
+        margin: 0;
+        box-sizing: border-box;
+      }
+
+     .create-btn-container {
+        display: none!important;
+        width: 0!important;
+        height: 0!important;
+        margin: 0!important;
+        padding: 0!important;
+        overflow: hidden!important;
+        pointer-events: none!important;
+      }
+     .create-btn {
+        display: none!important;
+      }
+     .btn-material-spinner {
+        top: -2.5px;
+        left: -2.5px;
+        width: calc(100% + 5px);
+        height: calc(100% + 5px);
+      }
+     .btn-spinner-path {
+        stroke-dasharray: 200;
+      }
+      @keyframes btn-line-flow {
+        0% { stroke-dashoffset: 200; }
+        50% { stroke-dashoffset: 100; }
+        100% { stroke-dashoffset: -200; }
+      }
+
+     .user-info {
+        margin-top: 0;
+        padding: 0;
+        width: 48px;
+        height: 48px;
+        min-width: 0;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 0;
+        box-sizing: border-box;
+      }
+     .logout-icon-btn-mobile {
+        display: none!important;
+      }
+     .nav-icon-img,.nav-icon-img-home,.nav-icon-img-explore {
+        width: 26px;
+        height: 26px;
+      }
+     .btn-icon-img {
+        width: 28px;
+        height: 28px;
+      }
+     .user-avatar {
+        width: 40px;
+        height: 40px;
+        font-size: 18px;
+        box-sizing: border-box;
+      }
+
+      /* 프로필 시트는 부모 페이지에서 표시 (iframe은 하단만이라 시트가 가려지지 않음) */
+     .mobile-sheet-backdrop,
+     .mobile-profile-sheet {
+        display: none!important;
+      }
+      #homeNav { order: 1; }
+      #exploreNav { order: 2; }
+      #searchNav { order: 3; }
+      #notiNav { display: none !important; }
+      #dmNav { order: 4; }
+     .user-info { order: 5; }
+     .create-btn-container { display: none!important; order: 99; }
+     .nav-item[data-tooltip]::after,.create-btn-container[data-tooltip]::after,.user-info[data-tooltip]::after,
+     .nav-item[data-tooltip]::before,.create-btn-container[data-tooltip]::before,.user-info[data-tooltip]::before {
+        display: none!important;
+      }
+    }
+
+    /* ─── 라이트 모드 전용 통합 테마 정의 스타일 ─── */
+    body.light-mode.sidebar {
+      scrollbar-color: #cccccc transparent;
+    }
+    body.light-mode.sidebar::-webkit-scrollbar-thumb {
+      background: #cccccc;
+    }
+    body.light-mode.sidebar::-webkit-scrollbar-thumb:hover {
+      background: #a3a3a3;
+    }
+    @media (min-width: 200px) {
+      body.light-mode.sidebar {
+        background: rgba(255, 255, 255, 0.94);
+        border-top: 1px solid rgba(0, 0, 0, 0.09);
+      }
+    }
+    body.light-mode.nav-item[data-tooltip]::after,
+    body.light-mode.create-btn-container[data-tooltip]::after,
+    body.light-mode.user-info[data-tooltip]::after {
+      background: rgba(246, 246, 246, 0.98);
+      color: #111;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+    body.light-mode.nav-item[data-tooltip]::before,
+    body.light-mode.create-btn-container[data-tooltip]::before,
+    body.light-mode.user-info[data-tooltip]::before {
+      border-right-color: rgba(246, 246, 246, 0.98);
+    }
+
+    body.light-mode.mobile-profile-sheet-inner.sheet-set {
+      border-color: rgba(0, 0, 0, 0.15);
+      color: #333;
+    }
+    body.light-mode.mobile-profile-sheet-inner.sheet-discord-join {
+      border-color: rgba(88, 101, 242, 0.5);
+      color: #5865F2;
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar-root">
+    <div class="sidebar">
+      <div class="logo-container" id="logoContainer">
+        <img src="logo.svg" alt="Sharer 로고" class="logo-svg">
+      </div>
+      <div class="mob-nav-left">
+        <div class="nav-item active" id="homeNav" data-tooltip="홈">
+          <img src="home.png" alt="홈" class="nav-icon-img-home" id="homeIcon">
+        </div>
+        <div class="nav-item" id="exploreNav" data-tooltip="탐색">
+          <img src="exploreX.png" alt="탐색" class="nav-icon-img-explore" id="exploreIcon">
+        </div>
+      </div>
+
+      <div class="nav-item" id="searchNav" data-tooltip="검색">
+        <img src="searchX.svg" alt="검색" class="nav-icon-img" id="searchIcon">
+      </div>
+      <div class="nav-item" id="notiNav" data-tooltip="알림">
+        <img src="bell.svg" alt="알림" class="nav-icon-img" id="notiIcon">
+        <span class="noti-bubble" id="notiBubble" aria-hidden="true">0</span>
+      </div>
+      <div class="nav-item" id="setNav" data-tooltip="채팅">
+        <img src="setX.svg" alt="채팅" class="nav-icon-img" id="setIcon">
+      </div>
+      <div class="nav-item" id="dmNav" data-tooltip="다이렉트">
+        <img src="sendX.svg" alt="다이렉트" class="nav-icon-img" id="dmIcon">
+        <span class="dm-unread-dot" id="dmUnreadDot" aria-hidden="true"></span>
+      </div>
+
+      <div class="nav-item" id="discordNav" data-tooltip="Discord 커뮤니티">
+        <img src="discord.png" alt="Discord" class="nav-icon-img">
+      </div>
+
+      <div class="create-btn-container" data-tooltip="새 게시물 만들기">
+        <button class="create-btn" id="createBtn" type="button">
+          <img src="new.png" alt="만들기" class="btn-icon-img">
+        </button>
+        <svg class="btn-material-spinner" id="createBtnSpinner" viewBox="0 0 60 60" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="btnSpinnerGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#0d00ff"/>
+              <stop offset="100%" stop-color="#39f0ea"/>
+            </linearGradient>
+          </defs>
+          <rect
+            class="btn-spinner-path"
+            x="1.5" y="1.5"
+            width="57" height="57"
+            rx="20" ry="20"
+            fill="none"
+            stroke="url(#btnSpinnerGradient)"
+            stroke-width="2.5"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+
+      <div class="mob-nav-right">
+        <div class="user-info" id="userInfo" style="display: none;" data-tooltip="내 프로필">
+          <div class="user-avatar-wrapper">
+            <div class="user-avatar" id="userAvatar"></div>
+          </div>
+          <button class="logout-icon-btn-mobile" id="logoutBtnMobile" type="button" onclick="handleLogout(event)">
+            <img src="logout.png" alt="로그아웃">
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mobile-sheet-backdrop" id="profileSheetBackdrop" aria-hidden="true"></div>
+    <div class="mobile-profile-sheet" id="profileSheet" role="dialog" aria-modal="true" aria-hidden="true">
+      <div class="mobile-profile-sheet-inner">
+        <div class="sheet-grab"></div>
+        <div class="sheet-profile-row" id="sheetProfileRow">
+          <div class="sheet-avatar" id="sheetMenuAvatar"></div>
+          <span class="sheet-nickname" id="sheetMenuNickname"></span>
+        </div>
+        <button type="button" class="sheet-discord-join" id="sheetDiscordJoinBtn">
+          <img src="discord.png" alt="">
+          <span>디스코드 참여</span>
+        </button>
+
+        <button type="button" class="sheet-set" id="sheetSetBtn">
+          <img src="set.svg" id="sheetSetIcon" alt="">
+          <span>설정</span>
+        </button>
+
+        <button type="button" class="sheet-logout" id="sheetLogoutBtn">로그아웃</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    const homeNav = document.getElementById('homeNav');
+    const exploreNav = document.getElementById('exploreNav');
+    const searchNav = document.getElementById('searchNav');
+    const setNav = document.getElementById('setNav');
+    const dmNav = document.getElementById('dmNav');
+    const discordNav = document.getElementById('discordNav');
+    const createBtn = document.getElementById('createBtn');
+    const createBtnSpinner = document.getElementById('createBtnSpinner');
+    const logoContainer = document.getElementById('logoContainer');
+    const userInfo = document.getElementById('userInfo');
+    const homeIcon = document.getElementById('homeIcon');
+    const exploreIcon = document.getElementById('exploreIcon');
+    const searchIcon = document.getElementById('searchIcon');
+    const notiNav = document.getElementById('notiNav');
+    const notiIcon = document.getElementById('notiIcon');
+    const notiBubble = document.getElementById('notiBubble');
+    const setIcon = document.getElementById('setIcon');
+    const dmIcon = document.getElementById('dmIcon');
+    const profileSheetBackdrop = document.getElementById('profileSheetBackdrop');
+    const profileSheet = document.getElementById('profileSheet');
+    const sheetProfileRow = document.getElementById('sheetProfileRow');
+    const sheetMenuAvatar = document.getElementById('sheetMenuAvatar');
+    const sheetMenuNickname = document.getElementById('sheetMenuNickname');
+    const sheetLogoutBtn = document.getElementById('sheetLogoutBtn');
+    const sheetDiscordJoinBtn = document.getElementById('sheetDiscordJoinBtn');
+    const userAvatar = document.getElementById('userAvatar');
+    const sidebarBar = document.querySelector('.sidebar');
+    const sheetSetBtn = document.getElementById('sheetSetBtn');
+
+    function isMobileBottomLayout() {
+      return window.matchMedia('(min-width: 200px)').matches;
+    }
+
+    function sharerTopNavigate(file) {
+      try {
+        if (window.top.SharerAppNav && typeof window.top.SharerAppNav.go === 'function' && window.top.SharerAppNav.isAppPage(file)) {
+          window.top.SharerAppNav.go(file);
+          return;
+        }
+        if (window.top.SharerAppNav && typeof window.top.SharerAppNav.visit === 'function' && window.top.SharerAppNav.isAppPage(file)) {
+          window.top.SharerAppNav.visit(file);
+          return;
+        }
+      } catch (e) {}
+      try {
+        window.top.location.href = file;
+      } catch (e2) {
+        location.href = file;
+      }
+    }
+
+    function triggerBorderFlow() {
+      if (sessionStorage.getItem('sharerAnimationPlayed')) return;
+      createBtnSpinner.classList.remove('animate');
+      void createBtnSpinner.offsetWidth;
+      createBtnSpinner.classList.add('animate');
+      setTimeout(() => {
+        createBtnSpinner.classList.remove('animate');
+        sessionStorage.setItem('sharerAnimationPlayed', 'true');
+      }, 4000);
+    }
+
+    function openProfileSheet() {
+      if (!isMobileBottomLayout()) return;
+      try {
+        parent.postMessage({
+          type: 'sharerProfileSheet',
+          open: true,
+          user: {
+            id: currentUserId,
+            nickname: currentUserNickname,
+            profile_image: currentUserProfileImage
+          }
+        }, '*');
+      } catch (err) {}
+    }
+
+    function closeProfileSheet() {
+      try {
+        if (isMobileBottomLayout()) {
+          parent.postMessage({ type: 'sharerProfileSheet', open: false }, '*');
+        }
+      } catch (err) {}
+      profileSheetBackdrop.classList.remove('open');
+      profileSheet.classList.remove('open');
+      profileSheet.setAttribute('aria-hidden', 'true');
+      profileSheetBackdrop.setAttribute('aria-hidden', 'true');
+    }
+
+    function prefetchPage(url) {
+      try {
+        window._sharerPrefetched = window._sharerPrefetched || new Set();
+        if (window._sharerPrefetched.has(url)) return;
+        window._sharerPrefetched.add(url);
+        fetch(url, { mode: 'same-origin', credentials: 'omit' }).catch(function(){});
+      } catch (e) {}
+    }
+
+    function goCreate() {
+      if (isLoggedIn) {
+        window.top.location.href = 'https://sharer.r-e.kr/make.html';
+      } else {
+        window.top.location.href = 'https://sharer.r-e.kr/login.html';
+      }
+    }
+
+    let isLoggedIn = false;
+    let currentUserId = null;
+    let currentUserNickname = null;
+    let currentUserProfileImage = null;
+
+    let currentTheme = localStorage.getItem('theme') || 'dark';
+
+    function applyThemeStyle() {
+      if (currentTheme === 'light') {
+        document.body.classList.add('light-mode');
+      } else {
+        document.body.classList.remove('light-mode');
+      }
+    }
+
+    function updateIcons() {
+      const isLight = (currentTheme === 'light');
+
+      if (homeNav.classList.contains('active')) {
+        homeIcon.src = isLight? 'homeO.png' : 'home.png';
+      } else {
+        homeIcon.src = 'homeX.png';
+      }
+      if (exploreNav.classList.contains('active')) {
+        exploreIcon.src = isLight? 'exploreO.png' : 'explore.png';
+      } else {
+        exploreIcon.src = 'exploreX.png';
+      }
+      if (searchNav.classList.contains('active')) {
+        searchIcon.src = isLight? 'searchO.svg' : 'search.svg';
+      } else {
+        searchIcon.src = 'searchX.svg';
+      }
+      if (setNav.classList.contains('active')) {
+        setIcon.src = isLight? 'setO.svg' : 'set.svg';
+      } else {
+        setIcon.src = 'setX.svg';
+      }
+      // 알림 아이콘은 bell.svg 단일 사용, 밝기는 CSS filter로 처리됨
+      if (notiIcon) {
+        notiIcon.src = 'bell.svg';
+      }
+if (dmNav.classList.contains('active')) {
+
+dmIcon.src = isLight? 'sendO.svg' : 'send.svg';
+} else {
+  dmIcon.src = "sendX.svg";
+}
+      const sheetSetIcon = document.getElementById('sheetSetIcon');
+      if (sheetSetIcon) {
+        sheetSetIcon.src = isLight? 'setX.svg' : 'set.svg';
+      }
+    }
+//dd
+    function syncSheetProfileFromUser() {
+      sheetMenuNickname.textContent = currentUserNickname || '';
+      sheetMenuAvatar.innerHTML = '';
+      if (currentUserProfileImage && typeof currentUserProfileImage === 'string' && currentUserProfileImage.trim()!== '') {
+        const img = document.createElement('img');
+        const url = currentUserProfileImage + (currentUserProfileImage.includes('?')? '&' : '?') + 'v=' + Date.now();
+        img.src = url;
+        img.alt = currentUserNickname || '프로필';
+        img.onerror = () => {
+          sheetMenuAvatar.textContent = currentUserNickname? currentUserNickname[0].toUpperCase() : '?';
+        };
+        sheetMenuAvatar.appendChild(img);
+      } else {
+        sheetMenuAvatar.textContent = currentUserNickname? currentUserNickname[0].toUpperCase() : '?';
+      }
+    }
+
+    logoContainer.onclick = () => { sharerTopNavigate('index.html'); };
+    homeNav.onclick = () => { sharerTopNavigate('index.html'); };
+    exploreNav.onclick = () => { sharerTopNavigate('explore.html'); };
+    searchNav.onclick = () => {
+      sharerTopNavigate('search.html');
+    };
+    if (notiNav) {
+      notiNav.onclick = () => {
+        toggleNotiPanelFromSidebar();
+      };
+    }
+    setNav.onclick = () => { sharerTopNavigate('set.html'); };
+    dmNav.onclick = () => { sharerTopNavigate('dm.html'); };
+    discordNav.onclick = () => {
+      window.open('https://discord.gg/8s6XuWkfQb', '_blank');
+    };
+    createBtn.onclick = (e) => {
+      e.stopPropagation();
+      goCreate();
+    };
+    userInfo.onclick = (e) => {
+      if (isMobileBottomLayout() && isLoggedIn) {
+        e.preventDefault();
+        e.stopPropagation();
+        syncSheetProfileFromUser();
+        openProfileSheet();
+        return;
+      }
+      if (isLoggedIn && currentUserId && currentUserNickname) {
+        sharerTopNavigate(`user.html?id=${currentUserId}&nickname=${encodeURIComponent(currentUserNickname)}`);
+      }
+    };
+
+    profileSheetBackdrop.onclick = () => {
+      if (!isMobileBottomLayout()) closeProfileSheet();
+    };
+    sheetProfileRow.onclick = (e) => {
+      e.stopPropagation();
+      if (isMobileBottomLayout()) return;
+      if (isLoggedIn && currentUserId && currentUserNickname) {
+        closeProfileSheet();
+        sharerTopNavigate(`user.html?id=${currentUserId}&nickname=${encodeURIComponent(currentUserNickname)}`);
+      }
+    };
+    sheetLogoutBtn.onclick = (e) => {
+      e.stopPropagation();
+      closeProfileSheet();
+      parent.postMessage({ type: 'logout' }, '*');
+    };
+    sheetDiscordJoinBtn.onclick = (e) => {
+      e.stopPropagation();
+      closeProfileSheet();
+      window.open('https://discord.gg/8s6XuWkfQb', '_blank');
+    };
+    sheetSetBtn.onclick = (e) => {
+      e.stopPropagation();
+      closeProfileSheet();
+      sharerTopNavigate('set.html');
+    };
+
+    [
+      [homeNav, 'https://sharer.r-e.kr/index.html'],
+      [exploreNav, 'https://sharer.r-e.kr/explore.html'],
+      [dmNav, 'https://sharer.r-e.kr/dm.html'],
+      [setNav, 'https://sharer.r-e.kr/set.html']
+    ].forEach(([el, url]) => {
+      if (!el) return;
+      el.addEventListener('mouseenter', () => prefetchPage(url));
+      el.addEventListener('pointerdown', () => prefetchPage(url));
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeProfileSheet();
+    });
+
+    window.handleLogout = (event) => {
+      event.stopPropagation();
+      parent.postMessage({ type: 'logout' }, '*');
+    };
+
+    window.addEventListener('message', (event) => {
+      const data = event.data;
+      if (!data?.type) return;
+
+      if (data.type === 'sharer-query-dm-rect') {
+        const el = document.getElementById('dmNav');
+        if (!el || !event.source) return;
+        const r = el.getBoundingClientRect();
+        event.source.postMessage({
+          type: 'sharer-dm-rect',
+          top: r.top,
+          left: r.left,
+          width: r.width,
+          height: r.height
+        }, '*');
+        return;
+      }
+
+      if (data.type === 'updateTheme' || data.type === 'setTheme' || data.type === 'theme' || data.theme) {
+        const theme = data.theme || data.value || data.themeMode;
+        if (theme === 'light' || theme === 'dark') {
+          currentTheme = theme;
+          localStorage.setItem('theme', currentTheme);
+          applyThemeStyle();
+          updateIcons();
+        }
+      }
+
+      if (data.type === 'activateHome' || data.type === 'default') {
+        homeNav.classList.add('active');
+        exploreNav.classList.remove('active');
+        searchNav.classList.remove('active');
+        setNav.classList.remove('active');
+        dmNav.classList.remove('active');
+        updateIcons();
+      }
+      if (data.type === 'activateExplore') {
+        homeNav.classList.remove('active');
+        exploreNav.classList.add('active');
+        searchNav.classList.remove('active');
+        setNav.classList.remove('active');
+        dmNav.classList.remove('active');
+        updateIcons();
+      }
+      if (data.type === 'activateSearch') {
+        if (data.active) {
+          searchNav.classList.add('active');
+          homeNav.classList.remove('active');
+          exploreNav.classList.remove('active');
+          setNav.classList.remove('active');
+          dmNav.classList.remove('active');
+          // 검색이 열리면 알림 패널 닫기
+          try {
+            const pd = window.parent.document;
+            const np = pd && pd.getElementById('notiPanel');
+            if (np) np.classList.remove('open');
+          } catch(e){}
+          if (notiNav) notiNav.classList.remove('active');
+        } else {
+          searchNav.classList.remove('active');
+        }
+        updateIcons();
+      }
+      if (data.type === 'activateNoti') {
+        if (data.active) {
+          if (notiNav) notiNav.classList.add('active');
+          homeNav.classList.remove('active');
+          exploreNav.classList.remove('active');
+          searchNav.classList.remove('active');
+          setNav.classList.remove('active');
+          dmNav.classList.remove('active');
+        } else {
+          if (notiNav) notiNav.classList.remove('active');
+        }
+        updateIcons();
+      }
+      if (data.type === 'activateSet') {
+        homeNav.classList.remove('active');
+        exploreNav.classList.remove('active');
+        searchNav.classList.remove('active');
+        setNav.classList.add('active');
+        dmNav.classList.remove('active');
+        updateIcons();
+      }
+      if (data.type === 'activateDm') {
+        homeNav.classList.remove('active');
+        exploreNav.classList.remove('active');
+        searchNav.classList.remove('active');
+        setNav.classList.remove('active');
+        dmNav.classList.add('active');
+        updateIcons();
+      }
+      if (data.type === 'updateUser') {
+        if (data.user) {
+          isLoggedIn = true;
+          currentUserId = data.user.id;
+          currentUserNickname = data.user.nickname;
+          currentUserProfileImage = data.user.profile_image;
+          if (currentUserProfileImage && typeof currentUserProfileImage === 'string' && currentUserProfileImage.trim()!== '') {
+            const img = document.createElement('img');
+            const url = currentUserProfileImage + (currentUserProfileImage.includes('?')? '&' : '?') + 'v=' + Date.now();
+            img.src = url;
+            img.alt = data.user.nickname || '프로필';
+            img.style.width = '100%';
+            img.style.height = '100%';
+            img.style.objectFit = 'cover';
+            img.onerror = () => {
+              userAvatar.innerHTML = data.user.nickname? data.user.nickname[0].toUpperCase() : '?';
+            };
+            userAvatar.innerHTML = '';
+            userAvatar.appendChild(img);
+          } else {
+            userAvatar.textContent = data.user.nickname? data.user.nickname[0].toUpperCase() : '?';
+          }
+          userInfo.style.display = 'flex';
+          sidebarBar.classList.add('has-profile');
+          syncSheetProfileFromUser();
+
+          triggerBorderFlow();
+        } else {
+          isLoggedIn = false;
+          currentUserId = null;
+          currentUserNickname = null;
+          currentUserProfileImage = null;
+          userInfo.style.display = 'none';
+          sidebarBar.classList.remove('has-profile');
+          closeProfileSheet();
+        }
+      }
+      if (data.type === 'setNarrowMode') {
+        const sidebar = document.querySelector('.sidebar');
+        if (data.narrow) {
+          sidebar.classList.add('narrow');
+        } else {
+          sidebar.classList.remove('narrow');
+        }
+      }
+    });
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'theme') {
+        currentTheme = e.newValue || 'dark';
+        applyThemeStyle();
+        updateIcons();
+      }
+    });
+
+    setInterval(() => {
+      const savedTheme = localStorage.getItem('theme') || 'dark';
+      if (savedTheme!== currentTheme) {
+        currentTheme = savedTheme;
+        applyThemeStyle();
+        updateIcons();
+      }
+    }, 500);
+
+    /* ===== DM 안읽음 실시간 배지 로직 (부모 수정 없이 사이드바 단독 동작) ===== */
+    const DM_API_BASE = "https://sharer-api.alexeom97.workers.dev/api";
+    const DM_UNREAD_STORE = "sharer:dm-unread:";
+    let dmUnreadInterval = null;
+    let dmUnreadCheckInProgress = false;
+
+    function paintDmUnreadDot(hasUnread) {
+      const dot = document.getElementById('dmUnreadDot');
+      if (!dot) return;
+      if (hasUnread) {
+        dot.classList.add('show');
+        dot.style.display = 'block';
+      } else {
+        dot.classList.remove('show');
+        dot.style.display = 'none';
+      }
+    }
+
+    function persistDmUnread(hasUnread) {
+      if (!currentUserId) return;
+      try { localStorage.setItem(DM_UNREAD_STORE + currentUserId, hasUnread ? '1' : '0'); } catch {}
+    }
+
+    function restoreStoredDmUnread() {
+      if (!currentUserId) return;
+      try {
+        if (localStorage.getItem(DM_UNREAD_STORE + currentUserId) === '1') paintDmUnreadDot(true);
+      } catch {}
+    }
+
+    function setDmUnreadBadge(hasUnread) {
+      paintDmUnreadDot(!!hasUnread);
+      persistDmUnread(!!hasUnread);
+    }
+
+    async function checkDmUnread() {
+      if (dmUnreadCheckInProgress) return;
+      // currentUserId가 아직 없으면 localStorage에서 복구 시도
+      if (!currentUserId) {
+        try {
+          const raw = localStorage.getItem('snsUser');
+          if (raw) {
+            const u = JSON.parse(raw);
+            if (u && u.id) {
+              isLoggedIn = true;
+              currentUserId = u.id;
+            }
+          }
+        } catch {}
+      }
+      if (!isLoggedIn ||!currentUserId) {
+        setDmUnreadBadge(false);
+        return;
+      }
+      dmUnreadCheckInProgress = true;
+      try {
+        const memRes = await fetch(`${DM_API_BASE}/dm_room_members?user_id=eq.${encodeURIComponent(currentUserId)}&select=room_id`);
+        if (!memRes.ok) throw new Error('members fetch failed');
+        const memberships = await memRes.json();
+        if (!memberships || memberships.length === 0) {
+          setDmUnreadBadge(false);
+          return;
+        }
+        const roomIds = [...new Set(memberships.map(m => m.room_id))];
+        // 최근 메시지 병렬 조회
+        const lastMsgResults = await Promise.all(roomIds.map(async (rid) => {
+          try {
+            const r = await fetch(`${DM_API_BASE}/dm_messages?room_id=eq.${rid}&order=created_at.desc&limit=1&select=id,sender_id,content,room_id`);
+            if (!r.ok) return null;
+            const arr = await r.json();
+            return (arr && arr[0])? arr[0] : null;
+          } catch { return null; }
+        }));
+        const lastMsgs = lastMsgResults.filter(Boolean);
+        const candidates = lastMsgs.filter(m => {
+          if (!m) return false;
+          if (m.sender_id === currentUserId) return false;
+          if (m.content && m.content.startsWith('[SYSTEM]')) return false;
+          return true;
+        });
+        if (candidates.length === 0) {
+          setDmUnreadBadge(false);
+          return;
+        }
+        const readChecks = await Promise.all(candidates.map(async (msg) => {
+          try {
+            const r = await fetch(`${DM_API_BASE}/dm_read?message_id=eq.${msg.id}&user_id=eq.${encodeURIComponent(currentUserId)}&select=message_id`);
+            if (!r.ok) return false;
+            const arr = await r.json();
+            const isUnread =!arr || arr.length === 0;
+            return isUnread;
+          } catch { return false; }
+        }));
+        const hasUnread = readChecks.some(Boolean);
+        setDmUnreadBadge(hasUnread);
+      } catch (err) {
+        console.warn('[DM unread] check failed', err);
+        restoreStoredDmUnread();
+      } finally {
+        dmUnreadCheckInProgress = false;
+      }
+    }
+
+    function startDmUnreadPolling() {
+      stopDmUnreadPolling();
+      restoreStoredDmUnread();
+      checkDmUnread();
+      dmUnreadInterval = setInterval(checkDmUnread, 3500);
+    }
+    function stopDmUnreadPolling() {
+      if (dmUnreadInterval) {
+        clearInterval(dmUnreadInterval);
+        dmUnreadInterval = null;
+      }
+    }
+
+    // localStorage에서 유저 복구 (iframe 단독 동작 보장)
+    function tryRestoreUserFromStorageForDm() {
+      try {
+        const raw = localStorage.getItem('snsUser');
+        if (!raw) return false;
+        const u = JSON.parse(raw);
+        if (u && u.id) {
+          if (!currentUserId) {
+            isLoggedIn = true;
+            currentUserId = u.id;
+            currentUserNickname = u.nickname || currentUserNickname;
+            currentUserProfileImage = u.profile_image || currentUserProfileImage;
+          }
+          return true;
+        }
+      } catch {}
+      return false;
+    }
+
+    // 가시성 변경 시 즉시 재체크
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && isLoggedIn) {
+        checkDmUnread();
+      }
+    });
+    window.addEventListener('focus', () => {
+      if (isLoggedIn) checkDmUnread();
+    });
+
+    // 부모에서 오는 메시지로도 트리거 (기존 로직과 별개로 동작)
+    window.addEventListener('message', (event) => {
+      const data = event.data;
+      if (!data ||!data.type) return;
+      if (data.type === 'updateUser') {
+        if (data.user && data.user.id) {
+          // 약간의 지연 후 체크 (isLoggedIn 갱신이 원래 리스너에서 끝난 뒤)
+          setTimeout(() => {
+            startDmUnreadPolling();
+          }, 120);
+        } else {
+          stopDmUnreadPolling();
+          setDmUnreadBadge(false);
+        }
+      }
+      if (data.type === 'dmUnreadUpdate') {
+        setDmUnreadBadge(!!data.hasUnread);
+      }
+      if (data.type === 'forceDmUnreadCheck' || data.type === 'dmRead' || data.type === 'newDmMessage') {
+        if (isLoggedIn) checkDmUnread();
+      }
+      // DM 페이지에 진입하면 일단 배지 숨기고, 곧 폴링이 정확히 갱신
+      if (data.type === 'activateDm') {
+        // 현재 페이지가 DM이면 파란점은 곧 사라져야 하므로 즉시 재체크 예약
+        setTimeout(() => { if (isLoggedIn) checkDmUnread(); }, 600);
+      }
+    });
+
+    // ===== 알림 배지 실시간 로직 (헤더와 동일, 사이드바 단독) =====
+    const NOTI_API_BASE = "https://sharer-api.alexeom97.workers.dev/api";
+    let notiPrevCount = -1;
+    let notiIsFirst = true;
+    let notiHideTimer = null;
+    let notiOutTimer = null;
+    let notiPollInterval = null;
+    let notiCheckInProgress = false;
+
+    function formatNotiCount(n) {
+      n = Number(n) || 0;
+      if (n > 99) return '99+';
+      if (n > 9) return '9+';
+      return String(n);
+    }
+    function hideNotiBubbleImmediate() {
+      if (!notiBubble) return;
+      if (notiHideTimer) { clearTimeout(notiHideTimer); notiHideTimer = null; }
+      if (notiOutTimer) { clearTimeout(notiOutTimer); notiOutTimer = null; }
+      notiBubble.classList.remove('show','pop-in','pop-out');
+    }
+    function showNotiBubble(count) {
+      if (!notiBubble) return;
+      count = Number(count) || 0;
+      if (count <= 0) { hideNotiBubbleImmediate(); return; }
+      if (notiHideTimer) { clearTimeout(notiHideTimer); notiHideTimer = null; }
+      if (notiOutTimer) { clearTimeout(notiOutTimer); notiOutTimer = null; }
+      notiBubble.textContent = formatNotiCount(count);
+      notiBubble.classList.remove('pop-out');
+      notiBubble.classList.add('show');
+      void notiBubble.offsetWidth;
+      notiBubble.classList.remove('pop-in');
+      void notiBubble.offsetWidth;
+      notiBubble.classList.add('pop-in');
+      notiHideTimer = setTimeout(() => {
+        notiBubble.classList.remove('pop-in');
+        notiBubble.classList.add('pop-out');
+        notiOutTimer = setTimeout(() => {
+          notiBubble.classList.remove('show','pop-out');
+        }, 400);
+      }, 2000);
+    }
+    function tryRestoreUserForNoti() {
+      try {
+        const raw = localStorage.getItem('snsUser');
+        if (!raw) return false;
+        const u = JSON.parse(raw);
+        if (u && u.id) {
+          if (!currentUserId) {
+            isLoggedIn = true;
+            currentUserId = u.id;
+            currentUserNickname = u.nickname || currentUserNickname;
+            currentUserProfileImage = u.profile_image || currentUserProfileImage;
+          }
+          return true;
+        }
+      } catch {}
+      return false;
+    }
+    async function checkNotiUnread() {
+      if (notiCheckInProgress) return;
+      if (!currentUserId) {
+        tryRestoreUserForNoti();
+      }
+      if (!isLoggedIn || !currentUserId) {
+        hideNotiBubbleImmediate();
+        return;
+      }
+      notiCheckInProgress = true;
+      try {
+        const or = encodeURIComponent('(isread.eq.0,isread.is.null)');
+        const res = await fetch(`${NOTI_API_BASE}/notification?user=eq.${encodeURIComponent(currentUserId)}&or=${or}&select=isread&limit=100`);
+        if (!res.ok) throw new Error('noti fetch failed');
+        const data = await res.json();
+        const count = Array.isArray(data) ? data.length : 0;
+        if (notiIsFirst) {
+          notiIsFirst = false;
+          notiPrevCount = count;
+          if (count > 0) showNotiBubble(count);
+          return;
+        }
+        if (count > notiPrevCount && count > 0) {
+          showNotiBubble(count);
+        } else if (count === 0 && notiPrevCount > 0) {
+          hideNotiBubbleImmediate();
+        }
+        notiPrevCount = count;
+      } catch (err) {
+        console.warn('[noti] check failed', err);
+      } finally {
+        notiCheckInProgress = false;
+      }
+    }
+    function startNotiPolling() {
+      stopNotiPolling();
+      checkNotiUnread();
+      notiPollInterval = setInterval(() => {
+        if (document.hidden) return;
+        checkNotiUnread();
+      }, 3000);
+    }
+    function stopNotiPolling() {
+      if (notiPollInterval) {
+        clearInterval(notiPollInterval);
+        notiPollInterval = null;
+      }
+    }
+
+    
+    // ===== 데스크탑 신호 로직 (추가됨) =====
+    function getDesktopStateForNoti() {
+      try {
+        if (window.top && window.top.innerWidth) return window.top.innerWidth >= 769;
+      } catch(e){}
+      try {
+        if (window.parent && window.parent.innerWidth) return window.parent.innerWidth >= 769;
+      } catch(e){}
+      return window.innerWidth >= 769;
+    }
+    function sendEmbedSignalToNotiFrame() {
+      try {
+        const isDesktop = getDesktopStateForNoti();
+        const payload = { type: 'sharerNotiEmbed', isEmbed: true, isDesktop, viaSidebarPanel: true };
+        // Case A: 부모(index)에 주입된 notiPanelFrame
+        try {
+          if (window.self !== window.top) {
+            const pd = window.parent.document;
+            const frame = pd && pd.getElementById('notiPanelFrame');
+            if (frame && frame.contentWindow) {
+              frame.contentWindow.postMessage(payload, '*');
+            }
+          }
+        } catch(e){}
+        // Case B: 사이드바 자신이 직접 notification iframe을 가지고 있는 구조 대비
+        try {
+          const directFrames = document.querySelectorAll('iframe[src*="notification"]');
+          directFrames.forEach(f => { if (f.contentWindow) f.contentWindow.postMessage(payload, '*'); });
+        } catch(e){}
+      } catch(err) {
+        console.warn('[noti] sendEmbedSignal failed', err);
+      }
+    }
+    // ===== 데스크탑 신호 로직 끝 =====
+
+    // ===== 알림 패널 부모 주입 (부모 수정 없이 사이드바 단독으로 검색처럼 옆으로 슬라이드) =====
+
+    function injectNotiPanelToParent() {
+      try {
+        if (window.self === window.top) return null;
+        const pd = window.parent.document;
+        const pw = window.parent;
+        if (!pd || !pw) return null;
+        const existingPanel = pd.getElementById('notiPanel');
+        if (existingPanel) {
+          const existingClose = existingPanel.querySelector('#notiPanelCloseBtn');
+          if (existingClose && !existingClose.querySelector('svg')) {
+            existingClose.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x preview-icon"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+          }
+          return existingPanel;
+        }
+        const style = pd.createElement('style');
+        style.id = 'notiPanelStyle';
+        style.textContent = `
+          .noti-panel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 380px;
+            max-width: 100vw;
+            height: 100vh;
+            background: var(--bg, #000);
+            border-right: 1px solid var(--border, #1e1e1e);
+            z-index: 120;
+            transform: translateX(-100%);
+            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 4px 0 24px rgba(0,0,0,0.3);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+          }
+          .noti-panel.open {
+            transform: translateX(0);
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+          }
+          .noti-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border, #1e1e1e);
+            background: var(--bg2, #111);
+          }
+          .noti-panel-header h2 { font-size:16px; font-weight:600; margin:0; color:var(--t1, #fff); letter-spacing:-0.02em; }
+          .noti-close-btn { background:transparent; border:none; color:var(--t2, #888); cursor:pointer; display:flex; align-items:center; justify-content:center; transition:color 0.2s, transform 0.2s; width:32px; height:32px; border-radius:50%; padding:0; }
+          .noti-close-btn svg { width:20px; height:20px; display:block; }
+          .noti-close-btn:hover { color:var(--t1, #fff); background:var(--bg3, #1a1a1a); transform:scale(1.05); }
+          .noti-panel iframe { width:100%; flex:1; border:none; background:var(--bg, #000); }
+          @media (max-width:768px) {
+            .noti-panel { left:0; width:100%; max-width:100%; height:calc(100vh - 64px - env(safe-area-inset-bottom,0px)); bottom:calc(64px + env(safe-area-inset-bottom,0px)); top:0; z-index:90; }
+          }
+          html[data-theme="light"] .noti-panel { background:#fafafa; border-right-color:#dbdbdb; box-shadow:4px 0 24px rgba(0,0,0,0.1); }
+          html[data-theme="light"] .noti-panel-header { background:#ffffff; border-bottom-color:#dbdbdb; }
+          html[data-theme="light"] .noti-panel-header h2 { color:#000; }
+          html[data-theme="light"] .noti-close-btn { color:#737373; }
+          html[data-theme="light"] .noti-close-btn:hover { color:#000; background:#f0f0f0; }
+        `;
+        pd.head.appendChild(style);
+        const panel = pd.createElement('div');
+        panel.id = 'notiPanel';
+        panel.className = 'noti-panel';
+        panel.innerHTML = `
+          <div class="noti-panel-header">
+            <h2>알림</h2>
+            <button class="noti-close-btn" id="notiPanelCloseBtn" type="button" aria-label="닫기"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x preview-icon"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+          </div>
+          <iframe src="notification.html?embed=1" frameborder="0" id="notiPanelFrame" title="알림"></iframe>
+        `;
+        pd.body.appendChild(panel);
+        // 추가: iframe 로드 시 데스크탑 신호 전송 (iframe width 380px 오판 방지)
+        try {
+          const notiFrameEl = panel.querySelector('#notiPanelFrame');
+          if (notiFrameEl) {
+            const sendFromParentContext = () => {
+              try {
+                const isDesktop = pw.innerWidth >= 769;
+                notiFrameEl.contentWindow && notiFrameEl.contentWindow.postMessage({ type:'sharerNotiEmbed', isEmbed:true, isDesktop, viaSidebarPanel:true }, '*');
+              } catch(e){}
+            };
+            notiFrameEl.addEventListener('load', sendFromParentContext);
+            // 로드가 이미 끝났거나 빠른 재전송 대비
+            setTimeout(sendFromParentContext, 100);
+            setTimeout(sendFromParentContext, 500);
+            setTimeout(sendFromParentContext, 1000);
+          }
+        } catch(e){}
+        // 사이드바 컨텍스트에서도 재전송 시도
+        try { setTimeout(() => { try { sendEmbedSignalToNotiFrame(); } catch(e){} }, 150); } catch(e){}
+
+        const closeBtn = panel.querySelector('#notiPanelCloseBtn');
+        if (closeBtn) {
+          closeBtn.addEventListener('click', () => {
+            if (pw.toggleNotiPanel) pw.toggleNotiPanel(false);
+            else panel.classList.remove('open');
+          });
+        }
+        pw.toggleNotiPanel = function(forceOpen) {
+          const p = pd.getElementById('notiPanel');
+          const sp = pd.getElementById('searchPanel');
+          if (!p) return;
+          const willOpen = typeof forceOpen === 'boolean' ? forceOpen : !p.classList.contains('open');
+          if (willOpen) {
+            if (sp) sp.classList.remove('open');
+            try { pw.postMessage && pw.postMessage({type:'activateSearch', active:false}, '*'); } catch(e){}
+            p.classList.add('open');
+            try {
+              const sf = pd.getElementById('sidebarFrame');
+              if (sf && sf.contentWindow) sf.contentWindow.postMessage({type:'activateNoti', active:true}, '*');
+            } catch(e){}
+            // 추가: 열릴 때 데스크탑 신호 전송
+            try {
+              const nf = pd.getElementById('notiPanelFrame');
+              if (nf && nf.contentWindow) {
+                const isDesktop = pw.innerWidth >= 769;
+                nf.contentWindow.postMessage({ type:'sharerNotiEmbed', isEmbed:true, isDesktop, viaSidebarPanel:true }, '*');
+                // 이중 보장: 약간 늦게 한번 더
+                setTimeout(() => { try { nf.contentWindow.postMessage({ type:'sharerNotiEmbed', isEmbed:true, isDesktop, viaSidebarPanel:true }, '*'); } catch(e){} }, 120);
+              }
+            } catch(e){}
+          } else {
+            p.classList.remove('open');
+            try {
+              const sf = pd.getElementById('sidebarFrame');
+              if (sf && sf.contentWindow) sf.contentWindow.postMessage({type:'activateNoti', active:false}, '*');
+            } catch(e){}
+          }
+        };
+        pw.closeNotiPanel = function() {
+          const p = pd.getElementById('notiPanel');
+          if (p) p.classList.remove('open');
+        };
+        if (!pw._notiLinkListenerAdded) {
+          pw.addEventListener('message', function(e) {
+            const d = e.data;
+            if (!d || !d.type) return;
+            if (d.type === 'notiLink' && d.link) {
+              const p = pd.getElementById('notiPanel');
+              if (p) p.classList.remove('open');
+              try {
+                const sf = pd.getElementById('sidebarFrame');
+                if (sf && sf.contentWindow) sf.contentWindow.postMessage({type:'activateNoti', active:false}, '*');
+              } catch(e2){}
+              pw.location.href = d.link;
+            }
+            if (d.type === 'toggleNoti') {
+              if (pw.toggleNotiPanel) pw.toggleNotiPanel();
+            }
+            if (d.type === 'closeNotiPanel') {
+              if (pw.closeNotiPanel) pw.closeNotiPanel();
+            }
+            // 추가: 알림 iframe이 신호를 재요청했을 때 데스크탑 여부 알려줌
+            if (d.type === 'requestNotiEmbedInfo') {
+              try {
+                const nf = pd.getElementById('notiPanelFrame');
+                if (nf && nf.contentWindow) {
+                  const isDesktop = pw.innerWidth >= 769;
+                  nf.contentWindow.postMessage({ type:'sharerNotiEmbed', isEmbed:true, isDesktop, viaSidebarPanel:true }, '*');
+                }
+              } catch(err){}
+            }
+          });
+          pw._notiLinkListenerAdded = true;
+        }
+        return panel;
+      } catch(err) {
+        console.warn('[notiPanel] inject failed', err);
+        return null;
+      }
+    }
+
+    function toggleNotiPanelFromSidebar() {
+      try {
+        if (window.self !== window.top) {
+          const pd = window.parent.document;
+          let panel = pd.getElementById('notiPanel');
+          if (!panel) {
+            panel = injectNotiPanelToParent();
+          } else {
+            injectNotiPanelToParent();
+          }
+          if (!panel) {
+            window.top.location.href = 'notification.html';
+            return;
+          }
+          const isOpen = panel.classList.contains('open');
+          if (!isOpen) {
+            const sp = pd.getElementById('searchPanel');
+            if (sp) sp.classList.remove('open');
+            try { window.parent.postMessage({type:'activateSearch', active:false}, '*'); } catch(e){}
+            panel.classList.add('open');
+            if (notiNav) notiNav.classList.add('active');
+            homeNav.classList.remove('active');
+            exploreNav.classList.remove('active');
+            searchNav.classList.remove('active');
+            setNav.classList.remove('active');
+            dmNav.classList.remove('active');
+            // 추가: 사이드바에서 직접 신호 전송 (두 구조 모두 대응)
+            try { sendEmbedSignalToNotiFrame(); } catch(e){}
+            try {
+              const nf2 = pd.getElementById('notiPanelFrame');
+              if (nf2 && nf2.contentWindow) {
+                let isDesktop = true;
+                try { isDesktop = window.top.innerWidth >= 769; } catch(e){ try { isDesktop = window.parent.innerWidth >= 769; } catch(e2){ isDesktop = true; } }
+                nf2.contentWindow.postMessage({ type:'sharerNotiEmbed', isEmbed:true, isDesktop, viaSidebarPanel:true }, '*');
+                setTimeout(() => { try { nf2.contentWindow.postMessage({ type:'sharerNotiEmbed', isEmbed:true, isDesktop, viaSidebarPanel:true }, '*'); } catch(e){} }, 150);
+              }
+            } catch(e){}
+          } else {
+            panel.classList.remove('open');
+            if (notiNav) notiNav.classList.remove('active');
+          }
+          updateIcons();
+        } else {
+          window.location.href = 'notification.html';
+        }
+      } catch(e) {
+        console.warn('toggleNoti failed', e);
+        try { window.top.location.href = 'notification.html'; } catch(e2){}
+      }
+    }
+
+    // 가시성/포커스 시 알림 재체크
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && isLoggedIn) {
+        checkNotiUnread();
+      }
+    });
+    window.addEventListener('focus', () => {
+      if (isLoggedIn) checkNotiUnread();
+    });
+
+    // 부모 메시지에서도 알림 관련 트리거
+    // (기존 window.message 리스너에 activateNoti 추가는 위에서 처리, 여기서는 추가 poll 트리거)
+    window.addEventListener('message', (event) => {
+      const data = event.data;
+      if (!data || !data.type) return;
+      if (data.type === 'forceNotiCheck' || data.type === 'newNotification') {
+        if (isLoggedIn) checkNotiUnread();
+      }
+      // 추가: 알림 iframe이 신호 요청 시 응답 (사이드바가 알림을 직접 품은 구조 대비)
+      if (data.type === 'requestNotiEmbedInfo') {
+        try { sendEmbedSignalToNotiFrame(); } catch(e){}
+      }
+    });
+
+    // 초기 시도: localStorage에 유저가 있으면 바로 폴링 시작
+    setTimeout(() => {
+      if (tryRestoreUserForNoti()) {
+        startNotiPolling();
+      }
+      // 부모 패널 주입 시도 (데스크톱)
+      try { injectNotiPanelToParent(); } catch(e){}
+    }, 0);
+
+    // 초기 시도: localStorage에 유저가 있으면 바로 폴링 시작
+    setTimeout(() => {
+      if (tryRestoreUserFromStorageForDm()) {
+        restoreStoredDmUnread();
+        startDmUnreadPolling();
+      }
+    }, 0);
+
+        applyThemeStyle();
+    homeNav.classList.add('active');
+    updateIcons();
+    parent.postMessage({ type: 'requestUserInfo' }, '*');
+
+    triggerBorderFlow();
+  </script>
+</body>
+</html>

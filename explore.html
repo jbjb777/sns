@@ -1,0 +1,2149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+
+  <title>탐색 : Sharer</title>
+  <style>@view-transition { navigation: auto; }</style>
+  <script type="speculationrules">
+  {
+    "prerender": [
+      {
+        "source": "list",
+        "urls": ["https://sharer.r-e.kr/index.html", "https://sharer.r-e.kr/dm.html", "https://sharer.r-e.kr/set.html"],
+        "eagerness": "eager"
+      }
+    ]
+  }
+  </script>
+  <link rel="icon" type="image/png" href="./logo.png">
+
+
+  <link rel="canonical" href="https://sharer.r-e.kr/explore.html">
+
+  <meta charset="UTF-8">
+  <script src="sharer-auth.js?v=4"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="sharer-ui.css">
+
+  <meta name="description" content="Sharer의 다양한 게시물들을 끊임없이 탐색해 보세요">
+  <meta name="keywords" content="Sharer, 커뮤니티, SNS, 정빈777, 정빈정빈, jbjb, 이미지 ,업로드, 공유, 탐색, 숏폼,게시물">
+  <meta name="author" content="JBJB">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Sharer | 탐색">
+  <meta property="og:description" content="Sharer의 다양한 게시물들을 끊임없이 탐색해 보세요">
+  <meta property="og:url" content="https://sharer.r-e.kr/explore.html">
+  <meta property="og:image" content="https://sharer.r-e.kr/logo_google.png">
+  <meta property="og:image:width" content="512">
+  <meta property="og:image:height" content="512">
+  <meta property="og:site_name" content="Sharer">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Sharer | 탐색">
+  <meta name="twitter:description" content="Sharer의 다양한 게시물들을 끊임없이 탐색해 보세요">
+  <meta name="twitter:image" content="https://sharer.r-e.kr/logo.png">
+
+
+  <meta name="application-name" content="Sharer">
+  <meta name="apple-mobile-web-app-title" content="Sharer">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Sharer",
+    "url": "https://sharer.r-e.kr",
+    "logo": "https://sharer.r-e.kr/logo_google.png"
+
+  }
+  </script>
+
+  <script src="sharer-app-nav.js"></script>
+  <script>
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    if (savedTheme === 'light') {
+      document.documentElement.setAttribute('data-theme', 'light');
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg: #000;
+      --bg2: #111;
+      --bg3: #1a1a1a;
+      --bg4: #222;
+      --border: #1e1e1e;
+      --border2: #2a2a2a;
+      --border3: #333;
+      --t1: #fff;
+      --t2: #888;
+      --t3: #444;
+      --pink: #ff6b6b;
+      --green: #4ade80;
+      --overlay-bg: rgba(30, 30, 30, 0.85);
+      --overlay-border: rgba(255, 255, 255, 0.15);
+      --shadow: rgba(0, 0, 0, 0.6);
+      --text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+    }
+
+    html[data-theme="light"] {
+      --bg: #fafafa;
+      --bg2: #ffffff;
+      --bg3: #f0f0f0;
+      --bg4: #e4e4e4;
+      --border: #dbdbdb;
+      --border2: #cccccc;
+      --border3: #a3a3a3;
+      --t1: #000000;
+      --t2: #737373;
+      --t3: #a8a8a8;
+      --overlay-bg: rgba(255, 255, 255, 0.85);
+      --overlay-border: rgba(0, 0, 0, 0.15);
+      --shadow: rgba(0, 0, 0, 0.15);
+      --text-shadow: none;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--t1); min-height: 100vh; display: flex; overflow: hidden; transition: background 0.3s, color 0.3s; }
+    .sharer-main-swap { flex: 1 1 auto; width: 100%; min-width: 0; height: 100%; min-height: 0; }
+    /* 검색 패널 슬라이드 */
+    .search-panel {
+      position: fixed;
+      top: 0;
+      left: 72px;
+      width: 380px;
+      max-width: calc(100vw - 72px);
+      height: 100vh;
+      background: var(--bg);
+      border-right: 1px solid var(--border);
+      z-index: 90;
+      transform: translateX(-100%);
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 4px 0 24px rgba(0,0,0,0.3);
+
+opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+
+
+    }
+    html[data-theme="light"] .search-panel {
+      box-shadow: 4px 0 24px rgba(0,0,0,0.1);
+    }
+    .search-panel.open {
+      transform: translateX(0);
+
+opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+
+
+    }
+    .search-panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg2);
+    }
+    .search-panel-header h2 {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0;
+      color: var(--t1);
+    }
+    .search-close-btn {
+      background: transparent;
+      border: none;
+      color: var(--t2);
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.2s, transform 0.2s;
+    }
+    .search-close-btn:hover {
+      color: var(--t1);
+      transform: scale(1.1);
+    }
+    .search-panel iframe {
+      width: 100%;
+      flex: 1;
+      border: none;
+    }
+    .sidebar-container {
+      width: 72px;
+      min-width: 72px;
+      height: 100vh;
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 100;
+    }
+    .sidebar-container iframe {
+      width: 72px !important;
+      height: 100%;
+      border: none;
+    }
+    .main-wrapper {
+      margin-left: 72px;
+      width: calc(100% - 72px);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100svh;
+      overflow: hidden;
+    }
+    .shorts-container {
+      flex: 1;
+      position: relative;
+      overflow-y: scroll;
+      scroll-snap-type: y mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      height: 100vh;
+      height: 100svh;
+      scroll-behavior: smooth;
+    }
+    .shorts-container::-webkit-scrollbar {
+      display: none;
+    }
+    .short-item {
+      width: 100%;
+      height: 100vh;
+      height: 100svh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      padding: 24px 24px 24px 24px;
+    }
+    .short-stage {
+      display: flex;
+      align-items: flex-end;
+      gap: 14px;
+      max-width: 520px;
+      width: 100%;
+      height: min(88svh, 880px);
+    }
+    .short-frame {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      background: #000;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .short-content {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .short-image, .ex-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000;
+    }
+    .ex-carousel {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+    .ex-carousel::-webkit-scrollbar { display: none; }
+    .ex-slide { flex: 0 0 100%; height: 100%; scroll-snap-align: start; }
+    .ex-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 36px;
+      height: 36px;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.45);
+      color: #fff;
+      font-size: 22px;
+      cursor: pointer;
+      z-index: 3;
+    }
+    .ex-nav.prev { left: 10px; }
+    .ex-nav.next { right: 10px; }
+    .ex-dots {
+      position: absolute;
+      top: 14px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+      z-index: 3;
+    }
+    .ex-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.4); }
+    .ex-dots i.on { background: #fff; }
+    .short-text-only {
+      width: 100%;
+      height: 100%;
+      padding: 48px 28px 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow-y: auto;
+    }
+    .short-text-content {
+      font-size: 20px;
+      line-height: 1.6;
+      color: var(--t1);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .short-text-content a {
+      color: #00bfff;
+      text-decoration: underline;
+    }
+    .short-text-content a:hover {
+      color: #53b6f9;
+    }
+    .short-caption {
+      margin-top: 8px;
+      max-height: 72px;
+      overflow: hidden;
+    }
+    .short-caption-text {
+      font-size: 14px;
+      line-height: 1.45;
+      color: #fff;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .short-overlay {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 48px 14px 16px;
+      background: linear-gradient(transparent, rgba(0,0,0,0.72));
+      z-index: 2;
+    }
+    .short-info-bar { display: none; }
+    .short-author-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .short-author-info:hover { opacity: 0.85; }
+    .short-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3478f6, #53b6f9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: bold;
+      color: #fff;
+      border: 2px solid var(--bg);
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .short-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .short-author-name {
+      font-weight: 650;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #fff;
+    }
+    .verification-badge {
+      display: inline-block;
+      width: 1em; 
+      height: 2em;
+      vertical-align: middle;
+      background-image: url('https://sharer.r-e.kr/badge.svg');
+      background-repeat: no-repeat;
+      background-size: contain;
+      background-position: center;
+    }
+    .short-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      align-items: center;
+      flex-shrink: 0;
+      padding-bottom: 8px;
+    }
+    .action-btn {
+      background: none;
+      border: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 650;
+    }
+    .action-btn svg { width: 28px; height: 28px; }
+    .action-btn.liked { color: #fff; }
+    .action-btn.liked svg { color: var(--pink, #ff6b6b); fill: currentColor; stroke: currentColor; }
+    .action-btn:active { transform: scale(0.92); }
+    .action-like { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .action-count { font-size: 12px; font-weight: 650; }
+    button.action-count {
+      background: none; border: 0; color: #fff; font: inherit;
+      font-size: 12px; font-weight: 650; cursor: pointer;
+      min-width: 36px; min-height: 32px; padding: 4px 8px;
+    }
+    .nav-buttons {
+      position: fixed;
+      right: 100px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 50;
+    }
+    .nav-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--overlay-bg);
+      border: 2px solid var(--overlay-border);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.34,1.56,0.64,1);
+      color: var(--t1);
+      font-size: 20px;
+    }
+    .nav-btn:hover {
+      background: rgba(54, 99, 255, 0.9);
+      border-color: #3663FF;
+      transform: scale(1.1);
+    }
+    .nav-btn:active {
+      transform: scale(0.95);
+    }
+    .nav-btn.disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+    .comment-modal {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 70vh;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-bottom: none;
+      border-radius: 20px 20px 0 0;
+      box-shadow: 0 -8px 40px var(--shadow);
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      transform: translateY(100%);
+      transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    .comment-modal.active {
+      transform: translateY(0);
+    }
+    .comment-modal.dragging {
+      transition: none;
+    }
+    .comment-drag-area {
+      touch-action: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 24px;
+      padding: 10px 0;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      flex-shrink: 0;
+    }
+    .comment-drag-area:active {
+      cursor: grabbing;
+    }
+    .comment-grab {
+      width: 40px;
+      height: 5px;
+      border-radius: 5px;
+      background: var(--border3);
+    }
+    .comment-modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 999;
+      display: none;
+      backdrop-filter: blur(4px);
+    }
+    .comment-modal-overlay.active {
+      display: block;
+    }
+    .comment-modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .comment-modal-title { font-size: 16px; font-weight: 600; color: var(--t1); }
+    .comment-close-btn { background: none; border: none; color: var(--t1); font-size: 24px; cursor: pointer; }
+    .comment-modal-list { flex: 1; overflow-y: auto; padding: 20px 0; display: flex; flex-direction: column; gap: 0; }
+    
+    .comment-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .comment-item:last-child { border-bottom: none; }
+    .comment-header { display: flex; justify-content: space-between; align-items: center; }
+    .comment-author-wrapper { display: flex; align-items: center; gap: 10px; cursor: pointer; transition: opacity 0.15s; }
+    .comment-author-wrapper:hover { opacity: 0.75; }
+    .comment-avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 600;
+      overflow: hidden;
+      flex-shrink: 0;
+      color: var(--t2);
+      transition: border-color 0.15s, transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .comment-author-wrapper:hover .comment-avatar { border-color: var(--border3); transform: scale(1.06); }
+    .comment-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .comment-author {
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--t1);
+    }
+    .comment-content {
+      font-size: 14px;
+      color: var(--t2);
+      line-height: 1.7;
+      white-space: pre-wrap;
+      padding-left: 2px;
+    }
+    .comment-content a { color: var(--t3); text-decoration: underline; text-underline-offset: 3px; }
+    .comment-content a:hover { color: var(--t1); }
+    .comment-date { font-size: 11px; color: var(--t3); padding-left: 2px; }
+    .comment-del-btn {
+      background: none;
+      border: none;
+      color: var(--t3);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-family: inherit;
+      transition: color 0.15s, background 0.15s, transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .comment-del-btn:hover { color: var(--pink); background: rgba(255,107,107,0.08); }
+    .comment-del-btn:active { transform: scale(0.88); }
+    
+    .story-ring-wrapper {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      flex-shrink: 0;
+      vertical-align: middle;
+    }
+
+    /* REPLIES */
+    .comment-actions { display: flex; align-items: center; gap: 10px; padding-left: 2px; margin-top: 2px; }
+    .reply-btn, .replies-toggle-btn {
+      background: none; border: none; color: var(--t2); font-size: 12px; font-weight: 600; cursor: pointer;
+      padding: 6px 10px; border-radius: 10px; font-family: inherit; transition: color 0.15s, background 0.15s, transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .reply-btn:hover, .replies-toggle-btn:hover { color: var(--t1); background: var(--bg3); }
+    .reply-btn:active, .replies-toggle-btn:active { transform: scale(0.92); }
+    .reply-compose { margin-top: 10px; padding-left: 44px; display: flex; flex-direction: column; gap: 8px; }
+    .reply-input {
+      background: var(--bg2); border: 1px solid var(--border2); border-radius: 14px; padding: 10px 14px; color: var(--t1);
+      font-size: 13px; font-family: inherit; resize: none; min-height: 42px; max-height: 160px;
+      transition: border-color 0.2s, background 0.2s; line-height: 1.5;
+    }
+    .reply-input:focus { outline: none; border-color: var(--border3); background: var(--bg3); }
+    .reply-input::placeholder { color: var(--t3); }
+    .reply-compose-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .reply-submit-btn, .reply-cancel-btn {
+      border: 1px solid var(--border2); background: var(--bg3); color: var(--t2); padding: 8px 12px; border-radius: 12px;
+      font-weight: 700; font-size: 12px; cursor: pointer; font-family: inherit; transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.2s cubic-bezier(0.34,1.56,0.64,1), opacity 0.15s;
+    }
+    .reply-submit-btn { background: var(--t1); color: var(--bg); border-color: transparent; }
+    .reply-submit-btn:hover { opacity: 0.85; transform: scale(1.02); }
+    .reply-cancel-btn:hover { background: var(--bg4); color: var(--t1); border-color: var(--border3); }
+    .reply-submit-btn:active, .reply-cancel-btn:active { transform: scale(0.96); }
+    .reply-list { margin-top: 10px; padding-left: 44px; display: flex; flex-direction: column; border-left: 1px solid var(--border); }
+    .reply-item { display: flex; flex-direction: column; gap: 6px; padding: 14px 0 14px 14px; }
+    .reply-item .comment-avatar { width: 28px; height: 28px; font-size: 12px; }
+    .reply-item .comment-author { font-size: 13px; }
+    .reply-item .comment-content { font-size: 13px; color: var(--t2); }
+    .reply-item .comment-date { font-size: 10px; }
+
+    /* MODAL INPUT */
+    .comment-input-wrapper {
+      padding: 16px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      background: var(--bg2);
+    }
+    .comment-input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border2);
+      border-radius: 14px;
+      padding: 12px 16px;
+      color: var(--t1);
+      font-size: 14px;
+      font-family: inherit;
+      resize: none;
+      min-height: 48px;
+      max-height: 180px;
+      transition: border-color 0.2s, background 0.2s;
+      line-height: 1.5;
+    }
+    .comment-input:focus { outline: none; border-color: var(--border3); background: var(--bg3); }
+    .comment-input::placeholder { color: var(--t3); }
+    .comment-submit-btn {
+      background: var(--t1); border: none; color: var(--bg); padding: 0 20px; border-radius: 14px;
+      font-weight: 600; font-size: 13px; cursor: pointer; font-family: inherit; flex-shrink: 0;
+      transition: opacity 0.15s, transform 0.2s cubic-bezier(0.34,1.56,0.64,1); white-space: nowrap;
+    }
+    .comment-submit-btn:hover { opacity: 0.85; transform: scale(1.04); }
+    .comment-submit-btn:active { transform: scale(0.94); }
+    .comment-submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .loading-spinner {
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: var(--t2);
+    }
+    .skeleton {
+      background: linear-gradient(90deg, var(--bg2) 25%, var(--bg3) 50%, var(--bg2) 75%);
+      background-size: 200% 100%;
+      animation: loading 1.5s ease-in-out infinite;
+      border-radius: 4px;
+    }
+    @keyframes loading {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .skeleton-short-item {
+      width: 100%;
+      height: 100vh;
+      height: 100svh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      padding: 20px 20px calc(120px + env(safe-area-inset-bottom)) 20px;
+    }
+    .skeleton-content {
+      max-width: 500px;
+      width: 100%;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+    .skeleton-image {
+      width: 100%;
+      max-width: 500px;
+      height: 65vh;
+      border-radius: 16px;
+    }
+    .skeleton-caption {
+      width: 100%;
+      max-width: 500px;
+      height: 80px;
+      border-radius: 12px;
+    }
+    .skeleton-author-bar {
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+      width: 200px;
+      height: 56px;
+      border-radius: 30px;
+    }
+    .skeleton-actions {
+      position: absolute;
+      right: 20px;
+      bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .skeleton-action-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+    }
+    .no-posts {
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: 40px;
+      text-align: center;
+    }
+    .no-posts-icon {
+      font-size: 64px;
+    }
+    .no-posts-text {
+      font-size: 20px;
+      color: var(--t2);
+      line-height: 1.6;
+    }
+    
+    .end-of-content {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--t2);
+      font-size: 16px;
+      gap: 16px;
+    }
+    .end-btn {
+      background: rgba(54, 99, 255, 0.9);
+      color: #fff;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .end-btn:hover { transform: scale(1.05); background: #3663FF; }
+    .end-btn:active { transform: scale(0.95); }
+
+    /* ─── 모바일 프로필 시트(부모) ─── */
+    .sharer-profile-sheet-host[hidden] { display: none !important; }
+    .sharer-profile-sheet-host {
+      position: fixed;
+      inset: 0;
+      z-index: 1100;
+    }
+    .sharer-profile-sheet-host .sps-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.34s ease;
+    }
+    .sharer-profile-sheet-host.sps-host-open .sps-backdrop {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .sharer-profile-sheet-host .sps-panel {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-bottom: none;
+      border-radius: 20px 20px 0 0;
+      padding: 4px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -8px 40px var(--shadow);
+      max-height: 44vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      will-change: transform;
+      transform: translateY(100%);
+      transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), max-height 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sharer-profile-sheet-host.sps-host-open .sps-panel {
+      transform: translateY(0);
+    }
+    .sharer-profile-sheet-host .sps-panel.sps-panel-expanded {
+      max-height: 88vh;
+    }
+    .sharer-profile-sheet-host .sps-panel.sps-panel-dragging {
+      transition: none;
+    }
+    .sharer-profile-sheet-host .sps-drag-area {
+      touch-action: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 52px;
+      padding: 6px 16px 14px;
+      margin: -2px -16px 0 -16px;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .sharer-profile-sheet-host .sps-drag-area:active {
+      cursor: grabbing;
+    }
+    .sharer-profile-sheet-host .sps-grab {
+      width: 40px;
+      height: 5px;
+      border-radius: 5px;
+      background: var(--border3);
+      flex-shrink: 0;
+    }
+    .sharer-profile-sheet-host .sps-profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--bg2);
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+    .sharer-profile-sheet-host .sps-av {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3478f6, #53b6f9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: #fff;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .sharer-profile-sheet-host .sps-av img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .sharer-profile-sheet-host .sps-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--t1);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .sharer-profile-sheet-host .sps-logout {
+      width: 100%;
+      padding: 14px 16px;
+      border: none;
+      border-radius: 14px;
+      background: rgba(255, 80, 80, 0.15);
+      color: #ff8a8a;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    @media (max-width: 768px) {
+
+
+
+      .search-panel {
+        left: 0;
+        width: 100%;
+        max-width: 100%;
+        height: calc(100vh - 64px - env(safe-area-inset-bottom, 0px));
+        bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+        top: 0;
+        z-index: 90;
+      }
+
+
+
+
+      .sidebar-container {
+        left: 0;
+        right: 0;
+        top: auto;
+        bottom: 0;
+        width: 100%;
+        min-width: 0;
+        height: calc(64px + env(safe-area-inset-bottom, 0px));
+      }
+      .sidebar-container iframe {
+        width: 100% !important;
+        height: 100% !important;
+      }
+      .main-wrapper {
+        margin-left: 0;
+        width: 100%;
+        padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+      }
+      .shorts-container {
+        height: auto;
+        overflow-y: auto;
+      }
+      .short-item {
+        min-height: 100svh;
+        padding: 12px 12px calc(84px + env(safe-area-inset-bottom, 0px));
+      }
+      .short-stage { position: relative; display: block; height: min(78svh, 760px); }
+      .short-frame { width: 100%; border-radius: 14px; }
+      .short-overlay { padding-right: 68px; }
+      .short-actions {
+        position: absolute;
+        right: 10px;
+        bottom: 14px;
+        z-index: 4;
+        gap: 12px;
+        padding-bottom: 0;
+      }
+      .action-btn {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.18);
+        border: 0;
+        -webkit-backdrop-filter: blur(18px);
+        backdrop-filter: blur(18px);
+        justify-content: center;
+        gap: 1px;
+        color: #fff;
+        box-shadow: none;
+      }
+      .action-btn.liked {
+        background: rgba(255, 255, 255, 0.18);
+        border: 0;
+        color: #fff;
+      }
+      .action-btn.liked svg { color: #ff6b6b; fill: #ff6b6b; stroke: #ff6b6b; }
+      html[data-theme="light"] .action-btn,
+      html[data-theme="light"] .action-btn.liked { background: rgba(0, 0, 0, 0.12); color: #111; }
+      html[data-theme="light"] .action-count { color: #111; }
+      .action-btn svg { width: 20px; height: 20px; }
+      .action-count { font-size: 10px; line-height: 1; color: #fff; }
+      button.action-count { font-size: 12px; line-height: 1; color: #fff; min-height: 28px; }
+      .short-avatar { width: 32px; height: 32px; font-size: 14px; }
+      .skeleton-author-bar {
+        left: 10px;
+        bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+        width: 180px;
+        height: 48px;
+      }
+      .skeleton-actions {
+        right: 10px;
+        bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+        gap: 12px;
+      }
+      .skeleton-action-btn {
+        width: 48px;
+        height: 48px;
+      }
+      .comment-modal {
+        height: 80vh;
+      }
+    
+      .nav-buttons {
+        display: none;
+      }
+    }
+  </style>
+  <style>
+    .splash-text {
+      text-align: center;
+      animation: fadeUp 0.6s ease forwards;
+      animation-delay: 0.2s;
+      opacity: 1;
+    }
+    .splash-title { font-size: 20px; font-weight: 700; letter-spacing: 0.05em; color: var(--t1); }
+    .splash-sub { font-size: 12px; color: var(--t2); margin-top: 4px; letter-spacing: 0.08em; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    #splash {
+      position: fixed; inset: 0; background: var(--bg);
+      display: flex; justify-content: center; align-items: center;
+      z-index: 99999; transition: opacity 0.45s ease;
+    }
+    #splash.fade-out { opacity: 0; pointer-events: none; }
+    .splash-inner { display: flex; flex-direction: column; align-items: center; gap: 32px; }
+    .splash-logo { width: 72px; height: 72px; animation: splashLogoPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    @keyframes splashLogoPop { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: scale(1); } }
+    .splash-spinner {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: conic-gradient(from 0deg, transparent 0%, var(--t1) 92%);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2.5px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2.5px));
+      opacity: 0;
+      animation: splashSpin 0.85s linear infinite, splashSpinFadeIn 0.4s ease forwards;
+      animation-delay: 0s, 0.35s;
+    }
+    @keyframes splashSpin { to { transform: rotate(360deg); } }
+    @keyframes splashSpinFadeIn { to { opacity: 0.55; } }
+  </style>
+</head>
+<body>
+  <div id="splash">
+    <div class="splash-inner">
+      <img src="logo.svg" class="splash-logo" alt="Sharer">
+      <div class="splash-text">
+        <div class="splash-title">Sharer</div>
+        <div class="splash-sub">By JBJB</div>
+      </div>
+      <div class="splash-spinner" aria-hidden="true"></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const splash = document.getElementById('splash');
+      if (!splash) return;
+      if (sessionStorage.getItem('splashShown')) {
+        splash.style.display = 'none';
+        return;
+      }
+      sessionStorage.setItem('splashShown', 'true');
+      const start = Date.now();
+      const MIN_SPLASH = 900;
+      function finishSplash() {
+        splash.classList.add('fade-out');
+        setTimeout(() => { splash.style.display = 'none'; }, 460);
+      }
+      window.addEventListener('load', () => {
+        const elapsed = Date.now() - start;
+        setTimeout(finishSplash, Math.max(0, MIN_SPLASH - elapsed));
+      });
+      setTimeout(finishSplash, 3000);
+    })();
+  </script>
+  <div class="sidebar-container" id="sharerSidebarShell" data-turbo-permanent>
+    <iframe
+      src="sidebar.html?v=shell5"
+      id="sidebarFrame"
+      width="72"
+      height="100%"
+      frameborder="0"
+    ></iframe>
+  </div>
+  <div id="searchPanel" class="search-panel" data-turbo-permanent>
+    <div class="search-panel-header">
+      <h2>검색</h2>
+      <button class="search-close-btn" onclick="toggleSearchPanel()">✕</button>
+    </div>
+    <iframe src="search.html" frameborder="0"></iframe>
+  </div>
+  <div id="sharerProfileSheetHost" class="sharer-profile-sheet-host" hidden></div>
+  <div class="sharer-main-swap" id="sharerMainSwap">
+  <div id="categoryFilter"></div>
+  <div class="main-wrapper">
+    <div class="shorts-container" id="shortsContainer">
+      <div class="skeleton-short-item">
+        <div class="skeleton-content">
+          <div class="skeleton skeleton-image"></div>
+          <div class="skeleton skeleton-caption"></div>
+        </div>
+        <div class="skeleton skeleton-author-bar"></div>
+        <div class="skeleton-actions">
+          <div class="skeleton skeleton-action-btn"></div>
+          <div class="skeleton skeleton-action-btn"></div>
+        </div>
+      </div>
+      <div class="skeleton-short-item">
+        <div class="skeleton-content">
+          <div class="skeleton skeleton-image"></div>
+        </div>
+        <div class="skeleton skeleton-author-bar"></div>
+        <div class="skeleton-actions">
+          <div class="skeleton skeleton-action-btn"></div>
+          <div class="skeleton skeleton-action-btn"></div>
+        </div>
+      </div>
+      <div class="skeleton-short-item">
+        <div class="skeleton-content">
+          <div class="skeleton skeleton-caption" style="height: 300px;"></div>
+        </div>
+        <div class="skeleton skeleton-author-bar"></div>
+        <div class="skeleton-actions">
+          <div class="skeleton skeleton-action-btn"></div>
+          <div class="skeleton skeleton-action-btn"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="nav-buttons" id="navButtons">
+    <div class="nav-btn" id="navUpBtn" onclick="scrollToPrevious()">▲</div>
+    <div class="nav-btn" id="navDownBtn" onclick="scrollToNext()">▼</div>
+  </div>
+  <div class="comment-modal-overlay" id="likeOverlay" onclick="closeLikes()"></div>
+  <div class="comment-modal" id="likeModal">
+    <div class="comment-drag-area"><div class="comment-grab"></div></div>
+    <div class="comment-modal-header">
+      <div class="comment-modal-title">좋아요 <span id="likeCountTitle">0</span></div>
+      <button class="comment-close-btn" type="button" onclick="closeLikes()">✕</button>
+    </div>
+    <div class="comment-modal-list" id="likeList"></div>
+  </div>
+  <div class="comment-modal-overlay" id="commentOverlay" onclick="closeComments()"></div>
+  <div class="comment-modal" id="commentModal">
+    <div class="comment-drag-area" id="commentDragArea">
+      <div class="comment-grab"></div>
+    </div>
+    <div class="comment-modal-header">
+      <div class="comment-modal-title">댓글 <span id="commentCountTitle">0</span>개</div>
+      <button class="comment-close-btn" onclick="closeComments()">✕</button>
+    </div>
+      <div class="comment-modal-list" id="commentList">
+      <div class="sharer-dots-row" role="status" aria-label="불러오는 중"><i></i><i></i><i></i></div>
+    </div>
+    <div class="comment-input-wrapper">
+      <textarea id="commentInput" class="comment-input" placeholder="댓글을 입력하세요..." maxlength="500"></textarea>
+      <button class="comment-submit-btn" id="commentSubmitBtn" onclick="submitComment()">등록</button>
+    </div>
+  </div>
+  </div>
+
+<script src="sharer-notifications.js"></script>
+<script src="markdown.js"></script>
+<script src="sharer-category.js"></script>
+<script src="sharer-follow.js"></script>
+<script>
+  // Cloudflare Worker API 프록시 주소 (키 노출 완전 제거)
+  const API_BASE = "https://sharer-api.alexeom97.workers.dev/api";
+// 1. 로그인 성공 후
+function handleLogin() {
+  // ... 기존 로그인 로직
+  const user = res.user;
+  localStorage.setItem('snsUser', JSON.stringify(user));
+  
+  // 사이드바 iframe에 유저정보 전달
+  const sidebarFrame = document.querySelector('iframe[src*="sidebar"]');
+  if (sidebarFrame?.contentWindow) {
+    sidebarFrame.contentWindow.postMessage({ 
+      type: 'updateUser', 
+      user: user 
+    }, '*');
+  }
+}
+
+// 2. 페이지 새로고침해도 유지되게
+window.addEventListener('DOMContentLoaded', () => {
+  const savedUser = localStorage.getItem('snsUser');
+  if (savedUser) {
+    const user = JSON.parse(savedUser);
+    const sidebarFrame = document.querySelector('iframe[src*="sidebar"]');
+    // iframe 로드 완료 후 전송
+    sidebarFrame.onload = () => {
+      sidebarFrame.contentWindow.postMessage({ 
+        type: 'updateUser', 
+        user: user 
+      }, '*');
+    };
+  }
+});
+  async function api(endpoint, options = {}) {
+    const url = API_BASE + endpoint;
+    const res = await fetch(url, {
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...(options.headers || {}),
+      },
+    });
+
+    if (!res.ok) {
+      let errorText = "";
+      try {
+        errorText = await res.text();
+      } catch {}
+      throw new Error(`API 오류 (${res.status}): ${errorText || "알 수 없는 오류"}`);
+    }
+
+    // 204 No Content 또는 본문 길이 0이면 성공으로 간주
+    if (res.status === 204 || res.headers.get("content-length") === "0") {
+      return null;
+    }
+
+    // JSON 파싱 시도 (실패해도 무시하고 null 반환)
+    try {
+      return await res.json();
+    } catch (e) {
+      console.warn("JSON 파싱 실패했지만 성공으로 처리:", e);
+      return null;
+    }
+  }
+
+  let currentUser = JSON.parse(localStorage.getItem('snsUser')) || null;
+  let allPosts = [];
+  let displayedPosts = [];
+  let authorInfoMap = {};
+  let followingAuthorSet = new Set();
+  let currentPostIndex = 0;
+  let currentCommentPostId = null;
+  let currentScrollIndex = 0;
+  let loadedPostIndices = new Set();
+  const INITIAL_LOAD = 2;
+  const openReplyThreads = new Set();
+  // 댓글 창 드래그 기능
+  const _commentModal = document.getElementById('commentModal');
+  const _commentDragArea = document.getElementById('commentDragArea');
+  let _isDraggingComment = false;
+  let _startCommentY, _currentCommentY;
+
+  _commentDragArea.addEventListener('touchstart', (e) => {
+    _isDraggingComment = true;
+    _startCommentY = e.touches[0].clientY;
+    _commentModal.classList.add('dragging');
+  }, { passive: true });
+
+  window.addEventListener('touchmove', (e) => {
+    if (!_isDraggingComment) return;
+    _currentCommentY = e.touches[0].clientY;
+    let diffY = _currentCommentY - _startCommentY;
+    if (diffY < 0) diffY = 0; // 위로는 안 올라가게
+    _commentModal.style.transform = `translateY(${diffY}px)`;
+  }, { passive: true });
+
+  window.addEventListener('touchend', (e) => {
+    if (!_isDraggingComment) return;
+    _isDraggingComment = false;
+    _commentModal.classList.remove('dragging');
+    
+    let diffY = _currentCommentY - _startCommentY;
+    if (diffY > 100) {
+      closeComments();
+    }
+    _commentModal.style.transform = '';
+    _currentCommentY = _startCommentY;
+  });
+
+  async function createNotification(targetUserId, detail, link) {
+    if (!targetUserId || targetUserId === currentUser?.id) return;
+    try {
+      await api("/notification", {
+        method: "POST",
+        body: JSON.stringify({
+          user: targetUserId,
+          detail,
+          link,
+          isread: 0,
+          created_at: new Date().toISOString()
+        })
+      });
+    } catch (e) {
+      console.error('알림 생성 실패:', e);
+    }
+  }
+
+  function getPostById(postId) {
+    return allPosts.find(p => p.id === postId) || displayedPosts.find(p => p.id === postId) || null;
+  }
+
+  // 프로필 이미지 캐시 (user_kjid → url)
+  const profileImageCache = new Map();
+
+  async function getProfileImage(userId) {
+    if (!userId) return null;
+    if (profileImageCache.has(userId)) {
+      return profileImageCache.get(userId);
+    }
+    try {
+      const users = await api(`/users?id=eq.${userId}&select=profile_image`);
+      const url = users?.[0]?.profile_image || null;
+      profileImageCache.set(userId, url);
+      return url;
+    } catch (e) {
+      console.warn('getProfileImage 오류:', e);
+      return null;
+    }
+  }
+
+
+
+  function initCurrentUser() {
+    const savedUser = localStorage.getItem('snsUser');
+    if (savedUser) {
+      currentUser = JSON.parse(savedUser);
+      updateSidebar();
+    }
+  }
+
+  function updateSidebar() {
+    const iframe = document.getElementById('sidebarFrame');
+    if (iframe && iframe.contentWindow) {
+      iframe.contentWindow.postMessage({ type: 'updateUser', user: currentUser }, '*');
+    }
+  }
+
+  function updateSidebarMode() {
+    const iframe = document.getElementById('sidebarFrame');
+    const narrow = window.innerWidth <= 768;
+    if (iframe && iframe.contentWindow) {
+      iframe.contentWindow.postMessage({ type: 'setNarrowMode', narrow }, '*');
+    }
+  }
+
+  window.addEventListener('message', (event) => {
+    // type 을 먼저 꺼낸 뒤 사용 (이전에는 선언 전에 사용해서 에러가 났음)
+    const { type, page } = event.data || {};
+
+    if (type === 'toggleSearch') {
+      window.toggleSearchPanel();
+    }
+  if (type === 'navigate') {
+    if (page === 'home' && window.SharerAppNav) SharerAppNav.visit('index.html');
+    else if (page === 'explore' && window.SharerAppNav) SharerAppNav.visit('explore.html');
+    else if (page === 'set' && window.SharerAppNav) SharerAppNav.visit('set.html');
+    else if (page === 'home') location.href = 'index.html';
+    else if (page === 'explore') location.href = 'explore.html';
+    else if (page === 'set') location.href = 'set.html';
+    else if (page === 'search') location.href = 'search.html';
+    else if (page === 'notifications') location.href = 'notifications.html';
+    else if (page === 'profile') location.href = 'profile.html';
+  }
+  if (type === 'sharerAppNav' && event.data.url && window.SharerAppNav) {
+    SharerAppNav.visit(event.data.url);
+  }
+    if (type === 'logout') {
+      localStorage.removeItem('snsUser');
+      currentUser = null;
+      location.reload();
+    }
+    if (type === 'requestUserInfo') {
+      updateSidebar();
+    }
+  });
+
+  window.onSharerProfileLogout = function () {
+    localStorage.removeItem('snsUser');
+    currentUser = null;
+    location.reload();
+  };
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const iframe = document.getElementById('sidebarFrame');
+    function activateExplore() {
+      if (iframe && iframe.contentWindow) {
+        iframe.contentWindow.postMessage({ type: 'activateExplore' }, '*');
+      }
+    }
+    activateExplore();
+    iframe.addEventListener('load', activateExplore);
+  });
+
+  initCurrentUser();
+  updateSidebarMode();
+  window.addEventListener('resize', updateSidebarMode);
+
+  window.scrollToNext = function() {
+    const container = document.getElementById('shortsContainer');
+    const items = container.querySelectorAll('.short-item');
+    if (currentScrollIndex < items.length - 1) {
+      currentScrollIndex++;
+      items[currentScrollIndex].scrollIntoView({ behavior: 'smooth', block: 'start' });
+      updateNavButtons();
+      preloadNextPost();
+    } else {
+      preloadNextPost();
+      setTimeout(() => {
+        const updatedItems = container.querySelectorAll('.short-item');
+        if (updatedItems.length > items.length) {
+          currentScrollIndex++;
+          updatedItems[currentScrollIndex].scrollIntoView({ behavior: 'smooth', block: 'start' });
+          updateNavButtons();
+        }
+      }, 100);
+    }
+  };
+
+  window.scrollToPrevious = function() {
+    const container = document.getElementById('shortsContainer');
+    const items = container.querySelectorAll('.short-item');
+    if (currentScrollIndex > 0) {
+      currentScrollIndex--;
+      items[currentScrollIndex].scrollIntoView({ behavior: 'smooth', block: 'start' });
+      updateNavButtons();
+    }
+  };
+
+  function updateNavButtons() {
+    const container = document.getElementById('shortsContainer');
+    const items = container.querySelectorAll('.short-item');
+    const upBtn = document.getElementById('navUpBtn');
+    const downBtn = document.getElementById('navDownBtn');
+    if (upBtn && downBtn) {
+      upBtn.classList.toggle('disabled', currentScrollIndex === 0);
+      downBtn.classList.remove('disabled');
+    }
+  }
+
+  let catFilter = SharerCategory.getSaved();
+  let loadAllSeq = 0;
+
+  async function loadAllPosts() {
+    const seq = ++loadAllSeq;
+    try {
+      const posts = await api("/posts?select=*" + SharerCategory.queryFor(catFilter) + "&order=created_at.desc");
+      if (seq !== loadAllSeq) return;
+      if (!posts || posts.length === 0) {
+        showNoPosts();
+        return;
+      }
+      // access 값이 private이거나 link인 게시물을 필터링하여 제외
+      allPosts = posts.filter(post => post.access !== 'private' && post.access !== 'link');
+      
+      if (allPosts.length === 0) {
+        showNoPosts();
+        return;
+      }
+
+      const authorIds = [...new Set(allPosts.map(p => p.author_id).filter(Boolean))];
+      authorInfoMap = {};
+      followingAuthorSet = new Set();
+      if (authorIds.length) {
+        try {
+          const users = await api(`/users?id=in.(${authorIds.map(encodeURIComponent).join(',')})&select=id,nickname,profile_image`);
+          (users || []).forEach(u => { authorInfoMap[u.id] = u; });
+        } catch (e) { console.warn('작성자 정보 로드 실패:', e); }
+        if (window.SharerFollow) followingAuthorSet = await SharerFollow.followingSet(authorIds);
+      }
+      shuffleAndDisplay();
+    } catch (error) {
+      console.error('loadAllPosts 전체 오류:', error);
+      showError();
+    }
+  }
+  let searchPanelOpen = false;
+  window.toggleSearchPanel = function() {
+    if (window.SharerAppNav) SharerAppNav.go('search.html');
+    else location.href = 'search.html';
+  };
+  function shuffleAndDisplay() {
+    displayedPosts = [...allPosts].sort(() => Math.random() - 0.5);
+    currentPostIndex = 0;
+    currentScrollIndex = 0;
+    loadedPostIndices.clear();
+    renderInitialPosts();
+    setupScrollTracking();
+    updateNavButtons();
+  }
+
+  function renderInitialPosts() {
+    const container = document.getElementById('shortsContainer');
+    container.innerHTML = '';
+    for (let i = 0; i < INITIAL_LOAD; i++) {
+      const post = getNextPost();
+      if (post) {
+        createShortItem(post, i).then(shortItem => {
+          container.appendChild(shortItem);
+          loadedPostIndices.add(i);
+        });
+      }
+    }
+    // 비동기 후 좋아요/댓글 로드
+    setTimeout(loadLikesAndComments, 300);
+  }
+
+  function getNextPost() {
+    if (currentPostIndex >= displayedPosts.length) {
+      return null;
+    }
+    return displayedPosts[currentPostIndex++];
+  }
+
+  function preloadNextPost() {
+    const container = document.getElementById('shortsContainer');
+    const items = container.querySelectorAll('.short-item');
+    const nextIndex = items.length;
+    if (!loadedPostIndices.has(nextIndex)) {
+      const post = getNextPost();
+      if (post) {
+        createShortItem(post, nextIndex).then(shortItem => {
+          container.appendChild(shortItem);
+          loadedPostIndices.add(nextIndex);
+          loadLikesAndComments();
+          updateNavButtons();
+        });
+      } else {
+        if (!document.getElementById('endIndicator')) {
+          const endDiv = document.createElement('div');
+          endDiv.id = 'endIndicator';
+          endDiv.className = 'short-item';
+          endDiv.innerHTML = `
+            <div class="end-of-content">
+              <div>모든 콘텐츠를 다 보셨네요!<br>더 이상 콘텐츠가 없습니다. 🎉</div>
+              <button class="end-btn" onclick="scrollToTop()">처음으로 돌아가기</button>
+            </div>
+          `;
+          container.appendChild(endDiv);
+        }
+      }
+    }
+  }
+
+  window.scrollToTop = function() {
+    const container = document.getElementById('shortsContainer');
+    container.scrollTo({ top: 0, behavior: 'smooth' });
+    currentScrollIndex = 0;
+    updateNavButtons();
+  };
+
+  let scrollTrackingBound = false;
+  function setupScrollTracking() {
+    if (scrollTrackingBound) return;   // 필터를 바꿔 다시 불러와도 리스너가 중복되지 않게
+    scrollTrackingBound = true;
+    const container = document.getElementById('shortsContainer');
+    container.addEventListener('scroll', () => {
+      const scrollPosition = container.scrollTop;
+      const windowHeight = container.clientHeight;
+      const items = container.querySelectorAll('.short-item');
+      items.forEach((item, index) => {
+        const itemTop = item.offsetTop;
+        const itemHeight = item.clientHeight;
+        if (scrollPosition >= itemTop - windowHeight / 2 &&
+            scrollPosition < itemTop + itemHeight - windowHeight / 2) {
+          if (currentScrollIndex !== index) {
+            currentScrollIndex = index;
+            updateNavButtons();
+            preloadNextPost();
+          }
+        }
+      });
+    });
+  }
+
+  async function createShortItem(post, index) {
+    const authorInfo = authorInfoMap[post.author_id];
+    const authorName = authorInfo?.nickname || post.author;
+    const isVerified = ["JBJB", "진정오", "jbeom"].includes(post.author_id);
+    const hasImage = !!post.image_url;
+    const hasContent = !!post.content?.trim();
+
+    // 작성자 프로필 이미지 비동기 가져오기
+    const authorProfileUrl = authorInfo?.profile_image || await getProfileImage(post.author_id);
+    let avatarInnerHtml = authorName ? authorName[0].toUpperCase() : '?';
+    
+    if (authorProfileUrl) {
+      const cacheBuster = authorProfileUrl.includes('?') ? '&' : '?';
+      avatarInnerHtml = `<img src="${escapeHtml(authorProfileUrl)}${cacheBuster}v=${Date.now()}" alt="${escapeHtml(authorName)}">`;
+    }
+    const avatarHTML = `<div class="story-ring-wrapper"><div class="short-avatar">${avatarInnerHtml}</div></div>`;
+
+    let contentHTML = '';
+    const sCat = SharerCategory.normalize(post);
+    const media = hasImage ? renderExploreImages(post.image_url, post.id) : '';
+    const caption = hasImage && hasContent ? `<div class="short-caption"><div class="short-caption-text">${parseMarkdown(post.content)}</div></div>` : '';
+    const overlay = `
+      <div class="short-overlay">
+        <div class="short-author-info" data-uid="${escapeHtml(String(post.author_id))}" data-nick="${escapeHtml(authorName)}" onclick="goToProfile(this.dataset.uid, this.dataset.nick)">
+          ${avatarHTML}
+          <div class="short-author-name">${escapeHtml(authorName)}${isVerified ? '<span class="verification-badge"></span>' : ''}</div>
+          ${window.SharerFollow ? SharerFollow.buttonHtml(post.author_id, followingAuthorSet.has(String(post.author_id)), 'is-compact') : ''}
+        </div>
+        ${caption}
+      </div>`;
+    if (sCat === 'dday' || sCat === 'game') {
+      contentHTML = `<div class="short-content">${SharerCategory.extra(post, 'explore')}</div>${overlay}`;
+    } else if (hasImage) {
+      contentHTML = `<div class="short-content">${media}</div>${overlay}`;
+    } else if (hasContent) {
+      contentHTML = `<div class="short-content"><div class="short-text-only"><div class="short-text-content">${parseMarkdown(post.content)}</div></div></div>${overlay}`;
+    }
+
+    const heart = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg>`;
+    const comment = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/></svg>`;
+
+    const shortItem = document.createElement('div');
+    shortItem.className = 'short-item';
+    shortItem.dataset.postId = post.id;
+    shortItem.dataset.author = post.author_id || '';
+    shortItem.dataset.index = index;
+    shortItem.innerHTML = `
+      <div class="short-stage">
+        <div class="short-frame">${contentHTML}</div>
+        <div class="short-actions">
+          <div class="action-like">
+            <button type="button" class="action-btn" onclick="toggleLike('${post.id}')" data-like-btn="${post.id}">
+              ${heart}
+            </button>
+            <button type="button" class="action-count" data-like-count="${escapeHtml(String(post.id))}" onclick="openLikes(this.dataset.likeCount)">0</button>
+          </div>
+          <button type="button" class="action-btn" onclick="openComments('${post.id}')">
+            ${comment}
+            <span class="action-count" data-comment-count="${post.id}">0</span>
+          </button>
+        </div>
+      </div>
+    `;
+    return shortItem;
+  }
+
+  function renderExploreImages(imageUrl, postId) {
+    const urls = String(imageUrl || '').split(',').map(u => u.trim()).filter(Boolean);
+    if (!urls.length) return '';
+    const slides = urls.map(url => `<div class="ex-slide"><img src="${escapeHtml(url)}" alt=""></div>`).join('');
+    const dots = urls.length > 1
+      ? `<div class="ex-dots" id="exdots-${postId}">${urls.map((_, i) => `<i class="${i === 0 ? 'on' : ''}"></i>`).join('')}</div>`
+      : '';
+    const nav = urls.length > 1
+      ? `<button type="button" class="ex-nav prev" onclick="event.stopPropagation(); exSlide('${postId}', -1)">‹</button><button type="button" class="ex-nav next" onclick="event.stopPropagation(); exSlide('${postId}', 1)">›</button>`
+      : '';
+    return `<div class="ex-carousel" id="excar-${postId}" onscroll="exDots('${postId}')">${slides}</div>${nav}${dots}`;
+  }
+  window.exSlide = function(id, dir) {
+    const car = document.getElementById('excar-' + id);
+    if (!car) return;
+    car.scrollBy({ left: dir * car.clientWidth, behavior: 'smooth' });
+  };
+  window.exDots = function(id) {
+    const car = document.getElementById('excar-' + id);
+    const dots = document.getElementById('exdots-' + id);
+    if (!car || !dots) return;
+    const i = Math.round(car.scrollLeft / Math.max(car.clientWidth, 1));
+    dots.querySelectorAll('i').forEach((dot, n) => dot.classList.toggle('on', n === i));
+  };
+
+  async function loadLikesAndComments() {
+    try {
+      // 전체 likes 조회 (post_id별 그룹화)
+      const likes = await api("/likes?select=post_id,user_id");
+      
+      displayedPosts.forEach(post => {
+        const postLikes = likes?.filter(l => l.post_id === post.id) || [];
+        updateLikeUI(post.id, postLikes);
+      });
+
+      // 전체 comments 조회 (post_id별 카운트)
+      const comments = await api("/comments?select=post_id");
+      displayedPosts.forEach(post => {
+        const postComments = comments?.filter(c => c.post_id === post.id) || [];
+        const countEl = document.querySelector(`[data-comment-count="${post.id}"]`);
+        if (countEl) countEl.textContent = postComments.length;
+      });
+    } catch (e) {
+      console.error('좋아요/댓글 카운트 로드 오류:', e);
+    }
+  }
+
+  function updateLikeUI(postId, likes) {
+    const btn = document.querySelector(`[data-like-btn="${postId}"]`);
+    const count = document.querySelector(`[data-like-count="${postId}"]`);
+    if (!btn || !count) return;
+    count.textContent = likes.length;
+    if (currentUser && likes.some(like => like.user_id === currentUser.id)) {
+      btn.classList.add('liked');
+    } else {
+      btn.classList.remove('liked');
+    }
+  }
+
+  let likeRequest = 0;
+  window.openLikes = async function(postId) {
+    const requestId = ++likeRequest;
+    document.getElementById('likeOverlay').classList.add('active');
+    document.getElementById('likeModal').classList.add('active');
+    document.getElementById('likeCountTitle').textContent = '0';
+    const list = document.getElementById('likeList');
+    list.innerHTML = '<div class="sharer-dots-row" role="status" aria-label="불러오는 중"><i></i><i></i><i></i></div>';
+    try {
+      const likes = await api(`/likes?post_id=eq.${postId}&select=user_id`) || [];
+      if (requestId !== likeRequest) return;
+      const ids = [...new Set(likes.map(l => l.user_id).filter(Boolean))];
+      document.getElementById('likeCountTitle').textContent = String(ids.length);
+      if (!ids.length) {
+        list.innerHTML = '<div style="text-align:center;color:var(--t3);padding:40px 20px;">아직 좋아요가 없습니다.</div>';
+        return;
+      }
+      const users = await api(`/users?id=in.(${ids.map(encodeURIComponent).join(',')})&select=id,nickname,profile_image`) || [];
+      if (requestId !== likeRequest) return;
+      const map = {};
+      users.forEach(u => { map[u.id] = u; });
+      list.innerHTML = ids.map(id => {
+        const u = map[id] || {};
+        const name = u.nickname || id;
+        const av = u.profile_image
+          ? `<div class="comment-avatar"><img src="${escapeHtml(u.profile_image)}" alt=""></div>`
+          : `<div class="comment-avatar">${escapeHtml((name[0] || '?').toUpperCase())}</div>`;
+        return `<div class="comment-item"><div class="comment-header"><div class="comment-author-wrapper" data-uid="${escapeHtml(String(id))}" data-nick="${escapeHtml(name)}" onclick="goToProfile(this.dataset.uid, this.dataset.nick)">${av}<span class="comment-author" style="flex-direction:column;align-items:flex-start;gap:2px">${escapeHtml(name)}<span class="comment-date">@${escapeHtml(String(id))}</span></span></div></div></div>`;
+      }).join('');
+    } catch (e) {
+      if (requestId !== likeRequest) return;
+      list.innerHTML = '<div style="text-align:center;color:var(--pink);padding:40px 20px;">불러오지 못했습니다.</div>';
+    }
+  };
+  window.closeLikes = function() {
+    document.getElementById('likeOverlay')?.classList.remove('active');
+    document.getElementById('likeModal')?.classList.remove('active');
+  };
+
+  window.toggleLike = async function(postId) {
+    if (!currentUser) {
+      if (confirm('로그인이 필요합니다. 홈으로 이동하시겠습니까?')) {
+        window.location.href = 'index.html';
+      }
+      return;
+    }
+    const btn = document.querySelector(`[data-like-btn="${postId}"]`);
+    if (!btn || btn.classList.contains('sharer-busy') || btn.classList.contains('sharer-done')) return;
+    window.SharerBusy?.(btn, true);
+    let ok = false;
+    try {
+      const likes = await api(`/likes?post_id=eq.${postId}&user_id=eq.${currentUser.id}&select=id`);
+
+      if (likes?.length > 0) {
+        await api(`/likes?id=eq.${likes[0].id}`, { method: "DELETE" });
+      } else {
+        await api("/likes", {
+          method: "POST",
+          body: JSON.stringify({
+            post_id: postId,
+            user_id: currentUser.id
+          })
+        });
+        const authorId = btn.closest('.short-item')?.dataset.author || getPostById(postId)?.author_id;
+        await createNotification(authorId, `${currentUser.nickname}님이 좋아요를 눌렀습니다`, `view.html?id=${postId}`);
+      }
+
+      const updatedLikes = await api(`/likes?post_id=eq.${postId}&select=user_id`);
+      updateLikeUI(postId, updatedLikes || []);
+      ok = true;
+    } catch (e) {
+      console.error('좋아요 토글 오류:', e);
+    } finally {
+      window.SharerBusy?.(btn, false, ok);
+    }
+  };
+
+  window.openComments = async function(postId) {
+    const btn = document.querySelector(`[data-like-btn="${postId}"]`)?.nextElementSibling;
+    if (btn && (btn.classList.contains('sharer-busy') || btn.classList.contains('sharer-done'))) return;
+    window.SharerBusy?.(btn, true);
+    currentCommentPostId = postId;
+    document.getElementById('commentOverlay').classList.add('active');
+    document.getElementById('commentModal').classList.add('active');
+    let ok = false;
+    try {
+      await loadComments(postId);
+      ok = true;
+    } finally {
+      window.SharerBusy?.(btn, false, ok);
+    }
+  };
+
+  window.closeComments = function() {
+    document.getElementById('commentOverlay').classList.remove('active');
+    document.getElementById('commentModal').classList.remove('active');
+    document.getElementById('commentModal').style.transform = ''; // 리셋
+    currentCommentPostId = null;
+    document.getElementById('commentInput').value = '';
+    document.getElementById('commentList').innerHTML = '';
+  };
+
+  async function getCommentById(commentId) {
+    if (!commentId) return null;
+    try {
+      const rows = await api(`/comments?id=eq.${commentId}&select=user_id,user_name`);
+      return rows?.[0] || null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function loadComments(postId) {
+    const listDiv = document.getElementById('commentList');
+    listDiv.innerHTML = '<div class="sharer-dots-row" role="status" aria-label="불러오는 중"><i></i><i></i><i></i></div>';
+    try {
+      const comments = await api(`/comments?post_id=eq.${postId}&select=*&order=created_at.desc`);
+
+      document.getElementById('commentCountTitle').textContent = comments?.length || 0;
+
+      if (!comments || comments.length === 0) {
+        listDiv.innerHTML = '<div style="text-align: center; color: var(--t3); padding: 40px 20px;">첫 댓글을 남겨보세요!</div>';
+        return;
+      }
+
+      listDiv.innerHTML = '';
+
+      const uniqueUserIds = [...new Set(comments.map(c => c.user_id).filter(Boolean))];
+      const profileMap = {};
+      const nameMap = {};
+      if (uniqueUserIds.length) {
+        try {
+          const users = await api(`/users?id=in.(${uniqueUserIds.map(encodeURIComponent).join(',')})&select=id,nickname,profile_image`);
+          (users || []).forEach(u => {
+            if (u.profile_image) profileMap[u.id] = u.profile_image;
+            if (u.nickname) nameMap[u.id] = u.nickname;
+          });
+        } catch (e) { console.warn('댓글 사용자 정보 로드 실패:', e); }
+      }
+
+      const roots = [];
+      const repliesByParent = {};
+
+      comments.forEach(c => {
+        const parentId = c.parent_id || null;
+        if (!parentId) roots.push(c);
+        else {
+          if (!repliesByParent[parentId]) repliesByParent[parentId] = [];
+          repliesByParent[parentId].push(c);
+        }
+      });
+
+      Object.values(repliesByParent).forEach(arr => {
+        arr.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+      });
+
+      function renderAvatar(userName, userId) {
+        const resolvedName = nameMap[userId] || userName;
+        let avatarInner = resolvedName ? resolvedName[0].toUpperCase() : '?';
+        if (profileMap[userId]) {
+          const url = profileMap[userId].includes('?')
+            ? `${profileMap[userId]}&v=${Date.now()}`
+            : `${profileMap[userId]}?v=${Date.now()}`;
+          avatarInner = `<img src="${escapeHtml(url)}" alt="${escapeHtml(resolvedName)}">`;
+        }
+        return `<div class="story-ring-wrapper"><div class="comment-avatar">${avatarInner}</div></div>`;
+      }
+
+      function renderOneComment(c, { showReplyButton }) {
+        const isMine = currentUser?.id === c.user_id;
+        const date = new Date(c.created_at).toLocaleString('ko-KR', {
+          year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+        const commentName = nameMap[c.user_id] || c.user_name;
+        const isVerified = ["JBJB", "진정오", "jbeom"].includes(c.user_id);
+        const avatarContent = renderAvatar(commentName, c.user_id);
+        const linkedText = parseMarkdown(c.text);
+
+        const replyCount = (repliesByParent[c.id] || []).length;
+        const hasReplies = replyCount > 0;
+        const isOpen = openReplyThreads.has(c.id);
+
+        const replyBtnHtml = showReplyButton
+          ? `<button class="reply-btn" onclick="openReplyComposer('${c.id}')">답글 달기</button>`
+          : '';
+
+        const toggleBtnHtml = hasReplies
+          ? `<button class="replies-toggle-btn" id="toggleReplies-${c.id}" data-count="${replyCount}" onclick="toggleReplies('${c.id}')">${isOpen ? '답글 접기' : `답글 ${replyCount}개 보기`}</button>`
+          : '';
+
+        const replyComposeHtml = showReplyButton ? `
+          <div class="reply-compose" id="replyCompose-${c.id}" style="display:none;">
+            <textarea id="replyInput-${c.id}" class="reply-input" placeholder="답글을 입력하세요 (최대 500자)" maxlength="500"></textarea>
+            <div class="reply-compose-actions">
+              <button class="reply-cancel-btn" onclick="cancelReply('${c.id}')">취소</button>
+              <button class="reply-submit-btn" onclick="submitReply('${c.id}')">답글</button>
+            </div>
+          </div>
+        ` : '';
+
+        const replies = repliesByParent[c.id] || [];
+        const repliesHtml = replies.length ? `
+          <div class="reply-list" id="replyList-${c.id}" style="display:${isOpen ? 'flex' : 'none'};">
+            ${replies.map(r => {
+              const rIsMine = currentUser?.id === r.user_id;
+              const rDate = new Date(r.created_at).toLocaleString('ko-KR', {
+                year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit'
+              });
+              const rCommentName = nameMap[r.user_id] || r.user_name;
+              const rIsVerified = ["JBJB", "진정오", "jbeom"].includes(r.user_id);
+              const rAvatarContent = renderAvatar(rCommentName, r.user_id);
+              const rLinkedText = parseMarkdown(r.text);
+              return `
+                <div class="reply-item">
+                  <div class="comment-header">
+                    <div class="comment-author-wrapper" data-uid="${escapeHtml(String(r.user_id))}" data-nick="${escapeHtml(rCommentName)}" onclick="goToProfile(this.dataset.uid, this.dataset.nick)">
+                      ${rAvatarContent}
+                      <span class="comment-author">
+                        ${escapeHtml(rCommentName)}
+                        ${rIsVerified ? '<span class="verification-badge" style="width:12px;height:12px;"></span>' : ''}
+                      </span>
+                    </div>
+                    ${rIsMine ? `<button class="comment-del-btn" onclick="deleteComment('${r.id}', '${postId}')">삭제</button>` : ''}
+                  </div>
+                  <div class="comment-content">${rLinkedText}</div>
+                  <div class="comment-date">${rDate}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : '';
+
+        return `
+          <div class="comment-header">
+            <div class="comment-author-wrapper" data-uid="${escapeHtml(String(c.user_id))}" data-nick="${escapeHtml(commentName)}" onclick="goToProfile(this.dataset.uid, this.dataset.nick)">
+              ${avatarContent}
+              <span class="comment-author">
+                ${escapeHtml(commentName)}
+                ${isVerified ? '<span class="verification-badge" style="width:13px;height:13px;"></span>' : ''}
+              </span>
+            </div>
+            ${isMine ? `<button class="comment-del-btn" onclick="deleteComment('${c.id}', '${postId}')">삭제</button>` : ''}
+          </div>
+          <div class="comment-content">${linkedText}</div>
+          <div class="comment-date">${date}</div>
+          ${showReplyButton ? `
+            <div class="comment-actions">
+              ${replyBtnHtml}
+              ${toggleBtnHtml}
+            </div>
+            ${replyComposeHtml}
+            ${repliesHtml}
+          ` : ''}
+        `;
+      }
+
+      roots.forEach(c => {
+        const div = document.createElement('div');
+        div.className = 'comment-item';
+        div.innerHTML = renderOneComment(c, { showReplyButton: true });
+        listDiv.appendChild(div);
+      });
+    } catch (e) {
+      console.error('댓글 로드 오류:', e);
+      listDiv.innerHTML = '<div style="text-align: center; color: var(--pink); padding: 40px 20px;">댓글을 불러오는데 실패했습니다.</div>';
+    }
+  }
+
+  window.openReplyComposer = function(commentId) {
+    if (!currentUser) {
+      if (confirm('로그인이 필요합니다. 홈으로 이동하시겠습니까?')) window.location.href = 'index.html';
+      return;
+    }
+    const compose = document.getElementById(`replyCompose-${commentId}`);
+    if (!compose) return;
+    compose.style.display = 'flex';
+    const input = document.getElementById(`replyInput-${commentId}`);
+    if (input) input.focus();
+  };
+
+  window.cancelReply = function(commentId) {
+    const compose = document.getElementById(`replyCompose-${commentId}`);
+    const input = document.getElementById(`replyInput-${commentId}`);
+    if (input) input.value = '';
+    if (compose) compose.style.display = 'none';
+  };
+
+  window.submitReply = async function(parentId) {
+    const input = document.getElementById(`replyInput-${parentId}`);
+    const text = input?.value?.trim() || '';
+    const replyBtn = document.querySelector(`#replyCompose-${parentId} .reply-submit-btn`);
+    if (!currentUser) {
+      if (confirm('로그인이 필요합니다. 홈으로 이동하시겠습니까?')) window.location.href = 'index.html';
+      return;
+    }
+    if (!text || replyBtn?.classList.contains('sharer-busy') || replyBtn?.classList.contains('sharer-done')) return;
+    window.SharerBusy?.(replyBtn, true);
+    let ok = false;
+    try {
+      await api("/comments", {
+        method: "POST",
+        body: JSON.stringify({
+          post_id: currentCommentPostId,
+          user_id: currentUser.id,
+          user_name: currentUser.nickname,
+          text,
+          parent_id: parentId,
+          created_at: new Date().toISOString()
+        })
+      });
+      const parentComment = await getCommentById(parentId);
+      const item = document.querySelector(`.short-item[data-post-id="${currentCommentPostId}"]`);
+      const targetUserId = parentComment?.user_id || item?.dataset.author || getPostById(currentCommentPostId)?.author_id;
+      await createNotification(targetUserId, `${currentUser.nickname}님이 답글을 남겼습니다`, `view.html?id=${currentCommentPostId}`);
+      if (input) input.value = '';
+      const compose = document.getElementById(`replyCompose-${parentId}`);
+      if (compose) compose.style.display = 'none';
+      openReplyThreads.add(parentId);
+      await loadComments(currentCommentPostId);
+      const countEl = document.querySelector(`[data-comment-count="${currentCommentPostId}"]`);
+      if (countEl) countEl.textContent = parseInt(countEl.textContent || '0') + 1;
+      ok = true;
+    } catch (e) {
+      console.error('답글 작성 실패:', e);
+      alert('답글 작성에 실패했습니다.');
+    } finally {
+      window.SharerBusy?.(replyBtn, false, ok);
+    }
+  };
+
+  window.toggleReplies = function(commentId) {
+    const listEl = document.getElementById(`replyList-${commentId}`);
+    const btn = document.getElementById(`toggleReplies-${commentId}`);
+    if (!listEl || !btn) return;
+    const opening = listEl.style.display === 'none' || !listEl.style.display;
+    if (opening) {
+      listEl.style.display = 'flex';
+      openReplyThreads.add(commentId);
+      btn.textContent = '답글 접기';
+    } else {
+      listEl.style.display = 'none';
+      openReplyThreads.delete(commentId);
+      const count = btn.getAttribute('data-count') || 0;
+      btn.textContent = `답글 ${count}개 보기`;
+    }
+  };
+
+  window.submitComment = async function() {
+    if (!currentUser) {
+      if (confirm('로그인이 필요합니다. 홈으로 이동하시겠습니까?')) {
+        window.location.href = 'index.html';
+      }
+      return;
+    }
+    const input = document.getElementById('commentInput');
+    const text = input.value.trim();
+    if (!text) return;
+    const submitBtn = document.getElementById('commentSubmitBtn');
+    if (submitBtn.classList.contains('sharer-busy') || submitBtn.classList.contains('sharer-done')) return;
+    window.SharerBusy?.(submitBtn, true);
+    let ok = false;
+    try {
+      await api("/comments", {
+        method: "POST",
+        body: JSON.stringify({
+          post_id: currentCommentPostId,
+          user_id: currentUser.id,
+          user_name: currentUser.nickname,
+          text,
+          parent_id: null,
+          created_at: new Date().toISOString()
+        })
+      });
+
+      const item = document.querySelector(`.short-item[data-post-id="${currentCommentPostId}"]`);
+      const authorId = item?.dataset.author || getPostById(currentCommentPostId)?.author_id;
+      await createNotification(authorId, `${currentUser.nickname}님이 댓글을 남겼습니다`, `view.html?id=${currentCommentPostId}`);
+
+      input.value = '';
+      await loadComments(currentCommentPostId);
+
+      const countEl = document.querySelector(`[data-comment-count="${currentCommentPostId}"]`);
+      if (countEl) {
+        countEl.textContent = parseInt(countEl.textContent || '0') + 1;
+      }
+      ok = true;
+    } catch (e) {
+      console.error('댓글 업로드 오류:', e);
+      alert('댓글 업로드에 실패했습니다.');
+    } finally {
+      window.SharerBusy?.(submitBtn, false, ok);
+    }
+  };
+
+  window.deleteComment = async function(commentId, postId) {
+    if (!confirm('댓글을 삭제하시겠습니까?')) return;
+    try {
+      await api(`/comments?id=eq.${commentId}`, { method: "DELETE" });
+      await loadComments(postId);
+      const countEl = document.querySelector(`[data-comment-count="${postId}"]`);
+      if (countEl) {
+        countEl.textContent = Math.max(0, parseInt(countEl.textContent || '0') - 1);
+      }
+    } catch (e) {
+      console.error('댓글 삭제 오류:', e);
+      alert('삭제에 실패했습니다.');
+    }
+  };
+
+  window.goToProfile = function(userId, nickname) {
+    (window.SharerAppNav ? SharerAppNav.go(`user.html?id=${userId}&nickname=${encodeURIComponent(nickname)}`) : (window.location.href = `user.html?id=${userId}&nickname=${encodeURIComponent(nickname)}`));
+  };
+
+  function escapeHtml(unsafe) {
+    return String(unsafe == null ? '' : unsafe)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+  }
+
+  function showNoPosts() {
+    const msg = catFilter === 'all'
+      ? '아직 게시물이 없습니다.<br>첫 번째 게시물을 작성해보세요!'
+      : '이 카테고리에는 아직 게시물이 없습니다.';
+    document.getElementById('shortsContainer').innerHTML = `
+      <div class="no-posts">
+        <div class="no-posts-icon">📭</div>
+        <div class="no-posts-text">${msg}</div>
+      </div>
+    `;
+  }
+
+  function showError() {
+    document.getElementById('shortsContainer').innerHTML = `
+      <div class="no-posts">
+        <div class="no-posts-icon">⚠️</div>
+        <div class="no-posts-text">
+          게시물을 불러오는데 실패했습니다.<br>
+          잠시 후 다시 시도해주세요.
+        </div>
+      </div>
+    `;
+  }
+
+  // 카테고리 필터 (홈과 같은 모듈/같은 선택값 사용) + 게임 ▶ 플레이 버튼
+  SharerCategory.filterBar(document.getElementById('categoryFilter'), (id) => {
+    catFilter = id;
+    const c = document.getElementById('shortsContainer');
+    c.innerHTML = '';
+    c.scrollTop = 0;
+    loadAllPosts();
+  }, { floating: true, fileIcons: true });
+  SharerCategory.bindPlay(api);
+
+  if (window.SharerFollow) SharerFollow.bind();
+  loadAllPosts();
+</script>
+<script src="sharer-profile-sheet-host.js"></script>
+</body>
+</html>

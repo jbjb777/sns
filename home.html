@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <script src="sharer-auth.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<link rel="stylesheet" href="sharer-ui.css">
+  <title>Sharer | 커뮤니티 · SNS</title>
+  <style>@view-transition { navigation: auto; }</style>
+  <script type="speculationrules">
+  {
+    "prerender": [
+      {
+        "source": "list",
+        "urls": ["https://sharer.r-e.kr/explore.html", "https://sharer.r-e.kr/dm.html", "https://sharer.r-e.kr/set.html"],
+        "eagerness": "eager"
+      }
+    ]
+  }
+  </script>
+  <link rel="icon" type="image/png" href="./logo_round.png">
+
+  <link rel="shortcut icon" href="/logo_round.png">
+  <link rel="apple-touch-icon" href="/logo_round.png">
+  <link rel="canonical" href="https://sharer.r-e.kr/index.html">
+  <meta name="description" content="Sharer는 이미지와 텍스트를 업로드하고 사람들과 소통할 수 있는 무료 커뮤니티·SNS 서비스입니다. JBJB 만들었습니다.">
+  <meta name="keywords" content="Sharer, 커뮤니티, SNS, 정빈777, 정빈정빈, jbjb, 이미지 ,업로드, 공유, 서비스,소개">
+  <meta name="author" content="JBJB">
+  <meta name="robots" content="index, follow">
+  
+  <script>
+    // 화면 깜빡임(FOUC) 방지를 위해 HTML 렌더링 전 테마를 즉시 적용합니다.
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    if (savedTheme === 'light') {
+      document.documentElement.setAttribute('data-theme', 'light');
+    }
+  </script>
+
+  <link rel="stylesheet" href="https://unpkg.com/nprogress/nprogress.css">
+  <script src="https://unpkg.com/nprogress/nprogress.js"></script>
+  <script>window.NProgress = window.NProgress || { configure(){}, start(){}, done(){}, set(){}, inc(){} };</script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  
+  <style>
+    /* Sharer 피드 페이지 원본 리셋 및 애니메이션 */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    .privacy-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 8px;
+      color: var(--t1);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .privacy-link:hover { opacity: 0.8; }
+    .link-icon { width: 12px; height: 12px; object-fit: contain; }
+    
+    /* Sharer 원본 변수 시스템 */
+    :root {
+      --bg: #000;
+      --bg2: #111;
+      --bg3: #1a1a1a;
+      --bg4: #222;
+      --border: #1e1e1e;
+      --border2: #2a2a2a;
+      --border3: #333;
+      --t1: #fff;
+      --t2: #888;
+      --t3: #444;
+      --pink: #ff6b6b;
+      --blue: #4dabf7;
+      --green: #51cf66;
+      --purple: #cc5de8;
+      --ai-user: #4f46e5; 
+      --r1: 10px;
+      --r2: 14px;
+      --r3: 20px;
+      --r4: 28px;
+    }
+
+    html[data-theme="light"] {
+      --bg: #fafafa;
+      --bg2: #ffffff;
+      --bg3: #f0f0f0;
+      --bg4: #e4e4e4;
+      --border: #dbdbdb;
+      --border2: #cccccc;
+      --border3: #a3a3a3;
+      --t1: #000000;
+      --t2: #737373;
+      --t3: #a8a8a8;
+      --ai-user: #4f46e5; 
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--t1);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      opacity: 0;
+      animation: bodyReveal 0.4s ease forwards;
+      padding-top: 65px; 
+      line-height: 1.6;
+      position: relative;
+    }
+
+    /* 다채로운 투명 배경 그라데이션 */
+    .bg-gradients {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 10% 20%, rgba(0, 231, 111, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 90% 60%, rgba(122, 0, 255, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(25, 23, 255, 0.08) 0%, transparent 50%);
+      filter: blur(40px);
+      transition: background 0.3s;
+    }
+    
+    html[data-theme="light"] .bg-gradients {
+      background:
+        radial-gradient(circle at 10% 20%, rgba(0, 231, 111, 0.15) 0%, transparent 40%),
+        radial-gradient(circle at 90% 60%, rgba(122, 0, 255, 0.15) 0%, transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(25, 23, 255, 0.15) 0%, transparent 50%);
+    }
+
+    @keyframes bodyReveal { to { opacity: 1; } }
+
+    /* 상단바 */
+    header {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 65px;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 30px;
+      z-index: 1000;
+      transition: background 0.3s;
+    }
+    html[data-theme="light"] header {
+      background: rgba(250, 250, 250, 0.7);
+    }
+
+    .logo-area {
+      display: flex; align-items: center;
+      text-decoration: none; color: var(--t1);
+      font-weight: 700; font-size: 20px;
+      gap: 10px;
+    }
+    .logo-area img { width: 32px; height: 32px; }
+
+    nav { display: flex; align-items: center; gap: 24px; }
+    nav a.text-link {
+      color: var(--t2); text-decoration: none; font-size: 13px; font-weight: 500;
+      transition: color 0.15s;
+    }
+    nav a.text-link:hover { color: var(--t1); }
+    .auth-group { display: flex; gap: 10px; align-items: center; margin-left: 15px; }
+
+    /* 범용 버튼 */
+    .post-btn {
+      background: var(--t1);
+      color: var(--bg);
+      border: none;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 20px;
+      border-radius: 22px;
+      font-family: inherit;
+      text-decoration: none;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      transition: opacity 0.15s, transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
+      height: 40px;
+    }
+    .post-btn:hover { opacity: 0.88; transform: scale(1.04); }
+    .post-btn:active { transform: scale(0.92); }
+
+    .btn-secondary {
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      color: var(--t1);
+    }
+    .btn-secondary:hover { background: var(--bg4); }
+
+    /* 메인 컨텐츠 영역 */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 20px 100px;
+    }
+    .post-btn .btn-icon {
+      width: 14px;
+      height: 14px;
+      object-fit: contain;
+      margin-right: 6px;
+      flex-shrink: 0;
+    }
+    .hero-section {
+      text-align: center;
+      padding: 80px 0 80px;
+      animation: contentReveal 0.6s cubic-bezier(0.22,1,0.36,1) 0.1s forwards;
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    @keyframes contentReveal { to { opacity: 1; transform: translateY(0); } }
+
+    .hero-section h1 { font-size: 42px; font-weight: 800; margin-bottom: 20px; color: var(--t1); letter-spacing: -0.02em; }
+    .hero-section p { font-size: 16px; color: var(--t2); margin: 0 auto 40px; max-width: 600px; line-height: 1.7; }
+
+    .hero-actions { display: flex; justify-content: center; align-items: center; gap: 14px; }
+    .hero-actions .post-btn { font-size: 15px; padding: 0 30px; height: 55px; border-radius: 200px; } 
+
+    /* 리퀴드 글래스 버튼 스타일 */
+    .btn.type_conversation {
+      width: 55px;
+      height: 55px;
+      border-radius: 200px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+      cursor: pointer;
+      z-index: 10;
+      text-decoration: none;
+      background:
+        linear-gradient(99.46deg, #3c404f38 34.89%, #3c404f3d 93.75%),
+        linear-gradient(293.7deg, #ffffff8f 3.46%, #ffffff2d 11.58%, #ffffff09 17%, #fff0 24.31%),
+        linear-gradient(127.22deg, #fff6 4.25%, #ffffff20 15%, #ffffff06 20.38%, #fff0 25.75%);
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+    }
+
+    .btn.type_conversation::before,
+    .btn.type_conversation::after {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      pointer-events: none;
+      filter: blur(10px);
+    }
+
+    .btn.type_conversation::before {
+      background: linear-gradient(145deg, rgba(255,255,255,0.9), transparent 40%, rgba(255,255,255,0.6));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity: 0.75;
+    }
+
+    .btn.type_conversation::after {
+      background: linear-gradient(170deg, #ffffff, transparent, #a0d8ff);
+      opacity: 0.4;
+      z-index: -1;
+      filter: blur(10px);
+    }
+
+    .ico_ai {
+      position:absolute;
+      left:50%;
+      top:50%;
+      transform:translate(-50%,-50%);
+      width:19px;
+      height:19px;
+      background:url("https://sharer.r-e.kr/log-in.svg") center/19px no-repeat;
+      z-index:2;
+      transition:all .45s cubic-bezier(.23,1,.32,1);
+    }
+
+    .btn_text {
+      color: #e8e8e8;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.72px;
+      margin-left: 8px;
+      opacity: 0;
+      white-space: nowrap;
+      z-index: 2;
+    }
+
+    .btn.type_conversation.active,
+    .btn.type_conversation:hover {
+      width: 140px; 
+      box-shadow: 
+        0 0 0 1.5px rgba(255,255,255,0.35) inset,
+        0 12px 45px rgba(0, 0, 0, 0.5),
+        0 0 35px rgba(160, 220, 255, 0.4);
+    }
+
+    .btn.type_conversation.active .ico_ai,
+    .btn.type_conversation:hover .ico_ai {
+      transform: translateX(-40px);
+      left: 20px;
+      transform: translateY(-50%);
+    }
+    
+    .btn.type_conversation.active .btn_text,
+    .btn.type_conversation:hover .btn_text { 
+      animation: fadeIn 0.3s 0.2s forwards, colorChange 0.3s 0.2s forwards; 
+    }
+
+    @keyframes fadeIn { to { opacity: 1; } }
+    @keyframes colorChange { to { color: #ffffff; } }
+
+
+       
+.ai-chat-section {
+  width: 100%;
+  max-width: 780px;
+  margin: 40px auto 80px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  height: 68px;
+  min-height: 68px;           /* 최소 높이 강제 */
+  overflow: hidden;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+  transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+  position: relative;
+  
+  display: flex;
+  flex-direction: column;
+}
+    
+html[data-theme="light"] .ai-chat-section {
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+}
+
+    /* 🌟 질문 전송 후 확장된 상태 */
+.ai-chat-section.expanded {
+  height: 560px;
+  border-radius: 28px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+}
+html[data-theme="light"] .ai-chat-section.expanded {
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.08);
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  
+  /* collapsed 상태에서는 완전히 숨기고 공간도 차지하지 않음 */
+  display: none;                    /* 가장 확실한 방법 */
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+/* 확장되었을 때만 공간 차지 + 보ㅌ이기 */
+.ai-chat-section.expanded .chat-messages {
+  display: flex;                    
+  opacity: 1;
+}
+    
+
+
+    @keyframes slideUpMsg {
+      0% { opacity: 0; transform: translateY(15px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+.message { max-width: 85%; display: flex; flex-direction: column; gap: 6px; animation: slideUpMsg 0.4s cubic-bezier(0.25, 1, 0.3, 1) forwards; }
+    .message.user { align-self: flex-end; }
+    .message.ai { align-self: flex-start; }
+    .message.user .message-content { 
+      background-color: var(--ai-user); 
+      color: #ffffff; 
+      border-bottom-right-radius: 6px; 
+      padding: 14px 18px;
+    }
+    
+
+    html[data-theme="light"] .message.ai .message-content {
+      background: rgba(255, 255, 255, 0.8);
+    }
+
+
+    .markdown-body p { margin-bottom: 10px; }
+    .markdown-body p:last-child { margin-bottom: 0; }
+    .markdown-body strong { font-weight: 600; }
+    .markdown-body ul, .markdown-body ol { margin-left: 20px; margin-bottom: 10px; }
+    .markdown-body code { background: var(--bg4); padding: 2px 5px; border-radius: 4px; font-family: monospace; font-size: 0.9em; }
+    .markdown-body pre { background: var(--bg4); padding: 12px; border-radius: 8px; overflow-x: auto; margin: 10px 0; }
+    .markdown-body pre code { background: transparent; padding: 0; }
+    
+    .ai-actions { display: flex; gap: 10px; padding-left: 4px; margin-top: 4px; }
+    .action-btn { background: transparent; border: none; color: var(--t2); cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 6px; border-radius: 6px; transition: all 0.2s; }
+    .action-btn:hover { background: rgba(128,128,128,0.1); color: var(--t1); transform: scale(1.05); }
+    .action-btn:active { transform: scale(0.95); }
+    .action-btn svg { width: 16px; height: 16px; }
+    
+    .typing-indicator { display: flex; align-items: center; justify-content: center; height: 24px; padding: 0 8px; }
+    .typing-indicator span { 
+      width: 12px; 
+      height: 12px; 
+      background-color: var(--t1); 
+      border-radius: 50%; 
+      animation: pulseAI 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite; 
+    }
+    @keyframes pulseAI {
+      0%, 100% { transform: scale(0.6); opacity: 0.3; }
+      50% { transform: scale(1); opacity: 1; }
+    }
+
+.chat-input-area {
+  height: 68px;
+  min-height: 68px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: transparent;
+  flex-shrink: 0;             /* 절대 줄어들지 않게 */
+  border-top: 1px solid transparent;
+  margin-top: auto;           /* 핵심: 아래로 붙이기 */
+}
+    
+    /* 확장되었을 때만 입력창 상단에 선명한 구분선을 줍니다 */
+.ai-chat-section.expanded .chat-input-area {
+  border-top: 1px solid var(--border);
+  background: var(--bg3);
+}
+
+html[data-theme="light"] .ai-chat-section.expanded .chat-input-area {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.chat-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-size: 16px;
+  color: var(--t1);
+  padding: 0 8px;
+}
+    
+    /* 확장되었을 땐 입력창 배경을 따로 구분 */
+    .ai-chat-section.expanded .chat-input {
+      background: var(--bg3);
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+    }
+    .chat-input:focus { 
+      border-color: transparent; 
+    }
+    .ai-chat-section.expanded .chat-input:focus {
+      border-color: var(--ai-user); 
+      background: var(--bg2);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15), inset 0 2px 4px rgba(0,0,0,0.05);
+    }
+.chat-input::placeholder {
+  color: #888;
+}
+    
+.send-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #4f46e5;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: none;                    /* 테두리 완전 제거 */
+  box-shadow: none;                /* 그림자 제거 */
+  transition: all 0.2s ease;
+}
+
+.send-btn:hover:not(:disabled) {
+      background: #6366f1;
+      filter: brightness(1.15);     /* ← 밝기 효과로 변경 */
+    }
+
+.send-btn:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.send-btn:disabled { 
+  background-color: var(--bg4); 
+  color: var(--t2); 
+  cursor: default; 
+  opacity: 0.6;
+}
+.send-btn svg {
+  width: 40px;
+  height: 40px;
+}
+    
+    .toast {
+      position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: var(--t1); color: var(--bg); padding: 10px 20px; border-radius: var(--r3);
+      font-size: 14px; font-weight: 500; z-index: 2500; opacity: 0; pointer-events: none;
+      transition: opacity 0.3s, transform 0.3s; box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* =================================================================== */
+    /* 통계/지표 섹션 (토스 스타일) */
+.stats-section {
+  width: 100%;
+  margin-bottom: 80px;
+  border-radius: 24px;
+  overflow: hidden;
+}
+
+.stats-background {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 24px;
+}
+
+    .stat-card {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    
+    .stat-card.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .stat-title {
+      font-size: 15px;
+      color: var(--t2);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .stat-value {
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--t1);
+      margin-bottom: 8px;
+      letter-spacing: -0.03em;
+    }
+
+    .stat-desc {
+      font-size: 13px;
+      color: var(--t3);
+    }
+
+    /* 피쳐 섹션 */
+    .features {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 40px; 
+      position: relative;
+    }
+
+    .feature-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--r3);
+      padding: 40px 36px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+      position: relative;
+      overflow: hidden; 
+      
+      opacity: 0;
+      transform: translateY(60px);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, background 0.2s ease;
+    }
+
+    .feature-card.color-border {
+      border-top: 4px solid var(--card-color);
+    }
+    
+    .feature-card.gradient-border::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(155deg, #00E76F, #1917FF, #7A00FF 100%);
+      z-index: 2;
+    }
+
+    .feature-card.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .feature-card:hover {
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
+      transform: translateY(-5px);
+    }
+
+    html[data-theme="light"] .feature-card { box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08); }
+    html[data-theme="light"] .feature-card:hover { box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12); }
+
+    .feature-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      color: var(--card-color);
+    }
+    html[data-theme="light"] .feature-icon { background: rgba(0,0,0,0.04); }
+    
+    .feature-icon svg {
+      width: 24px;
+      height: 24px;
+      fill: currentColor;
+    }
+
+    .feature-card h2 { font-size: 22px; font-weight: 700; margin-bottom: 14px; color: var(--t1); }
+    .feature-card p { font-size: 15px; color: var(--t2); line-height: 1.7; }
+
+    /* 하단 고정 액션 바 */
+    .bottom-sticky-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      padding: 14px 24px;
+      z-index: 999;
+      display: flex;
+      justify-content: center;
+      transform: translateY(100%);
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s;
+      box-shadow: 0 -4px 24px rgba(0,0,0,0.2);
+    }
+    
+    html[data-theme="light"] .bottom-sticky-bar {
+      background: rgba(255, 255, 255, 0.7);
+      box-shadow: 0 -4px 24px rgba(0,0,0,0.06);
+    }
+
+    .bottom-sticky-bar.show {
+      transform: translateY(0);
+    }
+
+    .bottom-sticky-content {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .bottom-brand-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .bottom-brand-logo {
+      width: 36px;
+      height: 36px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .bottom-brand-text {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .bottom-brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--t1);
+      line-height: 1.2;
+    }
+
+    .bottom-brand-desc {
+      font-size: 12px;
+      color: var(--t2);
+      margin-top: 3px;
+      line-height: 1.2;
+    }
+    
+    .bottom-sticky-btn {
+      background: var(--t1);
+      color: var(--bg);
+      border: none;
+      border-radius: 20px;
+      padding: 0 20px;
+      height: 40px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.2s, transform 0.2s;
+      flex-shrink: 0;
+    }
+    
+    .bottom-sticky-btn:hover { opacity: 0.85; }
+    .bottom-sticky-btn:active { transform: scale(0.96); }
+
+    /* 푸터 */
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: 30px 24px 100px;
+      text-align: center;
+      font-size: 12px;
+      width: 100%;
+      background: var(--bg);
+      margin-top: auto;
+      position: relative;
+      z-index: 10;
+    }
+    .footer-links { margin-bottom: 16px; }
+    .footer-links a { color: var(--t2); text-decoration: none; margin: 0 12px; font-weight: 500; transition: color 0.15s; }
+    .footer-links a:hover { color: var(--t1); }
+    .footer-text { color: var(--t3); font-size: 12px; margin-bottom: 16px; line-height: 1.5; }
+
+    .theme-switch {
+      background: none;
+      border: 1px solid var(--border2);
+      color: var(--t2);
+      padding: 8px 16px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      transition: background 0.15s, color 0.15s;
+    }
+    .theme-switch:hover { background: var(--bg3); color: var(--t1); }
+
+    /* 반응형 모바일 대응 */
+    @media (max-width: 768px) {
+      header { padding: 0 16px; }
+      nav .text-link { display: none; }
+      .hero-section h1 { font-size: 32px; }
+      .stats-section { grid-template-columns: 1fr; gap: 40px; padding: 40px 0; }
+      .feature-card { padding: 30px 24px; }
+      .bottom-sticky-bar { padding: 12px 16px; }
+      .bottom-brand-logo { width: 32px; height: 32px; }
+      .bottom-brand-title { font-size: 14px; }
+      .bottom-brand-desc { font-size: 11px; }
+      .bottom-sticky-btn { font-size: 12px; padding: 0 14px; height: 36px; }
+    }
+  </style>
+  <style>
+    .splash-text {
+      text-align: center;
+      animation: fadeUp 0.6s ease forwards;
+      animation-delay: 0.2s;
+      opacity: 1;
+    }
+    .splash-title { font-size: 20px; font-weight: 700; letter-spacing: 0.05em; color: var(--t1); }
+    .splash-sub { font-size: 12px; color: var(--t2); margin-top: 4px; letter-spacing: 0.08em; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    #splash {
+      position: fixed; inset: 0; background: var(--bg);
+      display: flex; justify-content: center; align-items: center;
+      z-index: 99999; transition: opacity 0.45s ease;
+    }
+    #splash.fade-out { opacity: 0; pointer-events: none; }
+    .splash-inner { display: flex; flex-direction: column; align-items: center; gap: 32px; }
+    .splash-logo { width: 72px; height: 72px; animation: splashLogoPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    @keyframes splashLogoPop { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: scale(1); } }
+    .splash-spinner {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: conic-gradient(from 0deg, transparent 0%, var(--t1) 92%);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2.5px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2.5px));
+      opacity: 0;
+      animation: splashSpin 0.85s linear infinite, splashSpinFadeIn 0.4s ease forwards;
+      animation-delay: 0s, 0.35s;
+    }
+    @keyframes splashSpin { to { transform: rotate(360deg); } }
+    @keyframes splashSpinFadeIn { to { opacity: 0.55; } }
+  </style>
+  <style>
+    header {
+      height: 64px;
+      padding: 0 28px;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      border-bottom: 1px solid var(--border);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s;
+    }
+    header.nav-up { transform: translateY(-10px); }
+    .header-start {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 36px;
+      padding: 0 14px 0 10px;
+      border-radius: 999px;
+      background: var(--t1);
+      color: var(--bg);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 650;
+      opacity: 0;
+      filter: blur(8px);
+      transform: translateY(4px) scale(0.96);
+      pointer-events: none;
+      transition: opacity 0.45s ease, filter 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .header-start img { width: 18px; height: 18px; }
+    .header-start.show {
+      opacity: 1;
+      filter: blur(0);
+      transform: none;
+      pointer-events: auto;
+    }
+    .header-start:hover { opacity: 0.88; }
+    .header-start:active { transform: scale(0.92); }
+    .logo-area { font-size: 16px; font-weight: 650; gap: 8px; letter-spacing: -0.02em; }
+    .logo-area img { width: 26px; height: 26px; }
+    nav { gap: 22px; }
+    nav a.text-link { font-size: 14px; font-weight: 500; }
+    .auth-group { margin-left: 8px; }
+    main {
+      max-width: none;
+      padding: 0 0 48px;
+      align-items: stretch;
+    }
+    .hero-section {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 88px 24px 72px;
+      text-align: center;
+    }
+    .hero-section h1 {
+      font-size: clamp(40px, 6.4vw, 76px);
+      font-weight: 620;
+      line-height: 1.08;
+      letter-spacing: -0.045em;
+      margin: 0 auto 22px;
+    }
+    .hero-line { display: block; }
+    .hero-section p {
+      font-size: 16px;
+      line-height: 1.55;
+      max-width: 440px;
+      margin: 0 auto 28px;
+      color: var(--t2);
+    }
+    .hero-actions .post-btn { height: 44px; padding: 0 18px; font-size: 14px; border-radius: 999px; }
+    .post-btn .btn-icon { filter: invert(1); }
+    html[data-theme="light"] .post-btn .btn-icon { filter: none; }
+    .hero-slot {
+      display: inline-block;
+      width: 0.78em;
+      height: 0.78em;
+      margin: 0 0.06em;
+      position: relative;
+      vertical-align: -0.08em;
+    }
+    .hero-slot img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 28%;
+      opacity: 0;
+      filter: blur(8px);
+      transform: scale(0.78);
+      transition: opacity 0.45s ease, filter 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .hero-slot img.on { opacity: 1; filter: blur(0); transform: scale(1); }
+    .band-stage {
+      background: #141414;
+      border-radius: 28px 28px 0 0;
+      padding: 28px 0 8px;
+    }
+    html[data-theme="light"] .band-stage { background: #ececec; }
+    .band-copy {
+      background: #0c0c0c;
+      padding: 72px 0 24px;
+    }
+    html[data-theme="light"] .band-copy { background: #f7f7f7; }
+    .stats-section {
+      max-width: 1080px;
+      margin: 0 auto 0;
+      padding: 0 24px 28px;
+      border-radius: 0;
+    }
+    .stats-background { border-radius: 16px; }
+    .features { gap: 0; max-width: none; }
+    .feature-lead, .feature-split, .feature-note {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding-left: 24px;
+      padding-right: 24px;
+    }
+    .feature-lead { padding-top: 8px; padding-bottom: 48px; max-width: 720px; margin-left: max(24px, calc((100% - 1080px) / 2)); }
+    .feature-kicker {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--green);
+      margin-bottom: 10px;
+    }
+    .feature-lead h2, .feature-card h2, .feature-note h2 {
+      font-size: 28px;
+      font-weight: 620;
+      letter-spacing: -0.03em;
+      line-height: 1.25;
+      margin-bottom: 12px;
+    }
+    .feature-lead p, .feature-card p, .feature-note p {
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--t2);
+    }
+    .feature-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      padding-top: 28px;
+      padding-bottom: 28px;
+      border-top: 1px solid var(--border2);
+    }
+    .feature-card {
+      background: transparent;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      padding: 8px 0 16px;
+      transform: none;
+    }
+    .feature-card::before, .feature-card.gradient-border::before { display: none; }
+    .feature-note {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 32px;
+      align-items: start;
+      padding-top: 28px;
+      padding-bottom: 36px;
+      border-top: 1px solid var(--border2);
+    }
+    .feature-note h2 { font-size: 18px; }
+    .footer {
+      text-align: left;
+      padding: 36px 28px 48px;
+      background: var(--bg);
+    }
+    .footer-links, .footer-text, .theme-switch { max-width: 1080px; }
+    .footer-links { margin: 0 auto 12px; }
+    .footer-text { margin: 0 auto 16px; }
+    .theme-switch {
+      display: inline-flex;
+      margin-left: max(28px, calc((100% - 1080px) / 2));
+      border-radius: 999px;
+      transition: background 0.15s, color 0.15s, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .theme-switch:active { transform: scale(0.92); }
+    .cookie-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%);
+      z-index: 1200;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      max-width: calc(100% - 24px);
+      padding: 8px 8px 8px 16px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #fff;
+      border: 1px solid var(--border);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    }
+    .cookie-bar[hidden] { display: none; }
+    html[data-theme="light"] .cookie-bar {
+      background: rgba(255, 255, 255, 0.7);
+      color: #111;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+    }
+    .cookie-bar p { font-size: 13px; font-weight: 500; white-space: nowrap; }
+    .cookie-bar a { color: inherit; }
+    html[data-theme="light"] .cookie-bar a { color: #111; }
+    .cookie-actions { display: flex; align-items: center; gap: 4px; }
+    .cookie-accept, .cookie-deny {
+      border: 0;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      height: 36px;
+      padding: 0 16px;
+      border-radius: 999px;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.15s;
+    }
+    .cookie-accept { background: var(--t1); color: var(--bg); }
+    html[data-theme="light"] .cookie-accept { background: #111; color: #fff; }
+    .cookie-deny { background: transparent; color: inherit; }
+    .cookie-accept:hover, .cookie-deny:hover { opacity: 0.86; }
+    .cookie-accept:active, .cookie-deny:active { transform: scale(0.92); }
+    .bottom-sticky-btn, .post-btn { transition: opacity 0.15s, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .bottom-sticky-btn:active { transform: scale(0.92); }
+    @media (max-width: 768px) {
+      header { padding: 0 16px; }
+      .hero-section { padding: 56px 18px 48px; }
+      .hero-section h1 { font-size: 34px; letter-spacing: -0.04em; }
+      .hero-actions { flex-wrap: wrap; }
+      .feature-lead { margin-left: 0; padding-left: 18px; padding-right: 18px; }
+      .feature-lead h2 { font-size: 24px; }
+      .feature-split, .feature-note { grid-template-columns: 1fr; gap: 20px; padding-left: 18px; padding-right: 18px; }
+      .cookie-bar { border-radius: 18px; flex-wrap: wrap; justify-content: space-between; bottom: 12px; padding: 12px; }
+      .cookie-bar p { white-space: normal; }
+      .theme-switch { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div id="splash">
+    <div class="splash-inner">
+      <img src="logo.svg" class="splash-logo" alt="Sharer">
+      <div class="splash-text">
+        <div class="splash-title">Sharer</div>
+        <div class="splash-sub">By JBJB</div>
+      </div>
+      <div class="splash-spinner" aria-hidden="true"></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const splash = document.getElementById('splash');
+      if (!splash) return;
+      if (sessionStorage.getItem('splashShown')) {
+        splash.style.display = 'none';
+        return;
+      }
+      sessionStorage.setItem('splashShown', 'true');
+      const start = Date.now();
+      const MIN_SPLASH = 900;
+      function finishSplash() {
+        splash.classList.add('fade-out');
+        setTimeout(() => { splash.style.display = 'none'; }, 460);
+      }
+      window.addEventListener('load', () => {
+        const elapsed = Date.now() - start;
+        setTimeout(finishSplash, Math.max(0, MIN_SPLASH - elapsed));
+      });
+      setTimeout(finishSplash, 3000);
+    })();
+  </script>
+
+  <header>
+    <a href="https://sharer.r-e.kr/index.html" class="logo-area">
+      <img src="./logo.svg" alt="Sharer" onerror="this.style.display='none';">
+      <span>Sharer</span>
+    </a>
+    <nav>
+      <a href="https://sharer.r-e.kr/privacy.html" class="text-link">개인정보처리방침</a>
+      <a href="https://sharer.r-e.kr/policy.html" class="text-link">이용약관</a>
+      <a href="/cdn-cgi/l/email-protection#a0c1ccc5d8c5cfcd9997e0cfd5d4cccfcfcb8ec3cfcd" class="text-link">문의하기</a>
+      
+      <div class="auth-group">
+        <a href="https://sharer.r-e.kr/index.html" class="header-start" id="headerStart">
+          <img src="./logo.svg" alt="">
+          웹에서 시작하기
+        </a>
+        <a href="https://sharer.r-e.kr/join.html" class="post-btn">회원가입</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero-section" id="heroSection">
+      <h1>
+        <span class="hero-line">친구들과 <span class="hero-slot" data-icons="logo_ai/app_shape.png,discord.png,explore_color.png"></span> 사진과</span>
+        <span class="hero-line">텍스트를 공유 <span class="hero-slot" data-icons="google.svg,like1.svg,kakao_dev.png"></span> 해보세요.</span>
+      </h1>
+      <p>
+        Sharer는 이미지와 텍스트를 자유롭게 업로드하고 사람들과 깊이 있게 소통할 수 있는 무료 커뮤니티·SNS 서비스입니다. 나만의 일상과 스토리를 공유하고, 새로운 피드를 발견해보세요.
+      </p>
+      
+      <div class="hero-actions" id="heroActions">
+        <a href="https://sharer.r-e.kr/index.html" class="post-btn">
+          <img src="link_.svg" alt="" class="btn-icon">
+          웹에서 Sharer 열기
+        </a>
+        <a href="https://sharer.r-e.kr/login.html" class="post-btn btn-secondary" id="aiBtn">로그인</a>
+      </div>
+    </section>
+
+    <section class="band band-stage">
+      <div class="stats-section">
+        <img src="./background.png" alt="Sharer 소개" class="stats-background">
+      </div>
+    </section>
+
+    <section class="features band band-copy">
+      <div class="feature-lead reveal-item">
+        <p class="feature-kicker">기록</p>
+        <h2>나만의 특별한 스토리와 일상을 공유하세요</h2>
+        <p>
+          생생한 이미지와 정성 어린 텍스트를 통해 당신의 순간을 기록하세요. 직관적인 인터페이스를 통해 복잡한 과정 없이 누구나 쉽게 컨텐츠를 제작하고 즉시 커뮤니티에 공유할 수 있습니다.
+        </p>
+      </div>
+
+      <div class="feature-split">
+        <div class="feature-card reveal-item">
+          <h2>관심사가 같은 사람들과 소통하세요</h2>
+          <p>
+            트렌디한 피드를 탐색하고 마음에 드는 게시물에 댓글을 남겨보세요. 나와 어울리는 추천 프로필을 발견하고, 소중한 인연들과 함께 끊임없이 확장되는 네트워크를 경험할 수 있습니다.
+          </p>
+        </div>
+        <div class="feature-card reveal-item">
+          <h2>다양한 테마와 유연한 커스터마이징</h2>
+          <p>
+            다크/라이트 테마 전환은 물론, 끊임없이 업데이트되는 UI 환경을 통해 내 취향에 딱 맞는 편안한 화면에서 Sharer를 즐겨보세요. 여러분의 몰입을 방해하지 않는 깔끔한 디자인을 제공합니다.
+          </p>
+        </div>
+      </div>
+
+      <div class="feature-note reveal-item">
+        <h2>개인정보 처리방침</h2>
+        <p>
+          Sharer 서비스는 사용자의 개인정보를 중요하게 생각하며, 관련 법령을 준수하고 최소한의 정보만을 수집·이용합니다.
+          <a href="https://sharer.r-e.kr/privacy.html" class="privacy-link">
+            개인정보 처리방침
+            <img src="link.png" alt="" class="link-icon">
+          </a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <div class="footer">
+    <div class="footer-links">
+      <a href="https://sharer.r-e.kr/privacy.html">개인정보처리방침</a>
+      <a href="https://sharer.r-e.kr/policy.html">이용약관</a>
+      <a href="/cdn-cgi/l/email-protection#a0c1ccc5d8c5cfcd9997e0cfd5d4cccfcfcb8ec3cfcd">문의하기</a>
+    </div>
+    <div class="footer-text">본 서비스는 대한민국의 중2 개발자 1인이 만든 프로젝트입니다.<br>모든 소스 코드 및 파일의 출처는 전적으로 개발자에게 있음을 알립니다.</div>
+    <button class="theme-switch" onclick="toggleTheme()">테마 변경</button>
+  </div>
+
+  <div class="cookie-bar" id="cookieBar" hidden>
+    <p>쿠키를 사용합니다. <a href="https://sharer.r-e.kr/privacy.html">쿠키에 대해 더 알아보기</a></p>
+    <div class="cookie-actions">
+      <button type="button" class="cookie-accept" onclick="setCookieChoice('accept')">동의</button>
+      <button type="button" class="cookie-deny" onclick="setCookieChoice('deny')">거부</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    function toggleTheme() {
+      const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+      const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', newTheme);
+      localStorage.setItem('theme', newTheme);
+    }
+
+    function setCookieChoice(choice) {
+      localStorage.setItem('sharerCookie', choice);
+      const bar = document.getElementById('cookieBar');
+      if (bar) bar.hidden = true;
+    }
+    if (!localStorage.getItem('sharerCookie')) {
+      const bar = document.getElementById('cookieBar');
+      if (bar) bar.hidden = false;
+    }
+
+    document.querySelectorAll('.hero-slot').forEach((slot, slotIndex) => {
+      const sources = (slot.dataset.icons || '').split(',').map(s => s.trim()).filter(Boolean);
+      sources.forEach((src, i) => {
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = '';
+        if (i === 0) img.className = 'on';
+        slot.appendChild(img);
+      });
+      let index = 0;
+      setInterval(() => {
+        const imgs = slot.querySelectorAll('img');
+        if (imgs.length < 2) return;
+        imgs[index].classList.remove('on');
+        index = (index + 1) % imgs.length;
+        imgs[index].classList.add('on');
+      }, 2200 + slotIndex * 350);
+    });
+
+    NProgress.start();
+    window.addEventListener('load', () => {
+      NProgress.done();
+    });
+
+    document.addEventListener('click', function(e) {
+      const link = e.target.closest('a');
+      if (link && link.href && !link.target && !link.hasAttribute('download') && !link.href.includes('#')) {
+        NProgress.start();
+      }
+    });
+
+    const aiBtn = document.getElementById('aiBtn');
+    if (aiBtn) {
+      aiBtn.addEventListener('mouseenter', () => aiBtn.classList.add('active'));
+      aiBtn.addEventListener('mouseleave', () => aiBtn.classList.remove('active'));
+    }
+
+    function animateCountUp(element, targetValue) {
+      let startValue = 0;
+      const duration = 1200;
+      const startTime = performance.now();
+
+      function updateNumber(currentTime) {
+        const elapsedTime = currentTime - startTime;
+        if (elapsedTime >= duration) {
+          element.textContent = targetValue;
+          return;
+        }
+        const progress = elapsedTime / duration;
+        const easeOutProgress = 1 - Math.pow(1 - progress, 3);
+        const currentValue = Math.floor(easeOutProgress * targetValue);
+        
+        element.textContent = currentValue;
+        requestAnimationFrame(updateNumber);
+      }
+      requestAnimationFrame(updateNumber);
+    }
+
+    const revealOptions = {
+      root: null,
+      rootMargin: '0px',
+      threshold: 0.15
+    };
+
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          
+          if (entry.target.hasAttribute('data-animate-count')) {
+            const targetNum = parseInt(entry.target.getAttribute('data-animate-count'), 10);
+            const textSpan = entry.target.querySelector('.count-target');
+            if (textSpan) {
+              animateCountUp(textSpan, targetNum);
+            }
+          }
+          observer.unobserve(entry.target);
+        }
+      });
+    }, revealOptions);
+
+    document.querySelectorAll('.reveal-item').forEach(item => {
+      revealObserver.observe(item);
+    });
+
+    const heroActions = document.getElementById('heroActions');
+    const headerStart = document.getElementById('headerStart');
+    const siteHeader = document.querySelector('header');
+    
+    if (heroActions && headerStart && siteHeader) {
+      const stickyOptions = {
+        root: null,
+        rootMargin: '0px',
+        threshold: 0
+      };
+
+      const stickyObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          const away = !entry.isIntersecting && window.scrollY > 80;
+          headerStart.classList.toggle('show', away);
+          siteHeader.classList.toggle('nav-up', away);
+        });
+      }, stickyOptions);
+
+      stickyObserver.observe(heroActions);
+    }
+
+    // ====================================================
+    // 새로 이식된 AI 챗봇 모달 스크립트 기능
+    // ====================================================
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => { toast.classList.remove('show'); }, 2500);
+    }
+
+    const WORKER_API_URL = "https://sharer-api.alexeom97.workers.dev/api/ai"; 
+    const aiChatArea = document.getElementById("aiChatArea");
+    const chatMessages = document.getElementById("chatMessages");
+    const chatForm = document.getElementById("chatForm");
+    const chatInput = document.getElementById("chatInput");
+    const sendBtn = document.getElementById("sendBtn");
+    
+    let messageHistory = [];
+
+    // 입력창 값에 따른 버튼 활성화/비활성화 로직
+    if (chatInput && sendBtn) chatInput.addEventListener('input', () => {
+      if (chatInput.value.trim().length > 0) {
+        sendBtn.disabled = false;
+      } else {
+        sendBtn.disabled = true;
+      }
+    });
+
+    // 초기 상태에서 버튼 비활성화 확인
+    if (chatInput && sendBtn) sendBtn.disabled = chatInput.value.trim().length === 0;
+
+    function appendUserMessage(text) {
+      const messageDiv = document.createElement("div");
+      messageDiv.classList.add("message", "user");
+      const contentDiv = document.createElement("div");
+      contentDiv.classList.add("message-content");
+      contentDiv.textContent = text;
+      messageDiv.appendChild(contentDiv);
+      chatMessages.appendChild(messageDiv);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function addLoadingIndicator() {
+      removeLoadingIndicator();
+      const messageDiv = document.createElement("div");
+      messageDiv.classList.add("message", "ai");
+      messageDiv.id = "aiLoadingIndicator";
+      const contentDiv = document.createElement("div");
+      contentDiv.classList.add("message-content");
+      contentDiv.style.padding = "8px 12px";
+      contentDiv.innerHTML = `<div class="typing-indicator"><span></span></div>`;
+      messageDiv.appendChild(contentDiv);
+      chatMessages.appendChild(messageDiv);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+      return messageDiv;
+    }
+
+    function removeLoadingIndicator() {
+      const loading = document.getElementById("aiLoadingIndicator");
+      if (loading) loading.remove();
+    }
+
+    function addAiActions(messageElement, textContent) {
+      const actionsDiv = document.createElement("div");
+      actionsDiv.classList.add("ai-actions");
+
+      const copyBtn = document.createElement("button");
+      copyBtn.classList.add("action-btn");
+      copyBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
+      copyBtn.onclick = () => {
+        navigator.clipboard.writeText(textContent);
+        showToast("답변이 복사되었습니다.");
+      };
+
+      const regenBtn = document.createElement("button");
+      regenBtn.classList.add("action-btn");
+      regenBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>`;
+      regenBtn.onclick = () => {
+        messageElement.remove();
+        if (messageHistory.length > 0 && messageHistory[messageHistory.length - 1].role === 'assistant') {
+          messageHistory.pop(); 
+        }
+        fetchAIResponse('', true);
+      };
+
+      actionsDiv.appendChild(copyBtn);
+      actionsDiv.appendChild(regenBtn);
+      messageElement.appendChild(actionsDiv);
+    }
+
+async function fetchAIResponse(userText, isRegen = false) {
+      if (!aiChatArea.classList.contains('expanded')) aiChatArea.classList.add('expanded');
+      
+      if (!isRegen) {
+        appendUserMessage(userText);
+        messageHistory.push({ role: "user", content: userText });
+      }
+
+      chatInput.value = "";
+      chatInput.disabled = true;
+      sendBtn.disabled = true;
+      addLoadingIndicator();
+
+      let aiMessageElement = null;
+      let contentDiv = null;
+      let fullContent = "";
+
+      try {
+        const response = await fetch(WORKER_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ messages: messageHistory })
+        });
+
+        if (!response.ok) throw new Error("네트워크 오류");
+
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder("utf-8");
+        let buffer = "";
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() || "";
+
+          for (const line of lines) {
+            const cleaned = line.trim();
+            if (!cleaned || cleaned === "data: [DONE]") continue;
+            if (cleaned.startsWith("data: ")) {
+              try {
+                const parsed = JSON.parse(cleaned.slice(6));
+                const delta = parsed.choices?.[0]?.delta;
+                if (delta?.content) {
+                  fullContent += delta.content;
+
+                  if (!aiMessageElement) {
+                    removeLoadingIndicator();
+                    aiMessageElement = document.createElement("div");
+                    aiMessageElement.className = "message ai";
+
+                    const wrapper = document.createElement("div");
+                    wrapper.className = "ai-message-wrapper";
+                    contentDiv = document.createElement("div");
+                    contentDiv.className = "message-content markdown-body";
+                    
+                    wrapper.appendChild(contentDiv);
+                    aiMessageElement.appendChild(wrapper);
+                    chatMessages.appendChild(aiMessageElement);
+                  }
+
+                  contentDiv.innerHTML = marked.parse(fullContent);
+                  chatMessages.scrollTop = chatMessages.scrollHeight;
+                }
+              } catch(e) {}
+            }
+          }
+        }
+
+        // 최종 렌더링 + 부드러운 등장 효과
+        if (contentDiv) contentDiv.innerHTML = marked.parse(fullContent);
+        const wrapper = aiMessageElement?.querySelector('.ai-message-wrapper');
+        if (wrapper) setTimeout(() => wrapper.classList.add('revealed'), 50);
+
+        messageHistory.push({ role: "assistant", content: fullContent });
+        addAiActions(aiMessageElement, fullContent);
+
+      } catch (error) {
+        console.error(error);
+        removeLoadingIndicator();
+        if (!aiMessageElement) {
+          aiMessageElement = document.createElement("div");
+          aiMessageElement.className = "message ai";
+          contentDiv = document.createElement("div");
+          contentDiv.className = "message-content markdown-body";
+          aiMessageElement.appendChild(contentDiv);
+          chatMessages.appendChild(aiMessageElement);
+        }
+        contentDiv.innerHTML = `<p style="color:#ef4444;">⚠️ 오류가 발생했습니다. 다시 시도해주세요.</p>`;
+      } finally {
+        chatInput.disabled = false;
+        sendBtn.disabled = true;
+        chatInput.focus();
+      }
+    }
+
+    if (chatForm) {
+      chatForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const userText = chatInput.value.trim();
+        if (userText) fetchAIResponse(userText);
+      });
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+
+  </script>
+</body>
+</html>

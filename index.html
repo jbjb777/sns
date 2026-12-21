@@ -1,0 +1,2590 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <script src="sharer-auth.js?v=4"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<link rel="stylesheet" href="sharer-ui.css">
+  <title>Sharer</title>
+  <style>@view-transition { navigation: auto; }</style>
+  <script type="speculationrules">
+  {
+    "prerender": [
+      {
+        "source": "list",
+        "urls": ["https://sharer.r-e.kr/explore.html", "https://sharer.r-e.kr/dm.html", "https://sharer.r-e.kr/set.html"],
+        "eagerness": "eager"
+      }
+    ]
+  }
+  </script>
+  <link rel="icon" type="image/png" href="./logo.png">
+
+  <link rel="shortcut icon" href="/logo_google.png">
+  <link rel="apple-touch-icon" href="/logo_google.png">
+  <link rel="canonical" href="https://sharer.r-e.kr/index.html">
+  <meta name="description" content="Sharer는 이미지와 텍스트를 업로드하고 사람들과 소통할 수 있는 무료 커뮤니티·SNS 서비스입니다. JBJB 만들었습니다.">
+  <meta name="keywords" content="Sharer, 커뮤니티, SNS, 정빈777, 정빈정빈, jbjb, 이미지 ,업로드, 공유">
+  <meta name="author" content="JBJB">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Sharer | 커뮤니티 · SNS">
+  <meta property="og:description" content="Sharer는 이미지와 텍스트를 업로드하고 사람들과 소통할 수 있는 무료 커뮤니티·SNS 서비스입니다. JBJB 만들었습니다.">
+  <meta property="og:url" content="https://sharer.r-e.kr/">
+  <meta property="og:image" content="https://sharer.r-e.kr/logo_google.png">
+  <meta property="og:image:width" content="512">
+  <meta property="og:image:height" content="512">
+  <meta property="og:site_name" content="Sharer">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Sharer | 커뮤니티 · SNS">
+  <meta name="twitter:description" content="Sharer는 이미지와 텍스트를 업로드하고 사람들과 소통할 수 있는 무료 커뮤니티·SNS 서비스입니다. JBJB 만들었습니다.">
+  <meta name="twitter:image" content="https://sharer.r-e.kr/logo.png">
+
+  <meta name="application-name" content="Sharer">
+  <meta name="apple-mobile-web-app-title" content="Sharer">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Sharer",
+    "url": "https://sharer.r-e.kr",
+    "logo": "https://sharer.r-e.kr/logo_google.png"
+  }
+  </script>
+
+  <script>
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    if (savedTheme === 'light') {
+      document.documentElement.setAttribute('data-theme', 'light');
+    }
+  </script>
+
+  <script src="sharer-app-nav.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/nprogress/nprogress.css">
+  <script src="https://unpkg.com/nprogress/nprogress.js"></script>
+  <script src="sharer-notifications.js"></script>
+  <style>
+    .splash-text {
+      text-align: center;
+      animation: fadeUp 0.6s ease forwards;
+      animation-delay: 0.2s;
+      opacity: 1;
+    }
+    .splash-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--t1);
+    }
+    .splash-sub {
+      font-size: 12px;
+      color: var(--t2);
+      margin-top: 4px;
+      letter-spacing: 0.08em;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #000;
+      --bg2: #111;
+      --bg3: #1a1a1a;
+      --bg4: #222;
+      --border: #1e1e1e;
+      --border2: #2a2a2a;
+      --border3: #333;
+      --t1: #fff;
+      --t2: #888;
+      --t3: #444;
+      --pink: #ff6b6b;
+      --green: #4ade80;
+      --r1: 10px;
+      --r2: 14px;
+      --r3: 20px;
+      --r4: 28px;
+    }
+
+    html[data-theme="light"] {
+      --bg: #fafafa;
+      --bg2: #ffffff;
+      --bg3: #f0f0f0;
+      --bg4: #e4e4e4;
+      --border: #dbdbdb;
+      --border2: #cccccc;
+      --border3: #a3a3a3;
+      --t1: #000000;
+      --t2: #737373;
+      --t3: #a8a8a8;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--t1);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      opacity: 0;
+      animation: bodyReveal 0.4s ease forwards;
+      padding-top: 0;
+      transition: padding-top 0.3s ease;
+    }
+    @keyframes bodyReveal { to { opacity: 1; } }
+
+    #splash {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 99999;
+      transition: opacity 0.45s ease;
+    }
+    #splash.fade-out { opacity: 0; pointer-events: none; }
+
+    .splash-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 32px;
+    }
+    .splash-logo {
+      width: 72px;
+      height: 72px;
+      animation: splashLogoPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    @keyframes splashLogoPop {
+      from { opacity: 0; transform: scale(0.7); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    .splash-spinner {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, transparent 0%, var(--t1) 92%);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2.5px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2.5px));
+      opacity: 0;
+      animation: splashSpin 0.85s linear infinite, splashSpinFadeIn 0.4s ease forwards;
+      animation-delay: 0s, 0.35s;
+    }
+    @keyframes splashSpin { to { transform: rotate(360deg); } }
+    @keyframes splashSpinFadeIn { to { opacity: 0.55; } }
+
+    #nprogress .bar { background: var(--t1) !important; height: 2px !important; }
+    #nprogress .peg { display: none !important; }
+    #nprogress .spinner { display: none !important; }
+
+    .sidebar-container {
+      width: 72px;
+      min-width: 72px;
+      height: 100vh;
+      position: fixed;
+      left: 0; top: 0;
+      z-index: 100;
+    }
+    .sidebar-container iframe { width: 72px !important; height: 100%; border: none; }
+
+    /* 검색 패널 슬라이드 */
+    .search-panel {
+      position: fixed;
+      top: 0;
+      left: 72px;
+      width: 380px;
+      max-width: calc(100vw - 72px);
+      height: 100vh;
+      background: var(--bg);
+      border-right: 1px solid var(--border);
+      z-index: 90;
+      transform: translateX(-100%);
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 4px 0 24px rgba(0,0,0,0.3);
+
+opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+
+
+    }
+    html[data-theme="light"] .search-panel {
+      box-shadow: 4px 0 24px rgba(0,0,0,0.1);
+    }
+    .search-panel.open {
+      transform: translateX(0);
+
+opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+
+
+    }
+    .search-panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg2);
+    }
+    .search-panel-header h2 {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0;
+      color: var(--t1);
+    }
+    .search-close-btn {
+      background: transparent;
+      border: none;
+      color: var(--t2);
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.2s, transform 0.2s;
+    }
+    .search-close-btn:hover {
+      color: var(--t1);
+      transform: scale(1.1);
+    }
+    .search-panel iframe {
+      width: 100%;
+      flex: 1;
+      border: none;
+    }
+
+    .main-wrapper {
+      margin-left: 72px;
+      width: calc(100% - 72px);
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      height: 100vh;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .main-content {
+      flex: 1;
+      display: flex;
+      justify-content: stretch;
+      align-items: stretch;
+      padding: 0;
+      min-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(16px);
+      animation: contentReveal 0.5s cubic-bezier(0.22,1,0.36,1) 0.1s forwards;
+    }
+    @keyframes contentReveal { to { opacity: 1; transform: translateY(0); } }
+
+    .feed-container { max-width: 590px; width: 100%; }
+
+    .recommend-container {
+      width: 240px;
+      margin-left: 32px;
+      position: sticky;
+      top: 36px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--r4);
+      padding: 20px;
+      opacity: 0;
+      animation: sidebarReveal 0.5s cubic-bezier(0.22,1,0.36,1) 0.25s forwards;
+    }
+    @keyframes sidebarReveal {
+      from { opacity: 0; transform: translateX(12px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .recommend-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--t3);
+      margin-bottom: 14px;
+    }
+
+    .profile-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: var(--r2);
+      cursor: pointer;
+      transition: background 0.15s, transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .profile-item:hover { background: var(--bg3); transform: translateX(3px); }
+    .profile-item:active { transform: scale(0.97); }
+
+    .profile-avatar {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 600;
+      flex-shrink: 0;
+      object-fit: cover;
+      color: var(--t2);
+    }
+
+    .story-ring-wrapper {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      flex-shrink: 0;
+      vertical-align: middle;
+    }
+
+    .profile-nickname {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--t2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: color 0.15s;
+    }
+    .profile-item:hover .profile-nickname { color: var(--t1); }
+
+    .skeleton {
+      background: linear-gradient(90deg, var(--bg2) 0%, var(--bg3) 50%, var(--bg2) 100%);
+      background-size: 300% 100%;
+      animation: shimmer 1.6s ease-in-out infinite;
+      border-radius: var(--r1);
+    }
+    @keyframes shimmer {
+      0% { background-position: 100% 0; }
+      100% { background-position: -100% 0; }
+    }
+
+    .skeleton-post { padding: 20px 0; border-bottom: 1px solid var(--border); }
+    .skeleton-post-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .skeleton-avatar { width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; }
+    .skeleton-username { width: 120px; height: 12px; }
+    .skeleton-post-image { width: 100%; height: 340px; border-radius: var(--r3); margin: 12px 0; }
+    .skeleton-text { height: 10px; margin: 8px 0; }
+    .text-short { width: 50%; }
+    .text-medium { width: 75%; }
+    .text-long { width: 100%; }
+    .skeleton-profile-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; }
+    .skeleton-profile-avatar { width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; }
+    .skeleton-profile-nickname { width: 90px; height: 10px; }
+
+    /* 게시물 작성 프롬프트 */
+    .feed-compose {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 0 18px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .feed-compose:hover { opacity: 0.85; }
+    .feed-compose:active { opacity: 0.7; }
+    .compose-avatar {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--t2);
+      overflow: hidden;
+    }
+    .compose-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .compose-placeholder {
+      flex: 1;
+      font-size: 14px;
+      color: var(--t3);
+      font-weight: 400;
+      user-select: none;
+    }
+
+    .post-card {
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      padding: 20px 0;
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(12px);
+      animation: postIn 0.4s cubic-bezier(0.22,1,0.36,1) forwards;
+      position: relative;
+    }
+    @keyframes postIn { to { opacity: 1; transform: translateY(0); } }
+    .post-card:last-child { border-bottom: none; }
+
+    .post-card.admin-post {
+      background: rgba(7, 199, 0, 0.04);
+      border-left: 3px solid #0400ff75;
+      padding: 20px 0 20px 14px;
+      margin: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    html[data-theme="light"] .post-card.admin-post {
+      background: rgba(7, 199, 0, 0.06);
+      border-left-color: #0400ff75;
+    }
+    .post-card.admin-post:last-child {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .notice-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px; 
+      background: #07c700;
+      color: #fbfbfb !important;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 6px;
+      border-radius: 4px;
+      margin-left: 8px;
+      vertical-align: middle;
+      line-height: 1;
+    }
+
+    .notice-icon {
+      width: 10px;
+      height: 10px;
+      display: block;
+    }
+
+    .post-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding: 0 2px;
+    }
+
+    .post-author-info { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+
+    .post-author-avatar {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      object-fit: cover;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 600;
+      flex-shrink: 0;
+      transition: border-color 0.2s, transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
+      color: var(--t2);
+    }
+    .post-author-info:hover .post-author-avatar {
+      border-color: var(--border3);
+      transform: scale(1.06);
+    }
+
+    .post-author-name {
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      color: var(--t1);
+    }
+    .post-time-inline {
+      font-weight: 400;
+      font-size: 12px;
+      color: var(--t3);
+      margin-left: 2px;
+    }
+
+    .post-image-container {
+      position: relative;
+      margin: 14px 0;
+      border-radius: var(--r3);
+      overflow: hidden;
+      background: #000;
+      border: 1px solid var(--border);
+    }
+    .post-image-carousel {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .post-image-carousel::-webkit-scrollbar { display: none; }
+    .post-image-slide {
+      flex: 0 0 100%;
+      scroll-snap-align: start;
+    }
+    .post-image-slide img {
+      width: 100%;
+      max-height: 560px;
+      object-fit: cover;
+      display: block;
+    }
+    .post-image-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(0,0,0,0.7);
+      color: white;
+      border: none;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      cursor: pointer;
+      z-index: 10;
+      opacity: 1;
+      transition: background 0.2s;
+    }
+    .post-image-nav:hover {
+      background: rgba(0,0,0,0.9);
+    }
+    .post-image-nav.prev { left: 12px; }
+    .post-image-nav.next { right: 12px; }
+
+    .post-content {
+      font-size: 14px;
+      line-height: 1.6;
+      max-height: calc(1.6em * 10);
+      overflow: hidden;
+      position: relative;
+    }
+    .post-content.fade::after {
+      display: block;
+      content: "";
+      position: absolute;
+      left: 0; right: 0;
+      top: calc(1.6em * 6);
+      height: calc(1.6em * 4);
+      background: linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.02) 40%, rgba(0,0,0,0.05) 75%, var(--bg) 100%);
+      pointer-events: none;
+    }
+
+    html[data-theme="light"] .post-content.fade::after {
+      background: linear-gradient(to bottom, rgba(250,250,250,0) 0%, rgba(250,250,250,0.4) 40%, rgba(250,250,250,0.8) 75%, var(--bg) 100%);
+    }
+
+    .post-actions { margin: 10px 0 0; display: flex; align-items: center; gap: 18px; padding: 0 2px; }
+
+    .like-button {
+      background: none;
+      border: none;
+      padding: 5px 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--t3);
+      transition: color 0.15s;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    .like-button:hover { color: var(--pink); }
+    .like-button.liked { color: var(--t3); }
+    .like-button.liked .like-heart { color: var(--pink); }
+
+    .like-heart {
+      width: 19px; height: 19px;
+      fill: currentColor;
+      transition: transform 0.25s cubic-bezier(0.34,1.7,0.64,1);
+    }
+    .like-button:hover .like-heart { transform: scale(1.25); }
+    .like-button.liked .like-heart { transform: scale(1.1); }
+    .like-button.liked:hover .like-heart { transform: scale(1.3); }
+
+    .like-group { display: flex; align-items: center; gap: 7px; color: var(--t3); }
+    .like-count { font-weight: 600; font-size: 13px; line-height: 1; min-width: 12px; }
+    button.like-count {
+      background: none; border: none; padding: 8px 10px; margin: -4px 0;
+      min-width: 32px; min-height: 32px; cursor: pointer;
+      color: inherit; font-family: inherit; font-weight: 600; font-size: 13px;
+    }
+    button.like-count:hover { color: var(--t1); }
+
+    .comment-stat {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--t3);
+      font-size: 13px;
+      pointer-events: none;
+    }
+    .comment-icon {
+      width: 18px; height: 18px;
+      stroke: currentColor;
+      fill: none;
+      flex-shrink: 0;
+    }
+    .comment-count { font-weight: 600; font-size: 13px; line-height: 1; min-width: 12px; }
+
+    .no-posts {
+      text-align: center;
+      padding: 100px 20px;
+      color: var(--t2);
+      font-size: 15px;
+      line-height: 1.8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .no-posts-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      opacity: 0.8;
+      animation: floatIcon 3s ease-in-out infinite;
+    }
+    @keyframes floatIcon {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .delete-btn {
+      background: transparent;
+      border: 1px solid var(--border2);
+      color: var(--pink);
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 20px;
+      transition: background 0.15s, border-color 0.15s, transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
+      font-family: inherit;
+    }
+    .delete-btn:hover { background: rgba(255,107,107,0.1); border-color: var(--pink); transform: scale(1.04); }
+    .delete-btn:active { transform: scale(0.94); }
+
+    .admin-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(270deg, #0400ff, #c710ff,#0400ff, #c710ff);
+      background-size: 400% 400%;
+      animation: adminGradientFlow 6s ease infinite;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #fff !important; 
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      vertical-align: middle;
+      margin-left: 5px;
+      line-height: 1;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .admin-badge:hover { transform: scale(1.05); }
+    .admin-badge:active { transform: scale(0.95); }
+
+    @keyframes adminGradientFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: 10px 16px;
+      text-align: center;
+      font-size: 12px;
+      flex: 0 0 auto;
+    }
+    .footer-links { margin-bottom: 8px; }
+    .footer-links a { color: var(--t2); text-decoration: none; margin: 0 12px; font-weight: 500; transition: color 0.15s; }
+    .footer-links a:hover { color: var(--t1); }
+    .footer-text { color: var(--t3); font-size: 11px; }
+
+    .auth-modal, .create-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .auth-modal.active, .create-modal.active { display: flex; }
+
+    .auth-box, .create-modal-content {
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-radius: var(--r4);
+      padding: 40px;
+      width: 90%;
+      max-width: 380px;
+      position: relative;
+      animation: modalPop 0.28s cubic-bezier(0.34,1.4,0.64,1);
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.90) translateY(14px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .create-modal-content { max-width: 540px; max-height: 90vh; overflow-y: auto; padding: 0; }
+
+    .auth-close, .close-btn {
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      color: var(--t2);
+      font-size: 16px;
+      cursor: pointer;
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, color 0.15s, transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
+      line-height: 1;
+    }
+    .auth-close { position: absolute; top: 16px; right: 16px; }
+    .auth-close:hover, .close-btn:hover { background: var(--bg4); color: var(--t1); transform: scale(1.1); }
+    .auth-close:active, .close-btn:active { transform: scale(0.90); }
+
+    .auth-box h2, .create-modal-header h3 {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--t1);
+      letter-spacing: -0.02em;
+    }
+    .auth-box h2 { text-align: center; margin-bottom: 26px; }
+
+    .auth-box input {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: var(--r2);
+      border: 1px solid var(--border2);
+      font-size: 14px;
+      margin-bottom: 10px;
+      outline: none;
+      background: var(--bg3);
+      color: var(--t1);
+      font-family: inherit;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .auth-box input:focus { border-color: var(--border3); background: var(--bg4); }
+    .auth-box input::placeholder { color: var(--t3); }
+
+    .auth-box button {
+      width: 100%;
+      padding: 12px 20px;
+      border-radius: var(--r2);
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--t1);
+      color: var(--bg);
+      margin-bottom: 8px;
+      font-family: inherit;
+      transition: opacity 0.15s, transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .auth-box button:hover { opacity: 0.85; transform: scale(1.02); }
+    .auth-box button:active { transform: scale(0.97); }
+    .auth-box button.secondary {
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      color: var(--t2);
+    }
+    .auth-box button.secondary:hover { background: var(--bg4); color: var(--t1); opacity: 1; }
+
+    .error-message, .success-message {
+      font-size: 12px;
+      margin-top: -6px;
+      margin-bottom: 8px;
+      text-align: center;
+      font-weight: 500;
+    }
+    .error-message { color: var(--pink); }
+    .success-message { color: var(--green); }
+
+    .create-modal-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .post-btn {
+      background: var(--t1);
+      color: var(--bg);
+      border: none;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 20px;
+      border-radius: 22px;
+      font-family: inherit;
+      transition: opacity 0.15s, transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .post-btn:hover { opacity: 0.85; transform: scale(1.04); }
+    .post-btn:active { transform: scale(0.94); }
+    .post-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+
+    .create-modal-body { padding: 20px 22px 24px; }
+
+    .create-modal textarea {
+      width: 100%;
+      min-height: 110px;
+      padding: 12px 14px;
+      border-radius: var(--r2);
+      border: 1px solid var(--border2);
+      font-size: 14px;
+      outline: none;
+      background: var(--bg3);
+      color: var(--t1);
+      resize: vertical;
+      font-family: inherit;
+      line-height: 1.65;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .create-modal textarea:focus { border-color: var(--border3); background: var(--bg4); }
+    .create-modal textarea::placeholder { color: var(--t3); }
+
+    .image-preview-container { margin-top: 12px; }
+
+    .image-preview {
+      width: 100%;
+      max-height: 340px;
+      object-fit: cover;
+      border-radius: var(--r2);
+      display: none;
+      border: 1px solid var(--border);
+    }
+    .image-preview.show { display: block; }
+
+    .upload-btn {
+      background: var(--bg3);
+      border: 1px dashed var(--border2);
+      padding: 10px 18px;
+      border-radius: var(--r2);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      margin-top: 10px;
+      color: var(--t2);
+      font-family: inherit;
+      transition: border-color 0.15s, color 0.15s, background 0.15s, transform 0.2s cubic-bezier(0.34,1.01,0.64,1);
+      width: 100%;
+    }
+    .upload-btn:hover { border-color: var(--border3); color: var(--t1); background: var(--bg4); transform: scale(1.01); }
+    .upload-btn:active { transform: scale(0.98); }
+
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--border3); }
+
+    .sharer-profile-sheet-host[hidden] { display: none !important; }
+    .sharer-profile-sheet-host {
+      position: fixed;
+      inset: 0;
+      z-index: 960;
+    }
+    .sharer-profile-sheet-host .sps-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.34s ease;
+    }
+    .sharer-profile-sheet-host.sps-host-open .sps-backdrop {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .sharer-profile-sheet-host .sps-panel {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-bottom: none;
+      border-radius: 20px 20px 0 0;
+      padding: 4px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.45);
+      max-height: 44vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      will-change: transform;
+      transform: translateY(100%);
+      transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), max-height 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sharer-profile-sheet-host.sps-host-open .sps-panel {
+      transform: translateY(0);
+    }
+    .sharer-profile-sheet-host .sps-panel.sps-panel-expanded {
+      max-height: 88vh;
+    }
+    .sharer-profile-sheet-host .sps-panel.sps-panel-dragging {
+      transition: none;
+    }
+    .sharer-profile-sheet-host .sps-drag-area {
+      touch-action: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 52px;
+      padding: 6px 16px 14px;
+      margin: -2px -16px 0 -16px;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .sharer-profile-sheet-host .sps-drag-area:active {
+      cursor: grabbing;
+    }
+    .sharer-profile-sheet-host .sps-grab {
+      width: 40px;
+      height: 5px;
+      border-radius: 5px;
+      background: var(--border3);
+      flex-shrink: 0;
+    }
+    .sharer-profile-sheet-host .sps-profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--bg2);
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+    .sharer-profile-sheet-host .sps-av {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3478f6, #53b6f9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: #fff;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .sharer-profile-sheet-host .sps-av img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .sharer-profile-sheet-host .sps-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--t1);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .sharer-profile-sheet-host .sps-logout {
+      width: 100%;
+      padding: 14px 16px;
+      border: none;
+      border-radius: 14px;
+      background: rgba(255, 80, 80, 0.15);
+      color: #ff8a8a;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    @media (max-width: 768px) {
+      .recommend-container { display: none; }
+      .sidebar-container {
+        left: 0; right: 0; top: auto; bottom: 0;
+        width: 100%; min-width: 0;
+        height: calc(64px + env(safe-area-inset-bottom, 0px));
+      }
+      .sidebar-container iframe { width: 100% !important; height: 100% !important; }
+      
+      .search-panel {
+        left: 0;
+        width: 100%;
+        max-width: 100%;
+        height: calc(100vh - 64px - env(safe-area-inset-bottom, 0px));
+        bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+        top: 0;
+        z-index: 90;
+      }
+
+      .main-wrapper {
+        margin-left: 0;
+        width: 100%;
+        height: calc(100vh - 56px - 64px - env(safe-area-inset-bottom, 0px));
+        padding-bottom: 0;
+      }
+      .main-content { padding: 0; }
+      .footer { display: none; }
+      .post-image-nav {
+        width: 36px;
+        height: 36px;
+        font-size: 20px;
+      }
+    }
+
+    .mobile-create-fab {
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      .mobile-create-fab {
+        display: flex;
+        position: fixed;
+        right: 18px;
+        bottom: calc(64px + 20px + env(safe-area-inset-bottom, 0px));
+        width: 64px;
+        height: 64px;
+        border: none;
+        border-radius: 20px;
+        background: linear-gradient(135deg, #2c3d88, #37205f);
+        border: 1px solid rgba(255,255,255,0.12);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.45), 0 0 18px rgba(82,105,255,0.22);
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 150;
+        transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.25s ease, opacity 0.2s;
+      }
+      .mobile-create-fab:hover {
+        transform: translateY(-2px) scale(1.05);
+        box-shadow: 0 12px 32px rgba(0,0,0,0.55), 0 0 22px rgba(82,105,255,0.30);
+      }
+      .mobile-create-fab:active {
+        transform: scale(0.96);
+      }
+      .mobile-create-fab img {
+        width: 34px;
+        height: 34px;
+        filter: drop-shadow(0 0 8px rgba(255,255,255,0.22));
+      }
+    }
+
+    #pullRefresh {
+      position: fixed;
+      top: -65px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 99999;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+      transition: top 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .material-spinner {
+      width: 26px;
+      height: 26px;
+      display: none;
+      transform-origin: center;
+    }
+
+    #pullRefresh.loading .material-spinner {
+      animation: spinner-rotate 1.4s linear infinite;
+    }
+
+    .spinner-path {
+      stroke-dasharray: 320.442;
+      transform-origin: center;
+      animation: spinner-dash 5.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    @keyframes spinner-rotate {
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes spinner-dash {
+      0% { stroke-dashoffset: 304.42; transform: rotate(0deg); }
+      12.5% { stroke-dashoffset: 80.11; transform: rotate(0deg); }
+      25% { stroke-dashoffset: 304.42; transform: rotate(270deg); }
+      37.5% { stroke-dashoffset: 80.11; transform: rotate(270deg); }
+      50% { stroke-dashoffset: 304.42; transform: rotate(540deg); }
+      62.5% { stroke-dashoffset: 80.11; transform: rotate(540deg); }
+      75% { stroke-dashoffset: 304.42; transform: rotate(810deg); }
+      87.5% { stroke-dashoffset: 80.11; transform: rotate(810deg); }
+      100% { stroke-dashoffset: 304.42; transform: rotate(1080deg); }
+    }
+  
+
+        /* ===== Mobile Top Bar - iframe wrapper (모바일 전용) ===== */
+    .mobile-topbar-iframe-wrap {
+      display: none; /* 데스크탑에서는 숨김 - 버그 수정 */
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 56px;
+      z-index: 300;
+      background: transparent;
+      pointer-events: none;
+    }
+    .mobile-topbar-iframe-wrap iframe {
+      width: 100%;
+      height: 56px;
+      border: none;
+      display: block;
+      pointer-events: auto;
+      overflow: hidden;
+    }
+    .mobile-topbar-iframe-wrap[hidden] {
+      display: none !important;
+    }
+    @media (max-width: 768px) {
+      .mobile-topbar-iframe-wrap {
+        display: block;
+      }
+      .mobile-topbar-iframe-wrap[hidden] {
+        display: none !important;
+      }
+      body {
+        padding-top: 56px !important;
+      }
+      body:has(.mobile-topbar-iframe-wrap[hidden]) {
+        padding-top: 0 !important;
+      }
+      html.sharer-dm-room body {
+        padding-top: 0 !important;
+      }
+    }
+    @media (min-width: 769px) {
+      body {
+        padding-top: 0 !important;
+      }
+      .mobile-topbar-iframe-wrap {
+        display: none !important;
+      }
+    }
+
+
+    /* ===== Make Iframe Modal (생각 입력 팝업) ===== */
+    .make-iframe-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1100;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .make-iframe-modal.active { display: flex; }
+    .make-iframe-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .make-iframe-modal.active .make-iframe-backdrop { opacity: 1; }
+    .make-iframe-box {
+      position: relative;
+      width: 100%;
+      max-width: 640px;
+      height: min(86vh, 820px);
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-radius: var(--r4);
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+      transform: scale(0.96) translateY(10px);
+      opacity: 0;
+      transition: transform 0.32s cubic-bezier(0.34,1.56,0.64,1), opacity 0.25s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .make-iframe-modal.active .make-iframe-box {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+    .make-iframe-box iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: var(--bg2);
+      flex: 1;
+    }
+    .make-iframe-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border2);
+      background: var(--bg3);
+      color: var(--t2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 2;
+      transition: background 0.15s, color 0.15s, transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .make-iframe-close:hover { background: var(--bg4); color: var(--t1); transform: scale(1.08); }
+    .make-iframe-close:active { transform: scale(0.92); }
+    @media (max-width: 768px) {
+      .make-iframe-modal { padding: 0; align-items: flex-end; }
+      .make-iframe-box {
+        max-width: 100%;
+        width: 100%;
+        height: 92vh;
+        border-radius: 20px 20px 0 0;
+        transform: translateY(100%);
+      }
+      .make-iframe-modal.active .make-iframe-box { transform: translateY(0); }
+      .make-iframe-close { top: 12px; right: 12px; }
+    }
+
+</style>
+</head>
+<body>
+
+  <div class="mobile-topbar-iframe-wrap" id="sharerMobileTopbar" data-turbo-permanent>
+  <iframe src="header.html" id="mobileTopbarFrame" title="상단바" frameborder="0" scrolling="no"></iframe>
+</div>
+
+<div class="sidebar-container" id="sharerSidebarShell" data-turbo-permanent>
+  <iframe src="sidebar.html?v=shell5" id="sidebarFrame" width="72" height="100%" frameborder="0"></iframe>
+</div>
+
+<button id="mobileCreateBtn" class="mobile-create-fab" data-turbo-permanent type="button" aria-label="새 게시물 만들기">
+  <img src="new.png" alt="만들기">
+</button>
+
+<div id="searchPanel" class="search-panel" data-turbo-permanent>
+  <div class="search-panel-header">
+    <h2>검색</h2>
+    <button class="search-close-btn" onclick="toggleSearchPanel()">✕</button>
+  </div>
+  <iframe src="search.html" frameborder="0"></iframe>
+</div>
+
+<div id="sharerProfileSheetHost" class="sharer-profile-sheet-host" hidden></div>
+
+<div class="sharer-main-swap" id="sharerMainSwap">
+<div id="pullRefresh">
+  <svg class="material-spinner" viewBox="0 0 110 110" id="pullSpinnerSvg">
+    <defs>
+      <linearGradient id="spinnerGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#0d00ff"/>
+        <stop offset="100%" stop-color="#39f0ea"/>
+      </linearGradient>
+    </defs>
+    <circle
+      class="spinner-path"
+      cx="55"
+      cy="55"
+      r="51"
+      fill="none"
+      stroke="url(#spinnerGradient)"
+      stroke-width="8"
+      stroke-linecap="round"
+    />
+  </svg>
+</div>
+
+<div id="splash">
+  <div class="splash-inner">
+    <img src="logo.svg" class="splash-logo" alt="Sharer">
+    <div class="splash-text">
+      <div class="splash-title">Sharer</div>
+      <div class="splash-sub">By JBJB</div>
+    </div>
+    <div class="splash-spinner" aria-hidden="true"></div>
+  </div>
+</div>
+
+<div class="main-wrapper">
+
+  <div class="auth-modal" id="loginModal">
+    <div class="auth-box">
+      <button class="auth-close" onclick="closeLoginModal()">✕</button>
+      <h2>로그인</h2>
+      <input type="text" id="loginId" placeholder="아이디">
+      <input type="password" id="loginPassword" placeholder="비밀번호">
+      <div class="error-message" id="loginError"></div>
+      <div class="success-message" id="loginSuccess"></div>
+      <button onclick="handleLogin()">로그인</button>
+      <button class="secondary" onclick="showSignup()">회원가입</button>
+    </div>
+  </div>
+
+  <div class="auth-modal" id="signupModal">
+    <div class="auth-box">
+      <button class="auth-close" onclick="closeSignupModal()">✕</button>
+      <h2>회원가입</h2>
+      <input type="text" id="signupNickname" placeholder="닉네임" maxlength="20">
+      <div class="error-message" id="nicknameError"></div>
+      <input type="text" id="signupId" placeholder="아이디">
+      <div class="error-message" id="idError"></div>
+      <input type="password" id="signupPassword" placeholder="비밀번호">
+      <div class="error-message" id="signupError"></div>
+      <div class="success-message" id="signupSuccess"></div>
+      <button onclick="handleSignup()">가입</button>
+      <button class="secondary" onclick="backToLogin()">로그인으로 돌아가기</button>
+    </div>
+  </div>
+
+  <div class="create-modal" id="likeModal" onclick="if (event.target === this) closeLikes()">
+    <div class="create-modal-content">
+      <div class="create-modal-header">
+        <h3>좋아요 <span id="likeTitleCount">0</span></h3>
+        <button class="close-btn" type="button" onclick="closeLikes()">×</button>
+      </div>
+      <div class="create-modal-body" id="likeList"></div>
+    </div>
+  </div>
+
+  <div class="create-modal" id="createModal">
+    <div class="create-modal-content">
+      <div class="create-modal-header">
+        <h3>새 게시물 만들기</h3>
+        <div style="display: flex; gap: 10px; align-items: center;">
+          <button class="post-btn" id="modalPostBtn">공유하기</button>
+          <button class="close-btn" id="closeModal">×</button>
+        </div>
+      </div>
+      <div class="create-modal-body">
+        <textarea id="postContent" placeholder="문구를 입력하세요..."></textarea>
+        <div class="image-preview-container">
+          <img id="imagePreview" class="image-preview">
+        </div>
+        <input type="file" id="imageInput" accept="image/*" style="display: none;">
+        <button class="upload-btn" id="uploadBtn">📷 사진 추가</button>
+        <div id="postMessage" style="margin-top: 10px; font-size: 13px; font-weight: 500;"></div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="make-iframe-modal" id="makeIframeModal" aria-hidden="true">
+    <div class="make-iframe-backdrop" id="makeIframeBackdrop"></div>
+    <div class="make-iframe-box">
+      <button class="make-iframe-close" id="makeIframeCloseBtn" type="button" aria-label="닫기">✕</button>
+      <iframe id="makeIframe" src="" title="새 게시물 만들기" allow="camera; microphone"></iframe>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="feed-board" id="feedBoard"></div>
+  </div>
+
+</div>
+</div>
+
+<script src="markdown.js"></script>
+<script src="sharer-category.js"></script>
+<script src="sharer-feed.js"></script>
+<script src="sharer-follow.js"></script>
+<script>
+function closeNoticeBanner() {
+  const banner = document.getElementById('topNoticeBanner');
+  if (banner) {
+    banner.classList.add('hide');
+    document.body.style.paddingTop = '0px';
+    setTimeout(() => {
+      banner.style.display = 'none';
+    }, 300);
+  }
+}
+
+NProgress.configure({ minimum: 0.08, trickleSpeed: 200, showSpinner: false });
+
+document.addEventListener('click', function(e) {
+  const link = e.target.closest('a');
+  if (link && link.href && !link.target && !link.hasAttribute('download')) {
+    NProgress.start();
+  }
+});
+
+(function () {
+  const splash = document.getElementById('splash');
+  // LocalStorage에서 유저 정보가 있는지 확인 (로그인 여부 체크)
+  const isLoggedOut = !localStorage.getItem('snsUser'); 
+
+  // 세션 스토리지에 표시 기록이 있다면 (탭 전환이나 단순 새로고침)
+  if (sessionStorage.getItem('splashShown')) {
+    splash.style.display = 'none';
+  } else {
+    // 처음 탭을 열고 접속했을 때
+    sessionStorage.setItem('splashShown', 'true');
+
+    // 만약 로그아웃된 상태라면 스플래시를 보여주지 않고 바로 home.html로 이동
+    if (isLoggedOut) {
+      location.replace('home.html');
+      return; // 이후 스플래시 타이머 실행 방지
+    }
+
+    function finishSplash() {
+      splash.classList.add('fade-out');
+      setTimeout(() => { splash.style.display = 'none'; }, 460);
+    }
+
+    const splashStart = Date.now();
+    const MIN_SPLASH = 2000;
+
+    window.addEventListener('load', () => {
+      NProgress.done();
+      const elapsed = Date.now() - splashStart;
+      const remaining = Math.max(0, MIN_SPLASH - elapsed);
+      setTimeout(finishSplash, remaining);
+    });
+    setTimeout(finishSplash, 5000);
+  }
+})();
+
+const API_BASE = "https://sharer-api.alexeom97.workers.dev/api";
+
+async function api(endpoint, options = {}) {
+  const url = API_BASE + endpoint;
+  const res = await fetch(url, {
+    ...options,
+    headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+  });
+  if (!res.ok) {
+    let errorText;
+    try { errorText = await res.text(); } catch { errorText = ""; }
+    throw new Error(`API 오류 (${res.status}): ${errorText}`);
+  }
+  if (res.status === 204) return null;
+  const text = await res.text();
+  if (!text) return null;
+  try { return JSON.parse(text); } catch (e) { console.error("JSON 파싱 오류:", e); return null; }
+}
+
+let currentUser = null;
+let selectedImage = null;
+const postAuthorIdMap = Object.create(null);
+const cloudName = 'dretlhsrk';
+const uploadPreset = 'unsigned_preset';
+
+async function createNotification(targetUserId, detail, link) {
+  if (!targetUserId || targetUserId === currentUser?.id) return;
+  try {
+    await api("/notification", {
+      method: "POST",
+      body: JSON.stringify({
+        user: targetUserId,
+        detail,
+        link,
+        isread: 0,
+        created_at: new Date().toISOString()
+      })
+    });
+  } catch (e) {
+    console.error("알림 생성 실패:", e);
+  }
+}
+
+function initCurrentUser() {
+  const savedUser = localStorage.getItem('snsUser');
+  if (savedUser) { currentUser = JSON.parse(savedUser); updateSidebar(); }
+  updateFeedCompose();
+}
+
+function updateFeedCompose() {
+  const section = document.getElementById('feedCompose');
+  const avatarEl = document.getElementById('composeAvatar');
+  if (!section || !avatarEl) return;
+  section.style.display = 'flex';
+  if (currentUser?.profile_image) {
+    avatarEl.innerHTML = `<img src="${escapeHtml(currentUser.profile_image)}" alt="">`;
+  } else if (currentUser?.nickname) {
+    avatarEl.innerHTML = '';
+    avatarEl.textContent = (currentUser.nickname[0] || '?').toUpperCase();
+  } else {
+    avatarEl.innerHTML = '';
+    avatarEl.textContent = '?';
+  }
+}
+
+function applyFadeEffect() {
+  const elements = document.querySelectorAll('.post-content');
+  elements.forEach(el => {
+    const style = getComputedStyle(el);
+    const lineHeight = parseFloat(style.lineHeight);
+    const visualLines = el.scrollHeight / lineHeight;
+    const html = el.innerHTML || "";
+    const brLines = html.split('<br').length;
+    const totalLines = Math.max(visualLines, brLines);
+    if (totalLines >= 7) {
+      el.classList.add('fade');
+    } else {
+      el.classList.remove('fade');
+    }
+  });
+}
+
+function updateSidebar() {
+  const iframe = document.getElementById('sidebarFrame');
+  if (iframe?.contentWindow) iframe.contentWindow.postMessage({ type: 'updateUser', user: currentUser }, '*');
+}
+
+function updateSidebarMode() {
+  const iframe = document.getElementById('sidebarFrame');
+  const narrow = window.innerWidth <= 768;
+  if (iframe?.contentWindow) iframe.contentWindow.postMessage({ type: 'setNarrowMode', narrow }, '*');
+}
+
+let searchPanelOpen = false;
+window.toggleSearchPanel = function() {
+  if (window.SharerAppNav) SharerAppNav.go('search.html');
+  else location.href = 'search.html';
+};
+
+window.addEventListener('message', (event) => {
+  const { type, page } = event.data || {};
+  if (type === 'requestUserInfo') {
+    updateSidebar(); 
+    return; // 처리 후 리턴
+  }
+
+  if (type === 'toggleSearch') {
+    window.toggleSearchPanel();
+  }
+  if (type === 'navigate') {
+    if (page === 'home' && window.SharerAppNav) SharerAppNav.visit('index.html');
+    else if (page === 'explore' && window.SharerAppNav) SharerAppNav.visit('explore.html');
+    else if (page === 'set' && window.SharerAppNav) SharerAppNav.visit('set.html');
+    else if (page === 'home') location.href = 'index.html';
+    else if (page === 'explore') location.href = 'explore.html';
+    else if (page === 'set') location.href = 'set.html';
+  }
+  if (type === 'sharerAppNav' && event.data.url && window.SharerAppNav) {
+    SharerAppNav.visit(event.data.url);
+  }
+  if (type === 'logout') { localStorage.removeItem('snsUser'); currentUser = null; location.reload(); }
+  if (type === 'requestUserInfo') updateSidebar();
+});
+
+window.onSharerProfileLogout = function () {
+  localStorage.removeItem('snsUser');
+  currentUser = null;
+  location.reload();
+};
+// 1. 로그인 성공 후
+function handleLogin() {
+  // ... 기존 로그인 로직
+  const user = res.user;
+  localStorage.setItem('snsUser', JSON.stringify(user));
+  
+  // 사이드바 iframe에 유저정보 전달
+  const sidebarFrame = document.querySelector('iframe[src*="sidebar"]');
+  if (sidebarFrame?.contentWindow) {
+    sidebarFrame.contentWindow.postMessage({ 
+      type: 'updateUser', 
+      user: user 
+    }, '*');
+  }
+}
+
+// 2. 페이지 새로고침해도 유지되게
+window.addEventListener('DOMContentLoaded', () => {
+  const savedUser = localStorage.getItem('snsUser');
+  if (savedUser) {
+    const user = JSON.parse(savedUser);
+    const sidebarFrame = document.querySelector('iframe[src*="sidebar"]');
+    // iframe 로드 완료 후 전송
+    sidebarFrame.onload = () => {
+      sidebarFrame.contentWindow.postMessage({ 
+        type: 'updateUser', 
+        user: user 
+      }, '*');
+    };
+  }
+});
+
+// === make.html iframe 통신 ===
+window.addEventListener('message', (event) => {
+  const data = event.data || {};
+  if (!data || typeof data !== 'object') return;
+  if (data.type === 'sharer-close-embed') {
+    closeMakeIframeModal();
+  }
+  if (data.type === 'sharer-need-login') {
+    closeMakeIframeModal();
+  window.location.href = "login.html";
+  }
+  if (data.type === 'sharer-post-created') {
+    closeMakeIframeModal();
+    // 피드 새로고침
+    try { loadPosts(); } catch(e){}
+    // 링크/비공개면 상세 페이지로 이동, 아니면 토스트 느낌으로 유지
+    const { id, access } = data;
+    if ((access === 'link' || access === 'private') && id) {
+      setTimeout(() => { (window.SharerAppNav ? SharerAppNav.go(`view.html?id=${id}`) : (window.location.href = `view.html?id=${id}`)); }, 350);
+    } else {
+      // 성공 피드백 - 기존 UI에 살짝 표시
+      const feed = panes[0]?.el || document.querySelector('.sf-col-body');
+      if (feed) {
+        // 맨 위에 잠깐 성공 배너
+        const banner = document.createElement('div');
+        banner.textContent = '게시글이 업로드되었어요';
+        banner.style.cssText = 'text-align:center;padding:12px 0;font-size:13px;color:var(--t2);animation:fadeUp 0.4s ease;';
+        feed.prepend(banner);
+        setTimeout(()=> banner.remove(), 2500);
+      }
+    }
+  }
+});
+
+initCurrentUser();
+updateSidebarMode();
+window.addEventListener('resize', updateSidebarMode);
+
+document.getElementById('mobileCreateBtn')?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (currentUser) {
+    openMakeIframeModal();
+  } else {
+    window.location.href = "login.html";
+  }
+});
+document.getElementById('makeIframeBackdrop')?.addEventListener('click', closeMakeIframeModal);
+document.getElementById('makeIframeCloseBtn')?.addEventListener('click', closeMakeIframeModal);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    const m = document.getElementById('makeIframeModal');
+    if (m && m.classList.contains('active')) closeMakeIframeModal();
+  }
+});
+
+window.closeLoginModal = () => document.getElementById('loginModal').classList.remove('active');
+window.closeSignupModal = () => document.getElementById('signupModal').classList.remove('active');
+window.showSignup = () => { closeLoginModal(); document.getElementById('signupModal').classList.add('active'); };
+window.backToLogin = () => { closeSignupModal(); document.getElementById('loginModal').classList.add('active'); };
+
+function openMakeIframeModal() {
+if (!currentUser) { window.location.href = "login.html"; return; }
+  window.location.href = "make.html";
+  return;
+}
+function closeMakeIframeModal() {
+  const modal = document.getElementById('makeIframeModal');
+  const iframe = document.getElementById('makeIframe');
+  if (!modal) return;
+  modal.classList.remove('active');
+  modal.setAttribute('aria-hidden','true');
+  document.body.style.overflow = '';
+  // 애니메이션 후 src 비우기
+  setTimeout(() => {
+    if (iframe && !modal.classList.contains('active')) {
+      iframe.src = '';
+    }
+  }, 320);
+}
+function handleCreatePost() {
+  openMakeIframeModal();
+}
+
+document.getElementById('closeModal').onclick = () => document.getElementById('createModal').classList.remove('active');
+document.getElementById('uploadBtn').onclick = () => document.getElementById('imageInput').click();
+document.getElementById('imageInput').onchange = (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  selectedImage = file;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const preview = document.getElementById('imagePreview');
+    preview.src = ev.target.result;
+    preview.classList.add('show');
+  };
+  reader.readAsDataURL(file);
+};
+
+async function uploadImageToCloudinary(file) {
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('upload_preset', uploadPreset);
+  const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, { method: 'POST', body: formData });
+  if (!response.ok) throw new Error('이미지 업로드 실패');
+  const data = await response.json();
+  return data.secure_url;
+}
+
+document.getElementById('modalPostBtn').onclick = async () => {
+  const content = document.getElementById('postContent').value.trim();
+  const messageDiv = document.getElementById('postMessage');
+  const postButton = document.getElementById('modalPostBtn');
+  if (!content && !selectedImage) { messageDiv.innerHTML = '<span style="color:var(--pink);">내용 또는 이미지를 추가해주세요.</span>'; window.SharerNotify?.('이미지 또는 내용을 입력해 주세요.', { type: 'error', title: '게시물' }); return; }
+  postButton.disabled = true;
+  messageDiv.innerHTML = '<span style="color:var(--t2);">게시 중...</span>';
+  try {
+    let imageUrl = null;
+    if (selectedImage) {
+      messageDiv.innerHTML = '<span style="color:var(--t2);">이미지 업로드 중...</span>';
+      imageUrl = await uploadImageToCloudinary(selectedImage);
+    }
+    await api("/posts", {
+      method: "POST",
+      body: JSON.stringify({ author: currentUser.nickname, author_id: currentUser.id, content, image_url: imageUrl, category: imageUrl ? (/\.gif(\?|$)/i.test(imageUrl) ? 'gif' : 'photo') : 'text', created_at: new Date().toISOString() })
+    });
+    messageDiv.innerHTML = '<span style="color:var(--green);">게시글이 작성되었습니다!</span>';
+    window.SharerNotify?.('게시물이 업로드되었습니다.', { type: 'success', title: '게시물' });
+    setTimeout(() => { document.getElementById('createModal').classList.remove('active'); messageDiv.innerHTML = ''; loadPosts(); }, 1200);
+  } catch (err) {
+    console.error('게시 오류:', err);
+    messageDiv.innerHTML = '<span style="color:var(--pink);">게시에 실패했습니다.</span>';
+    window.SharerNotify?.('게시물 업로드에 실패했습니다.', { type: 'error', title: '게시물' });
+  } finally { postButton.disabled = false; }
+};
+
+function formatPostTime(dateString) {
+  const now = new Date();
+  const date = new Date(dateString);
+  const diffMs = now - date;
+  const diffMin = Math.floor(diffMs / 60000);
+  const diffHour = Math.floor(diffMin / 60);
+  const isToday = now.toDateString() === date.toDateString();
+  if (isToday) {
+    if (diffMin < 1) return '방금 전';
+    if (diffMin < 60) return diffMin + '분 전';
+    return diffHour + '시간 전';
+  }
+  return date.toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' });
+}
+
+async function toggleLike(postId, button) {
+  if (!currentUser) {
+    window.location.href = "login.html";
+    return;
+  }
+  if (!button || button.classList.contains('sharer-busy') || button.classList.contains('sharer-done')) return;
+  const countEl = button.parentElement?.querySelector('.like-count');
+  window.SharerBusy?.(button, true);
+  let ok = false;
+  try {
+    const [likeRecords, likeCountResult] = await Promise.all([
+      api(`/likes?post_id=eq.${postId}&user_id=eq.${currentUser.id}&select=id`),
+      api(`/likes?post_id=eq.${postId}&select=count`)
+    ]);
+    const currentlyLiked = likeRecords?.length > 0;
+    const currentServerCount = Math.max(0, likeCountResult?.[0]?.count || 0);
+    const uiLiked = button.classList.contains('liked');
+    const uiCount = parseInt(countEl.textContent, 10) || 0;
+    if (uiLiked !== currentlyLiked || uiCount !== currentServerCount) {
+      button.classList.toggle('liked', currentlyLiked);
+      countEl.textContent = currentServerCount;
+    }
+    if (currentlyLiked) {
+      if (likeRecords?.[0]?.id) {
+        await api(`/likes?id=eq.${likeRecords[0].id}`, { method: "DELETE" });
+      }
+      button.classList.remove('liked');
+      countEl.textContent = currentServerCount - 1;
+    } else {
+      await api("/likes", {
+        method: "POST",
+        body: JSON.stringify({ post_id: postId, user_id: currentUser.id })
+      });
+      button.classList.add('liked');
+      countEl.textContent = currentServerCount + 1;
+      const authorId = button.dataset.author || postAuthorIdMap[postId];
+      await createNotification(authorId, `${currentUser.nickname}님이 좋아요를 눌렀습니다`, `view.html?id=${postId}`);
+    }
+    const finalCount = await api(`/likes?post_id=eq.${postId}&select=count`).then(r => Math.max(0, r?.[0]?.count || 0));
+    countEl.textContent = finalCount;
+    ok = true;
+  } catch (err) {
+    console.error("좋아요 처리 중 오류:", err);
+    try {
+      const [records, countRes] = await Promise.all([
+        api(`/likes?post_id=eq.${postId}&user_id=eq.${currentUser.id}&select=id`),
+        api(`/likes?post_id=eq.${postId}&select=count`)
+      ]);
+      button.classList.toggle('liked', records?.length > 0);
+      countEl.textContent = Math.max(0, countRes?.[0]?.count || 0);
+    } catch (recoveryErr) {
+      console.error("복구 실패:", recoveryErr);
+    }
+  } finally {
+    window.SharerBusy?.(button, false, ok);
+  }
+}
+
+function renderPostImages(imageUrl) {
+  if (!imageUrl) return '';
+  const urls = imageUrl.split(',').map(u => u.trim()).filter(Boolean);
+  if (urls.length === 0) return '';
+
+  let html = `<div class="post-image-container">`;
+  html += `<div class="post-image-carousel">`;
+
+  urls.forEach(url => {
+    html += `
+      <div class="post-image-slide">
+        <img src="${escapeHtml(url)}" alt="게시글 이미지" loading="lazy">
+      </div>`;
+  });
+
+  html += `</div>`;
+
+  if (urls.length > 1) {
+    html += `
+      <button class="post-image-nav prev" onclick="event.stopPropagation(); prevFeedSlide(this)">‹</button>
+      <button class="post-image-nav next" onclick="event.stopPropagation(); nextFeedSlide(this)">›</button>`;
+  }
+
+  html += `</div>`;
+  return html;
+}
+
+window.prevFeedSlide = function(btn) {
+  const carousel = btn.parentElement.querySelector('.post-image-carousel');
+  if (!carousel) return;
+  carousel.scrollBy({ left: -carousel.clientWidth, behavior: 'smooth' });
+};
+
+window.nextFeedSlide = function(btn) {
+  const carousel = btn.parentElement.querySelector('.post-image-carousel');
+  if (!carousel) return;
+  carousel.scrollBy({ left: carousel.clientWidth, behavior: 'smooth' });
+};
+
+// ===== 홈 열 (최대 3개, 열 메뉴에서 내용·너비 변경) =====
+let feedCfg = SharerFeed.getLocal();
+let panes = [];
+let recUsersCache = null;
+const FEED_PAGE = 5;
+const FEED_SPINNER = '<svg class="sf-spin" viewBox="0 0 48 48" aria-label="불러오는 중"><circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="78 36"></circle></svg>';
+const FEED_SKELETON = '<div class="skeleton-post"><div class="skeleton-post-header"><div class="skeleton skeleton-avatar"></div><div class="skeleton skeleton-username"></div></div><div class="skeleton skeleton-post-image"></div><div class="skeleton skeleton-text text-long"></div><div class="skeleton skeleton-text text-medium"></div></div>';
+
+async function getRecUsers(force) {
+  if (!force && recUsersCache) return recUsersCache;
+  let users = [];
+  try { users = (await api("/users?select=id,nickname,profile_image&limit=40")) || []; } catch (e) {}
+  users = users.filter(u => !currentUser || u.id !== currentUser.id);
+  for (let i = users.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [users[i], users[j]] = [users[j], users[i]];
+  }
+  recUsersCache = users;
+  return users;
+}
+
+function syncFeedCategory() {
+  const feed = feedCfg.columns.find(c => SharerFeed.isFeed(c.id));
+  if (feed) SharerCategory.save(feed.id);
+}
+
+function userRows(users) {
+  if (!users?.length) return '<div class="sf-empty">사용자가 없습니다.</div>';
+  return users.map(u => {
+    const av = u.profile_image
+      ? `<img src="${escapeHtml(u.profile_image)}" alt="">`
+      : escapeHtml((u.nickname || '?').charAt(0).toUpperCase());
+    return `<div class="sf-user" data-uid="${escapeHtml(u.id)}" data-nick="${escapeHtml(u.nickname || '')}"><div class="sf-user-av">${av}</div><div><div class="sf-user-name">${escapeHtml(u.nickname || u.id)}</div><div class="sf-user-sub">@${escapeHtml(u.id)}</div></div></div>`;
+  }).join('');
+}
+
+function bindUserRows(root) {
+  root.querySelectorAll('.sf-user').forEach(el => {
+    el.onclick = () => window.goToProfile(el.dataset.uid, el.dataset.nick);
+  });
+}
+
+async function fillRecommend(body) {
+  body.innerHTML = '<div class="sf-sec-label">추천 사용자</div><div class="sharer-dots-row" role="status" aria-label="불러오는 중"><i></i><i></i><i></i></div>';
+  const users = (await getRecUsers()).slice(0, 12);
+  body.innerHTML = '<div class="sf-sec-label">추천 사용자</div>' + userRows(users);
+  bindUserRows(body);
+}
+
+function fillSearch(body) {
+  body.innerHTML = '<input class="sf-search" type="search" placeholder="검색" aria-label="검색"><div class="sf-search-out"></div>';
+  const input = body.querySelector('.sf-search');
+  const out = body.querySelector('.sf-search-out');
+  let timer = null;
+  const showSuggest = async () => {
+    const users = (await getRecUsers()).slice(0, 8);
+    if (input.value.trim()) return;
+    out.innerHTML = '<div class="sf-sec-label">추천 사용자</div>' + userRows(users);
+    bindUserRows(out);
+  };
+  input.addEventListener('input', () => {
+    clearTimeout(timer);
+    const q = input.value.trim();
+    if (!q) { showSuggest(); return; }
+    timer = setTimeout(() => runSearch(q, input, out), 250);
+  });
+  showSuggest();
+}
+
+async function runSearch(q, input, out) {
+  const enc = encodeURIComponent(q);
+  const [users, posts] = await Promise.all([
+    api(`/users?or=(id.ilike.*${enc}*,nickname.ilike.*${enc}*)&select=id,nickname,profile_image&limit=8`).catch(() => []),
+    api(`/posts?content=ilike.*${enc}*&access=not.in.(private,link)&order=created_at.desc&limit=12`).catch(() => [])
+  ]);
+  if (input.value.trim() !== q) return;
+  let html = '';
+  if (users?.length) html += '<div class="sf-sec-label">사용자</div>' + userRows(users);
+  if (posts?.length) {
+    html += '<div class="sf-sec-label">게시물</div>' + posts.map(p => {
+      const text = String(p.content || '').replace(/<[^>]+>/g, '');
+      return `<div class="sf-hit" data-id="${escapeHtml(String(p.id))}"><div class="sf-hit-title">${escapeHtml(p.author || '게시물')}</div><div class="sf-hit-sub">${escapeHtml(text || (p.image_url ? '사진 · 동영상' : '게시물'))}</div></div>`;
+    }).join('');
+  }
+  out.innerHTML = html || '<div class="sf-empty">검색 결과가 없습니다.</div>';
+  bindUserRows(out);
+  out.querySelectorAll('.sf-hit').forEach(el => {
+    el.onclick = () => { (window.SharerAppNav ? SharerAppNav.go(`view.html?id=${el.dataset.id}`) : (window.location.href = `view.html?id=${el.dataset.id}`)); };
+  });
+}
+
+function fillProfile(body) {
+  if (!currentUser) {
+    body.innerHTML = '<div class="sf-empty">로그인하면 내 프로필을 볼 수 있어요.<br><a href="login.html">로그인</a></div>';
+    return;
+  }
+  const av = currentUser.profile_image
+    ? `<img src="${escapeHtml(currentUser.profile_image)}" alt="">`
+    : escapeHtml((currentUser.nickname || currentUser.id || '?').charAt(0).toUpperCase());
+  body.innerHTML = `<div class="sf-profile"><div class="sf-user-av sf-profile-av">${av}</div><div class="sf-user-name">${escapeHtml(currentUser.nickname || currentUser.id)}</div><div class="sf-user-sub">@${escapeHtml(currentUser.id)}</div><button type="button" class="sf-profile-btn">프로필 보기</button></div>`;
+  body.querySelector('.sf-profile-btn').onclick = () => {
+    (window.SharerAppNav ? SharerAppNav.go(`user.html?id=${encodeURIComponent(currentUser.id)}&nickname=${encodeURIComponent(currentUser.nickname || '')}`) : (window.location.href = `user.html?id=${encodeURIComponent(currentUser.id)}&nickname=${encodeURIComponent(currentUser.nickname || '')}`));
+  };
+}
+
+async function fillNotify(body) {
+  if (!currentUser) {
+    body.innerHTML = '<div class="sf-empty">로그인하면 알림을 볼 수 있어요.</div>';
+    return;
+  }
+  body.innerHTML = '<div class="sharer-dots-row" role="status" aria-label="불러오는 중"><i></i><i></i><i></i></div>';
+  try {
+    const rows = await api(`/notification?user=eq.${encodeURIComponent(currentUser.id)}&select=detail,created_at,link,isread&order=created_at.desc&limit=30`);
+    if (!rows?.length) {
+      body.innerHTML = '<div class="sf-empty">새 알림이 없습니다.</div>';
+      return;
+    }
+    body.innerHTML = rows.map(n => {
+      const link = (typeof n.link === 'string' && !/^\s*(javascript|data):/i.test(n.link)) ? n.link : '';
+      return `<div class="sf-noti" data-link="${escapeHtml(link)}"><div class="sf-noti-detail">${escapeHtml(n.detail || '알림')}</div><div class="sf-noti-time">${formatPostTime(n.created_at)}</div></div>`;
+    }).join('');
+    body.querySelectorAll('.sf-noti').forEach(el => {
+      el.onclick = () => { if (el.dataset.link) window.location.href = el.dataset.link; };
+    });
+  } catch (e) {
+    body.innerHTML = '<div class="sf-empty">알림을 불러오지 못했습니다.</div>';
+  }
+}
+
+function applyFeedConfig(cfg, persistRemote, meta) {
+  if (meta && meta.mobile) {
+    const shown = SharerFeed.visible(feedCfg);
+    if (shown[0] && window.SharerCategory) SharerCategory.save(shown[0].id);
+    buildBoard();
+    loadPosts();
+    return;
+  }
+  const prev = feedCfg;
+  feedCfg = SharerFeed.normalize(cfg);
+  SharerFeed.saveLocal(feedCfg);
+  syncFeedCategory();
+  const sameKind = prev.showAll === feedCfg.showAll && prev.columns.length === feedCfg.columns.length && prev.columns.every((c, i) => c.id === feedCfg.columns[i].id);
+  if (meta && meta.widthOnly && sameKind) {
+    SharerFeed.applyWidths(document.getElementById('feedBoard'), feedCfg);
+  } else {
+    buildBoard();
+    loadPosts();
+  }
+  if (persistRemote && currentUser) SharerFeed.saveRemote(api, currentUser.id, feedCfg);
+}
+
+function buildBoard() {
+  panes.forEach(p => { if (p.io) p.io.disconnect(); });
+  const host = document.getElementById('feedBoard');
+  panes = [];
+  SharerFeed.mount(host, feedCfg, (cfg, meta) => applyFeedConfig(cfg, true, meta));
+  const bodies = host.querySelectorAll('[data-sf-body]');
+  let composePlaced = false;
+  SharerFeed.visible(feedCfg).forEach((col, i) => {
+    const body = bodies[i];
+    if (!body) return;
+    if (SharerFeed.isFeed(col.id)) {
+      if (!composePlaced) {
+        composePlaced = true;
+        body.insertAdjacentHTML('beforeend', '<div class="feed-compose" id="feedCompose" onclick="handleCreatePost()"><div class="compose-avatar" id="composeAvatar"></div><div class="compose-placeholder">나의 생각을 입력해봐요</div></div>');
+      }
+      const el = document.createElement('div');
+      el.innerHTML = FEED_SKELETON;
+      body.appendChild(el);
+      const more = document.createElement('div');
+      more.className = 'sf-more';
+      more.innerHTML = FEED_SPINNER;
+      body.appendChild(more);
+      const pane = { c: col.id, el, more, seq: 0, offset: 0, done: false, loading: false, io: null };
+      more._pane = pane;
+      pane.io = new IntersectionObserver((entries) => {
+        entries.forEach(en => { if (en.isIntersecting) loadPane(pane, true); });
+      }, { root: body, rootMargin: '480px' });
+      pane.io.observe(more);
+      body.addEventListener('scroll', () => { if (nearEnd(pane)) loadPane(pane, true); }, { passive: true });
+      panes.push(pane);
+    } else if (col.id === 'recommend') fillRecommend(body);
+    else if (col.id === 'search') fillSearch(body);
+    else if (col.id === 'notify') fillNotify(body);
+    else if (col.id === 'profile') fillProfile(body);
+  });
+  updateFeedCompose();
+}
+
+async function loadPosts() {
+  if (!panes.length) return;
+  await Promise.all(panes.map(p => loadPane(p, false)));
+  applyFadeEffect();
+}
+
+function nearEnd(pane) {
+  const root = pane.el.closest('.sf-col-body');
+  if (!root || !pane.more) return false;
+  return pane.more.getBoundingClientRect().top < root.getBoundingClientRect().bottom + 480;
+}
+
+function showPageSpinner(pane) {
+  pane.el.classList.remove('sf-lift');
+  void pane.el.offsetWidth;
+  pane.el.classList.add('sf-lift');
+  pane.more.classList.add('on');
+  const root = pane.el.closest('.sf-col-body');
+  if (root) root.scrollTo({ top: root.scrollTop + 72, behavior: 'smooth' });
+}
+
+function hidePageSpinner(pane) {
+  pane.more.classList.remove('on');
+  pane.el.classList.remove('sf-lift');
+}
+
+async function loadPane(pane, more) {
+  if (pane.loading || (more && (pane.done || pane.offset === 0))) return;
+  const feedDiv = pane.el;
+  const catFilter = pane.c;
+  if (!more) {
+    pane.offset = 0;
+    pane.done = false;
+    pane.seq += 1;
+  }
+  const seq = pane.seq;
+  const offset = pane.offset;
+  pane.loading = true;
+  if (more) showPageSpinner(pane);
+  try {
+    const posts = await api("/posts?select=id,author_id,author,content,image_url,created_at,type,category,dday_date,dday_color&access=not.in.(private,link)" + SharerCategory.queryFor(catFilter) + "&order=created_at.desc&limit=" + FEED_PAGE + "&offset=" + offset);
+    if (seq !== pane.seq) return;
+    if (!posts?.length) {
+      pane.done = true;
+      hidePageSpinner(pane);
+      if (offset === 0) {
+        feedDiv.innerHTML = catFilter === 'all'
+          ? '<div class="no-posts"><div class="no-posts-icon"> </div><div>아직 게시물이 없습니다.<br>첫 번째 게시물을 작성해보세요</div></div>'
+          : '<div class="no-posts"><div class="no-posts-icon"> </div><div>이 카테고리에는 아직 게시물이 없습니다.</div></div>';
+      }
+      return;
+    }
+    posts.forEach(p => { postAuthorIdMap[p.id] = p.author_id; });
+
+    const authorIds = [...new Set(posts.map(p => p.author_id).filter(Boolean))];
+    const usersMap = {};
+    let followingSet = new Set();
+    if (authorIds.length) {
+      try {
+        const inFilter = authorIds.join(',');
+        const users = await api(`/users?id=in.(${inFilter})&select=id,nickname,profile_image`);
+        (users || []).forEach(u => { usersMap[u.id] = u; });
+      } catch (e) { console.warn("유저 일괄 로드 실패:", e); }
+      if (window.SharerFollow) followingSet = await SharerFollow.followingSet(authorIds);
+    }
+
+    const postIds = posts.map(p => p.id);
+    const postIdFilter = postIds.join(',');
+
+    const [allLikes, myLikes, allComments] = await Promise.all([
+      api(`/likes?post_id=in.(${postIdFilter})&select=post_id`).catch(() => []),
+      currentUser ? api(`/likes?post_id=in.(${postIdFilter})&user_id=eq.${currentUser.id}&select=post_id`).catch(() => []) : Promise.resolve([]),
+      api(`/comments?post_id=in.(${postIdFilter})&select=post_id`).catch(() => [])
+    ]);
+    if (seq !== pane.seq) return;
+
+    const likeCountMap = {};
+    (allLikes || []).forEach(l => { likeCountMap[l.post_id] = (likeCountMap[l.post_id] || 0) + 1; });
+    const myLikeSet = new Set((myLikes || []).map(l => l.post_id));
+    const commentCountMap = {};
+    (allComments || []).forEach(c => { commentCountMap[c.post_id] = (commentCountMap[c.post_id] || 0) + 1; });
+
+    if (offset === 0) feedDiv.innerHTML = '';
+    posts.forEach((post, idx) => {
+      const userInfo = usersMap[post.author_id] || null;
+      const authorNickname = userInfo?.nickname || post.author || '알 수 없음';
+      const authorAvatar = userInfo?.profile_image || null;
+      const isVerified = ["JBJB", "진정오", "jbeom"].includes(post.author_id);
+      const timeStr = formatPostTime(post.created_at);
+      const canDelete = ["JBJB", "진정오", "jbeom"].includes(currentUser?.id);
+      const likeCount = likeCountMap[post.id] || 0;
+      const commentCount = commentCountMap[post.id] || 0;
+      const liked = myLikeSet.has(post.id);
+      
+      const isAdminPost = post.type === 'admin';
+
+      const avatarInnerHtml = authorAvatar
+        ? `<img src="${escapeHtml(authorAvatar)}" class="post-author-avatar" style="object-fit:cover;" alt="${escapeHtml(authorNickname)}">`
+        : `<div class="post-author-avatar">${(authorNickname[0] || '?').toUpperCase()}</div>`;
+        
+      const avatarHTML = `<div class="story-ring-wrapper">${avatarInnerHtml}</div>`;
+
+      const noticeBadgeHTML = isAdminPost ? `<span class="notice-badge"><img src="alert.svg" alt="" class="notice-icon">공지사항</span>` : '';
+
+      const authorDisplay = isVerified
+        ? `${escapeHtml(authorNickname)}<span class="admin-badge">관리자</span>${noticeBadgeHTML}`
+        : `${escapeHtml(authorNickname)}${noticeBadgeHTML}`;
+
+      const deleteButton = canDelete
+        ? `<button class="delete-btn" onclick="event.stopPropagation(); deletePost('${post.id}')">삭제</button>`
+        : '';
+      const followButton = window.SharerFollow
+        ? SharerFollow.buttonHtml(post.author_id, followingSet.has(String(post.author_id)), 'is-compact')
+        : '';
+
+      let contentHTML = '';
+      if (post.content) {
+        contentHTML = `<div class="post-content">${parseMarkdown(post.content)}</div>`;
+      }
+
+      const postCard = document.createElement('div');
+      postCard.className = isAdminPost ? 'post-card admin-post' : 'post-card';
+      postCard.style.animationDelay = `${offset === 0 ? Math.min(idx, 7) * 0.07 : 0}s`;
+      postCard.innerHTML = `
+        <div class="post-header">
+          <div class="post-author-info" data-uid="${escapeHtml(String(post.author_id))}" data-nick="${escapeHtml(authorNickname)}" onclick="event.stopPropagation(); goToProfile(this.dataset.uid, this.dataset.nick)">
+            ${avatarHTML}
+            <div class="post-author-name">${authorDisplay}<span class="post-time-inline">${timeStr}</span>${SharerCategory.badge(post)}</div>
+          </div>
+          <div class="post-header-actions">${followButton}${deleteButton}</div>
+        </div>
+        ${renderPostImages(post.image_url)}
+        ${SharerCategory.extra(post)}
+        ${contentHTML}
+        <div class="post-actions">
+          <div class="like-group">
+            <button class="like-button ${liked ? 'liked' : ''}" data-author="${escapeHtml(String(post.author_id || ''))}" onclick="event.stopPropagation(); toggleLike('${post.id}', this)">
+              <svg class="like-heart" viewBox="0 0 2300 2300" xmlns="http://www.w3.org/2000/svg">
+                <path fill="currentColor" d="M 2169.75708 1273.707397 C 2082.986328 1435.051758 1959.814697 1592.116455 1800.239746 1744.902832 C 1640.756348 1897.699951 1451.88208 2043.705688 1233.619141 2182.920898 C 1220.223145 2191.470215 1206.115234 2198.850586 1191.452637 2204.979248 C 1165.430908 2218.340332 1134.569092 2218.340332 1108.547363 2204.979248 C 1093.884766 2198.850586 1079.776855 2191.470215 1066.380859 2182.920898 C 848.148438 2043.693726 659.267578 1897.687988 499.74292 1744.902832 C 340.21582 1592.116455 217.04187 1435.051758 130.216797 1273.707397 C 43.415771 1112.370728 0 944.232666 0 779.5177 C 0 642.959229 28.581055 527.005981 85.715088 421.457642 C 139.349243 319.653564 219.24231 234.056396 317.106201 173.547607 C 414.637207 113.417725 527.301025 82.374756 641.860352 84.066162 C 755.30127 84.066162 858.310303 112.998535 943.981934 171.086914 C 1030.09082 228.040771 1100.847168 305.330322 1150 396.127686 C 1199.152832 305.330322 1269.90918 228.040771 1356.018066 171.086914 C 1441.689697 112.998535 1544.744385 84.066162 1658.139648 84.066162 C 1772.703369 82.367188 1885.371582 113.411133 1982.904785 173.547607 C 2080.76001 234.048828 2160.637695 319.64917 2214.239258 421.457642 C 2271.384033 527.005981 2300 642.959229 2300 779.5177 C 2300 944.232666 2256.584229 1112.370728 2169.75708 1273.707397 Z"/>
+              </svg>
+            </button>
+            <button type="button" class="like-count" onclick="event.stopPropagation(); openLikes('${post.id}')">${likeCount}</button>
+          </div>
+          <span class="comment-stat">
+            <svg class="comment-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+            <span class="comment-count">${commentCount}</span>
+          </span>
+        </div>
+      `;
+      postCard.onclick = (e) => {
+        if (!e.target.closest('.like-button') && !e.target.closest('.like-count') && !e.target.closest('.delete-btn') && !e.target.closest('.sharer-follow-btn') && !e.target.closest('.post-author-info') && !e.target.closest('.post-image-nav')) {
+          (window.SharerAppNav ? SharerAppNav.go(`view.html?id=${post.id}`) : (window.location.href = `view.html?id=${post.id}`));
+        }
+      };
+      feedDiv.appendChild(postCard);
+    });
+    pane.offset += posts.length;
+    pane.done = posts.length < FEED_PAGE;
+    hidePageSpinner(pane);
+  } catch (err) {
+    console.error('게시물 로드 오류:', err);
+    if (seq !== pane.seq) return;
+    hidePageSpinner(pane);
+    if (offset === 0) feedDiv.innerHTML = '<div class="no-posts">게시물을 불러오는데 실패했습니다.</div>';
+  } finally {
+    if (seq === pane.seq) {
+      pane.loading = false;
+      if (!pane.done && nearEnd(pane)) loadPane(pane, true);
+    }
+  }
+}
+
+let likeRequest = 0;
+window.openLikes = async function(postId) {
+  const modal = document.getElementById('likeModal');
+  const list = document.getElementById('likeList');
+  const title = document.getElementById('likeTitleCount');
+  const requestId = ++likeRequest;
+  modal.classList.add('active');
+  title.textContent = '0';
+  list.innerHTML = '<div class="sharer-dots-row" role="status" aria-label="불러오는 중"><i></i><i></i><i></i></div>';
+  try {
+    const likes = await api(`/likes?post_id=eq.${postId}&select=user_id`);
+    if (requestId !== likeRequest) return;
+    const ids = [...new Set((likes || []).map(l => l.user_id).filter(Boolean))];
+    title.textContent = String(ids.length);
+    if (!ids.length) {
+      list.innerHTML = '<div class="no-posts" style="padding:32px 8px">아직 좋아요가 없습니다.</div>';
+      return;
+    }
+    const users = await api(`/users?id=in.(${ids.map(encodeURIComponent).join(',')})&select=id,nickname,profile_image`);
+    if (requestId !== likeRequest) return;
+    const map = {};
+    (users || []).forEach(u => { map[u.id] = u; });
+    list.innerHTML = ids.map(id => {
+      const u = map[id] || {};
+      const name = u.nickname || id;
+      const av = u.profile_image
+        ? `<img src="${escapeHtml(u.profile_image)}" class="post-author-avatar" alt="">`
+        : `<div class="post-author-avatar">${escapeHtml((name[0] || '?').toUpperCase())}</div>`;
+      return `<div class="post-author-info" data-uid="${escapeHtml(String(id))}" data-nick="${escapeHtml(name)}" onclick="goToProfile(this.dataset.uid, this.dataset.nick)" style="padding:12px 2px">
+        ${av}<div><div class="post-author-name">${escapeHtml(name)}</div><div class="post-time-inline">@${escapeHtml(String(id))}</div></div>
+      </div>`;
+    }).join('');
+  } catch (e) {
+    if (requestId !== likeRequest) return;
+    list.innerHTML = '<div class="no-posts" style="padding:32px 8px">불러오지 못했습니다.</div>';
+  }
+};
+window.closeLikes = function() {
+  document.getElementById('likeModal')?.classList.remove('active');
+};
+
+window.goToProfile = (userId, nickname) => {
+  if (userId && nickname) (window.SharerAppNav ? SharerAppNav.go(`user.html?id=${userId}&nickname=${encodeURIComponent(nickname)}`) : (window.location.href = `user.html?id=${userId}&nickname=${encodeURIComponent(nickname)}`));
+};
+
+window.deletePost = async (postId) => {
+  if (!confirm('이 게시물을 삭제하시겠습니까?')) return;
+  try {
+    await api(`/posts?id=eq.${postId}`, { method: "DELETE" });
+    try { await api(`/post_games?post_id=eq.${postId}`, { method: "DELETE" }); } catch (e) {}
+    loadPosts();
+  } catch (err) {
+    console.error('삭제 오류:', err);
+    alert('삭제에 실패했습니다.');
+  }
+};
+
+function escapeHtml(unsafe) {
+  return String(unsafe == null ? '' : unsafe)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+buildBoard();
+window.addEventListener('message', (e) => {
+  if (e.origin === location.origin && e.data && e.data.type === 'openFeedSettings') {
+    const btn = document.querySelector('.sf-col-menu');
+    if (btn) btn.click();
+  }
+});
+if (currentUser) {
+  SharerFeed.loadRemote(api, currentUser.id).then(c => {
+    if (c && JSON.stringify(c) !== JSON.stringify(feedCfg)) applyFeedConfig(c, false);
+  });
+}
+
+if (window.SharerFollow) SharerFollow.bind();
+loadPosts();
+
+(function() {
+  const scroller = document.querySelector('.main-content');
+  const refreshEl = document.getElementById('pullRefresh');
+  const pullSpinnerSvg = document.getElementById('pullSpinnerSvg');
+
+  let startY = 0;
+  let pulling = false;
+  let isLoading = false;
+
+  function isScrollTop() {
+    const bodies = document.querySelectorAll('.sf-col-body');
+    for (const b of bodies) if (b.scrollTop > 5) return false;
+    return (window.scrollY || 0) <= 5 && (!scroller || scroller.scrollTop <= 5);
+  }
+
+  window.addEventListener('touchstart', e => {
+    if (isLoading) return;
+    if (isScrollTop()) {
+      startY = e.touches[0].clientY;
+      pulling = true;
+    }
+  }, { passive: true });
+
+  window.addEventListener('touchmove', e => {
+    if (!pulling || isLoading) return;
+
+    const currentY = e.touches[0].clientY;
+    const distance = currentY - startY;
+
+    if (distance > 0 && isScrollTop()) {
+      if (e.cancelable) e.preventDefault();
+
+      refreshEl.classList.add('show');
+      pullSpinnerSvg.style.display = 'block';
+      
+      const rotation = Math.min(distance * 2, 360);
+      const topPos = Math.min(distance - 65, 24);
+
+      pullSpinnerSvg.style.transform = `rotate(${rotation}deg)`;
+      refreshEl.style.top = `${topPos}px`;
+      refreshEl.style.transition = 'none';
+    } else if (distance < 0) {
+      pulling = false;
+      refreshEl.style.top = '-65px';
+    }
+  }, { passive: false });
+
+  window.addEventListener('touchend', async e => {
+    if (!pulling || isLoading) return;
+    pulling = false;
+
+    const currentY = e.changedTouches[0].clientY;
+    const distance = currentY - startY;
+
+    if (distance > 80 && isScrollTop()) {
+      isLoading = true;
+      refreshEl.classList.add('loading');
+      
+      pullSpinnerSvg.style.transform = 'none'; 
+      
+      refreshEl.style.transition = 'top 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+      refreshEl.style.top = '24px';
+
+      buildBoard();
+
+      try {
+        await loadPosts();
+      } catch (err) {
+        console.error("새로고침 중 오류:", err);
+      } finally {
+        setTimeout(() => {
+          refreshEl.classList.remove('loading');
+          refreshEl.style.transition = 'top 0.3s ease';
+          refreshEl.style.top = '-65px';
+          setTimeout(() => {
+            refreshEl.classList.remove('show');
+            pullSpinnerSvg.style.display = 'none';
+            isLoading = false;
+          }, 300);
+        }, 600);
+      }
+    } else {
+      refreshEl.style.transition = 'top 0.3s ease';
+      refreshEl.style.top = '-65px';
+      setTimeout(() => { 
+        refreshEl.classList.remove('show');
+        pullSpinnerSvg.style.display = 'none';
+      }, 300);
+    }
+  });
+})();
+</script>
+<script src="sharer-profile-sheet-host.js"></script>
+
+  <script>
+  
+
+    async function api(endpoint, options = {}) {
+      const url = API_BASE + endpoint;
+      const res = await fetch(url, {
+        ...options,
+        headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+      });
+      if (!res.ok) {
+        let t = "";
+        try { t = await res.text(); } catch {}
+        throw new Error(t || ("HTTP " + res.status));
+      }
+      if (res.status === 204) return null;
+      const text = await res.text();
+      if (!text) return null;
+      try { return JSON.parse(text); } catch (e) { console.error("JSON 파싱 오류:", e); return null; }
+    }
+
+    function getCurrentUser() {
+      try {
+        const raw = localStorage.getItem('snsUser');
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch { return null; }
+    }
+
+    const bubbleEl = document.getElementById('topbarNotiBubble');
+    let prevCount = -1;
+    let isFirst = true;
+    let hideTimer = null;
+    let outTimer = null;
+
+    function formatCount(n) {
+      n = Number(n) || 0;
+      if (n > 99) return '99+';
+      if (n > 9) return '9+';
+      return String(n);
+    }
+
+    function hideImmediate() {
+      if (!bubbleEl) return;
+      if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+      if (outTimer) { clearTimeout(outTimer); outTimer = null; }
+      bubbleEl.classList.remove('show','pop-in','pop-out');
+    }
+
+    function showBubble(count) {
+      if (!bubbleEl) return;
+      count = Number(count) || 0;
+      if (count <= 0) { hideImmediate(); return; }
+
+      if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+      if (outTimer) { clearTimeout(outTimer); outTimer = null; }
+
+      bubbleEl.textContent = formatCount(count);
+      bubbleEl.classList.remove('pop-out');
+      bubbleEl.classList.add('show');
+
+      // 재시작을 위한 강제 리플로
+      void bubbleEl.offsetWidth;
+      bubbleEl.classList.remove('pop-in');
+      void bubbleEl.offsetWidth;
+      bubbleEl.classList.add('pop-in');
+
+      // 2초 유지 후 위로 튀며 사라짐
+      hideTimer = setTimeout(() => {
+        bubbleEl.classList.remove('pop-in');
+        bubbleEl.classList.add('pop-out');
+        outTimer = setTimeout(() => {
+          bubbleEl.classList.remove('show','pop-out');
+        }, 400);
+      }, 2000);
+    }
+
+    async function checkUnread() {
+      const user = getCurrentUser();
+      if (!user || !user.id) {
+        // 로그인 안됐을 때는 테스트용으로 카운트 유지, 팝업 안뜨게
+        if (isFirst) {
+          isFirst = false;
+          prevCount = 0;
+        }
+        return;
+      }
+      try {
+        const or = encodeURIComponent('(isread.eq.0,isread.is.null)');
+        // notification.html과 동일한 쿼리
+        const data = await api(`/notification?user=eq.${user.id}&or=${or}&select=isread&limit=100`);
+        const count = Array.isArray(data) ? data.length : 0;
+
+        if (isFirst) {
+          isFirst = false;
+          prevCount = count;
+          if (count > 0) {
+            // 첫 로드시 기존 안읽은게 있으면 바로 팝업 보여줌 (확인용)
+            showBubble(count);
+          }
+          return;
+        }
+
+        if (count > prevCount && count > 0) {
+          // *** 새로운 알림이 실시간으로 도착한 경우 ***
+          showBubble(count);
+        } else if (count === 0 && prevCount > 0) {
+          hideImmediate();
+        }
+        // count가 그대로면 팝업 재트리거 안함 (3초마다 깜빡이는 것 방지)
+
+        prevCount = count;
+      } catch (e) {
+        console.warn('[topbar] 알림 체크 실패', e);
+      }
+    }
+
+    let timer = null;
+    function start() {
+      if (timer) clearInterval(timer);
+      checkUnread();
+      timer = setInterval(() => {
+        if (document.hidden) return;
+        checkUnread();
+      }, 3000);
+      window.addEventListener('focus', checkUnread);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUnread(); });
+      window.addEventListener('storage', (e) => {
+        if (!e.key) return;
+        if (e.key === 'theme') {
+          const v = e.newValue || 'dark';
+          if (v === 'light') document.documentElement.setAttribute('data-theme','light');
+          else document.documentElement.removeAttribute('data-theme');
+        }
+        if (e.key === 'snsUser' || e.key.includes('noti')) checkUnread();
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', start);
+    if (document.readyState !== 'loading') start();
+
+    // 콘솔 테스트용: testNotiBubble(3) 하면 강제 팝업
+    window.testNotiBubble = (n) => {
+      showBubble(n ?? 3);
+      console.log('[test] bubble pop!', n);
+    };
+    window.refreshTopbarNoti = checkUnread;
+    window._hideBubble = hideImmediate;
+
+    // 로그인 없이도 테스트 가능하도록 1초 뒤 데모 팝업 (실제 알림 없을 때만)
+    setTimeout(() => {
+      if (prevCount === -1 || prevCount === 0) {
+        const u = getCurrentUser();
+        if (!u) {
+          // 로그인 안된 상태에서도 효과 확인용으로 1회 보여줌, 5초 뒤 자동 숨김은 showBubble 로직이 처리
+          // 원치 않으면 아래 두 줄 주석 처리f
+          // showBubble(3);
+        }
+      }
+    }, 800);
+  </script>
+
+</body>
+</html>
