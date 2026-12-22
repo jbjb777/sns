@@ -21,9 +21,9 @@
   <link rel="canonical" href="https://sharer.r-e.kr/explore.html">
 
   <meta charset="UTF-8">
-  <script src="sharer-auth.js?v=4"></script>
+  <script src="sharer-auth.js?v=app1"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="sharer-ui.css">
+<link rel="stylesheet" href="sharer-ui.css?v=app1">
 
   <meta name="description" content="Sharer의 다양한 게시물들을 끊임없이 탐색해 보세요">
   <meta name="keywords" content="Sharer, 커뮤니티, SNS, 정빈777, 정빈정빈, jbjb, 이미지 ,업로드, 공유, 탐색, 숏폼,게시물">
@@ -57,7 +57,7 @@
   }
   </script>
 
-  <script src="sharer-app-nav.js"></script>
+  <script src="sharer-app-nav.js?v=shell7"></script>
   <script>
     const savedTheme = localStorage.getItem('theme') || 'dark';
     if (savedTheme === 'light') {
@@ -196,6 +196,7 @@ opacity: 1;
       height: 100vh;
       height: 100svh;
       overflow: hidden;
+      transition: width 0.44s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .shorts-container {
       flex: 1;
@@ -404,10 +405,12 @@ opacity: 1;
       color: #fff;
       font-size: 12px;
       font-weight: 650;
+      transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1), opacity 0.15s;
     }
     .action-btn svg { width: 28px; height: 28px; }
     .action-btn.liked { color: #fff; }
     .action-btn.liked svg { color: var(--pink, #ff6b6b); fill: currentColor; stroke: currentColor; }
+    .action-btn:hover { transform: scale(1.06); }
     .action-btn:active { transform: scale(0.92); }
     .action-like { display: flex; flex-direction: column; align-items: center; gap: 2px; }
     .action-count { font-size: 12px; font-weight: 650; }
@@ -508,11 +511,17 @@ opacity: 1;
       bottom: 0;
       background: rgba(0, 0, 0, 0.7);
       z-index: 999;
-      display: none;
+      display: block;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
       backdrop-filter: blur(4px);
+      transition: opacity 0.28s ease, visibility 0.28s ease;
     }
     .comment-modal-overlay.active {
-      display: block;
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
     }
     .comment-modal-header {
       padding: 16px 20px;
@@ -522,7 +531,80 @@ opacity: 1;
       align-items: center;
     }
     .comment-modal-title { font-size: 16px; font-weight: 600; color: var(--t1); }
-    .comment-close-btn { background: none; border: none; color: var(--t1); font-size: 24px; cursor: pointer; }
+    .comment-close-btn {
+      background: transparent;
+      border: none;
+      color: var(--t2);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      padding: 0;
+      transition: color 0.2s, transform 0.2s cubic-bezier(0.34,1.56,0.64,1), background 0.2s;
+    }
+    .comment-close-btn svg { width: 20px; height: 20px; display: block; }
+    .comment-close-btn:hover { color: var(--t1); background: var(--bg3); transform: scale(1.05); }
+    .comment-close-btn:active { transform: scale(0.92); }
+    html[data-theme="light"] .comment-close-btn { color: #737373; }
+    html[data-theme="light"] .comment-close-btn:hover { color: #000; background: #f0f0f0; }
+    @media (min-width: 769px) {
+      :root { --explore-comment-panel: min(400px, 42vw); }
+      #commentModal.comment-modal {
+        left: auto;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: var(--explore-comment-panel);
+        max-width: var(--explore-comment-panel);
+        height: 100vh;
+        height: 100svh;
+        border: none;
+        border-left: 1px solid var(--border);
+        border-radius: 0;
+        box-shadow: none;
+        transform: translateX(100%);
+        background: var(--bg);
+        z-index: 80;
+      }
+      #commentModal.comment-modal.active {
+        transform: translateX(0);
+      }
+      #commentModal .comment-drag-area { display: none; }
+      #commentModal .comment-modal-header {
+        padding: 18px 18px 16px 20px;
+        background: var(--bg);
+      }
+      #commentModal .comment-input-wrapper {
+        background: var(--bg2);
+        border-top: 1px solid var(--border);
+      }
+      #commentOverlay.comment-modal-overlay {
+        display: none !important;
+      }
+      body.explore-comments-open .main-wrapper {
+        width: calc(100% - 72px - var(--explore-comment-panel));
+      }
+      body.explore-comments-open .sc-float {
+        right: var(--explore-comment-panel);
+        transition: right 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .sc-float { transition: right 0.44s cubic-bezier(0.22, 1, 0.36, 1); }
+      body.explore-comments-open .nav-buttons {
+        right: calc(var(--explore-comment-panel) + 24px);
+        transition: right 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .nav-buttons { transition: right 0.44s cubic-bezier(0.22, 1, 0.36, 1); }
+      .action-btn.comments-active {
+        color: #fff;
+      }
+      .action-btn.comments-active svg {
+        stroke: #fff;
+        fill: rgba(255,255,255,0.12);
+      }
+    }
     .comment-modal-list { flex: 1; overflow-y: auto; padding: 20px 0; display: flex; flex-direction: column; gap: 0; }
     
     .comment-item {
@@ -1070,7 +1152,7 @@ opacity: 1;
   </script>
   <div class="sidebar-container" id="sharerSidebarShell" data-turbo-permanent>
     <iframe
-      src="sidebar.html?v=shell5"
+      src="sidebar.html?v=shell7"
       id="sidebarFrame"
       width="72"
       height="100%"
@@ -1131,7 +1213,7 @@ opacity: 1;
     <div class="comment-drag-area"><div class="comment-grab"></div></div>
     <div class="comment-modal-header">
       <div class="comment-modal-title">좋아요 <span id="likeCountTitle">0</span></div>
-      <button class="comment-close-btn" type="button" onclick="closeLikes()">✕</button>
+      <button class="comment-close-btn" type="button" onclick="closeLikes()" aria-label="닫기"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x preview-icon"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     </div>
     <div class="comment-modal-list" id="likeList"></div>
   </div>
@@ -1142,7 +1224,7 @@ opacity: 1;
     </div>
     <div class="comment-modal-header">
       <div class="comment-modal-title">댓글 <span id="commentCountTitle">0</span>개</div>
-      <button class="comment-close-btn" onclick="closeComments()">✕</button>
+      <button class="comment-close-btn" type="button" onclick="closeComments()" aria-label="닫기"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x preview-icon"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     </div>
       <div class="comment-modal-list" id="commentList">
       <div class="sharer-dots-row" role="status" aria-label="불러오는 중"><i></i><i></i><i></i></div>
@@ -1231,6 +1313,7 @@ window.addEventListener('DOMContentLoaded', () => {
   let followingAuthorSet = new Set();
   let currentPostIndex = 0;
   let currentCommentPostId = null;
+  let commentLoadSeq = 0;
   let currentScrollIndex = 0;
   let loadedPostIndices = new Set();
   const INITIAL_LOAD = 2;
@@ -1241,7 +1324,15 @@ window.addEventListener('DOMContentLoaded', () => {
   let _isDraggingComment = false;
   let _startCommentY, _currentCommentY;
 
+  function isDesktopExplore() {
+    try {
+      if (window.top && window.top.innerWidth) return window.top.innerWidth >= 769;
+    } catch (e) {}
+    return window.innerWidth >= 769;
+  }
+
   _commentDragArea.addEventListener('touchstart', (e) => {
+    if (isDesktopExplore()) return;
     _isDraggingComment = true;
     _startCommentY = e.touches[0].clientY;
     _commentModal.classList.add('dragging');
@@ -1426,6 +1517,54 @@ window.addEventListener('DOMContentLoaded', () => {
       upBtn.classList.toggle('disabled', currentScrollIndex === 0);
       downBtn.classList.remove('disabled');
     }
+    syncDesktopCommentsToVisiblePost();
+  }
+
+  function isCommentsOpen() {
+    return document.getElementById('commentModal')?.classList.contains('active');
+  }
+
+  function getVisibleShortItem() {
+    const items = document.querySelectorAll('#shortsContainer .short-item');
+    return items[currentScrollIndex] || null;
+  }
+
+  function getVisiblePostId() {
+    return getVisibleShortItem()?.dataset.postId || null;
+  }
+
+  function markActiveCommentButtons(postId) {
+    document.querySelectorAll('[data-comment-btn]').forEach((btn) => {
+      btn.classList.toggle('comments-active', !!postId && btn.dataset.commentBtn === String(postId) && isCommentsOpen());
+    });
+  }
+
+  function setDesktopCommentChrome(open) {
+    const overlay = document.getElementById('commentOverlay');
+    if (isDesktopExplore()) {
+      overlay?.classList.remove('active');
+      document.body.classList.toggle('explore-comments-open', !!open);
+    } else {
+      overlay?.classList.toggle('active', !!open);
+      document.body.classList.toggle('explore-comments-open', !!open);
+    }
+  }
+
+  async function syncDesktopCommentsToVisiblePost() {
+    if (!isDesktopExplore() || !isCommentsOpen()) return;
+    const postId = getVisiblePostId();
+    markActiveCommentButtons(postId);
+    if (!postId) {
+      currentCommentPostId = null;
+      document.getElementById('commentCountTitle').textContent = '0';
+      document.getElementById('commentList').innerHTML = '<div style="text-align: center; color: var(--t3); padding: 40px 20px;">이 화면에는 댓글이 없습니다.</div>';
+      return;
+    }
+    if (String(currentCommentPostId) === String(postId)) return;
+    currentCommentPostId = postId;
+    document.getElementById('commentInput').value = '';
+    openReplyThreads.clear();
+    await loadComments(postId);
   }
 
   let catFilter = SharerCategory.getSaved();
@@ -1539,6 +1678,12 @@ window.addEventListener('DOMContentLoaded', () => {
     updateNavButtons();
   };
 
+  window.addEventListener('resize', () => {
+    if (!isCommentsOpen()) return;
+    setDesktopCommentChrome(true);
+    if (isDesktopExplore()) syncDesktopCommentsToVisiblePost();
+  });
+
   let scrollTrackingBound = false;
   function setupScrollTracking() {
     if (scrollTrackingBound) return;   // 필터를 바꿔 다시 불러와도 리스너가 중복되지 않게
@@ -1619,7 +1764,7 @@ window.addEventListener('DOMContentLoaded', () => {
             </button>
             <button type="button" class="action-count" data-like-count="${escapeHtml(String(post.id))}" onclick="openLikes(this.dataset.likeCount)">0</button>
           </div>
-          <button type="button" class="action-btn" onclick="openComments('${post.id}')">
+          <button type="button" class="action-btn" data-comment-btn="${post.id}" onclick="openComments('${post.id}')">
             ${comment}
             <span class="action-count" data-comment-count="${post.id}">0</span>
           </button>
@@ -1766,12 +1911,17 @@ window.addEventListener('DOMContentLoaded', () => {
   };
 
   window.openComments = async function(postId) {
-    const btn = document.querySelector(`[data-like-btn="${postId}"]`)?.nextElementSibling;
+    const btn = document.querySelector(`[data-comment-btn="${postId}"]`);
     if (btn && (btn.classList.contains('sharer-busy') || btn.classList.contains('sharer-done'))) return;
+    if (isDesktopExplore() && isCommentsOpen() && String(currentCommentPostId) === String(postId)) {
+      closeComments();
+      return;
+    }
     window.SharerBusy?.(btn, true);
     currentCommentPostId = postId;
-    document.getElementById('commentOverlay').classList.add('active');
     document.getElementById('commentModal').classList.add('active');
+    setDesktopCommentChrome(true);
+    markActiveCommentButtons(postId);
     let ok = false;
     try {
       await loadComments(postId);
@@ -1785,7 +1935,9 @@ window.addEventListener('DOMContentLoaded', () => {
     document.getElementById('commentOverlay').classList.remove('active');
     document.getElementById('commentModal').classList.remove('active');
     document.getElementById('commentModal').style.transform = ''; // 리셋
+    document.body.classList.remove('explore-comments-open');
     currentCommentPostId = null;
+    markActiveCommentButtons(null);
     document.getElementById('commentInput').value = '';
     document.getElementById('commentList').innerHTML = '';
   };
@@ -1802,9 +1954,11 @@ window.addEventListener('DOMContentLoaded', () => {
 
   async function loadComments(postId) {
     const listDiv = document.getElementById('commentList');
+    const seq = ++commentLoadSeq;
     listDiv.innerHTML = '<div class="sharer-dots-row" role="status" aria-label="불러오는 중"><i></i><i></i><i></i></div>';
     try {
       const comments = await api(`/comments?post_id=eq.${postId}&select=*&order=created_at.desc`);
+      if (seq !== commentLoadSeq || String(currentCommentPostId) !== String(postId)) return;
 
       document.getElementById('commentCountTitle').textContent = comments?.length || 0;
 
@@ -1827,6 +1981,7 @@ window.addEventListener('DOMContentLoaded', () => {
           });
         } catch (e) { console.warn('댓글 사용자 정보 로드 실패:', e); }
       }
+      if (seq !== commentLoadSeq || String(currentCommentPostId) !== String(postId)) return;
 
       const roots = [];
       const repliesByParent = {};
@@ -1951,6 +2106,7 @@ window.addEventListener('DOMContentLoaded', () => {
         listDiv.appendChild(div);
       });
     } catch (e) {
+      if (seq !== commentLoadSeq || String(currentCommentPostId) !== String(postId)) return;
       console.error('댓글 로드 오류:', e);
       listDiv.innerHTML = '<div style="text-align: center; color: var(--pink); padding: 40px 20px;">댓글을 불러오는데 실패했습니다.</div>';
     }
@@ -2137,6 +2293,7 @@ window.addEventListener('DOMContentLoaded', () => {
     const c = document.getElementById('shortsContainer');
     c.innerHTML = '';
     c.scrollTop = 0;
+    if (isCommentsOpen()) closeComments();
     loadAllPosts();
   }, { floating: true, fileIcons: true });
   SharerCategory.bindPlay(api);

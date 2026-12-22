@@ -2,9 +2,9 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <script src="sharer-auth.js"></script>
+  <script src="sharer-auth.js?v=app1"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<link rel="stylesheet" href="sharer-ui.css">
+<link rel="stylesheet" href="sharer-ui.css?v=app1">
   <title>메시지 : Sharer</title>
   <style>@view-transition { navigation: auto; }</style>
   <script type="speculationrules">
@@ -19,7 +19,7 @@
   }
   </script>
   <link rel="icon" type="image/svg+xml" href="./logo.svg">
-  <script src="sharer-app-nav.js"></script>
+  <script src="sharer-app-nav.js?v=shell7"></script>
   <link rel="stylesheet" href="https://unpkg.com/nprogress/nprogress.css">
   <script src="https://unpkg.com/nprogress/nprogress.js"></script>
   <script src="sharer-notifications.js"></script>
@@ -123,7 +123,8 @@
       width: calc(100% - 72px); 
       display: flex; 
       flex-direction: column; 
-      height: 100dvh; 
+      height: 100dvh;
+      transition: width 0.44s cubic-bezier(0.22, 1, 0.36, 1);
     }
 @media (max-width: 768px) {
   /* 채팅방 안에 있을 때만 사이드바 숨김 */
@@ -200,6 +201,7 @@
       flex-direction: column;
       flex-shrink: 0;
       background: var(--bg);
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
     }
     .rooms-scroll-area { flex: 1; overflow-y: auto; }
 
@@ -209,9 +211,18 @@
       padding: 12px 16px;
       gap: 12px;
       cursor: pointer;
-      transition: background 0.15s;
+      transition: background 0.18s, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+    .room-item.room-enter {
+      animation: roomItemIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: calc(var(--room-i, 0) * 28ms);
+    }
+    @keyframes roomItemIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     .room-item:hover { background: var(--bg2); }
+    .room-item:active { transform: scale(0.985); }
     .room-item.active { background: var(--bg3); }
     .room-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
     .room-time { font-size: 12px; color: var(--t3); flex-shrink: 0; }
@@ -252,6 +263,14 @@
       flex-direction: column;
       background: var(--bg);
       position: relative;
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    }
+    .chat-pane.chat-switch {
+      animation: chatPaneIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes chatPaneIn {
+      from { opacity: 0.35; transform: translateX(10px); }
+      to { opacity: 1; transform: translateX(0); }
     }
     .chat-empty-state {
       position: absolute; inset: 0; display: flex; flex-direction: column;
@@ -276,10 +295,13 @@
     .chat-header-actions { display: flex; gap: 8px; align-items: center; }
     .chat-header-actions button {
       background: var(--bg3); border: 1px solid var(--border2); color: var(--t1);
-      padding: 6px 12px; border-radius: var(--r1); font-size: 12px; cursor: pointer; transition: background 0.15s;
+      padding: 6px 12px; border-radius: var(--r1); font-size: 12px; cursor: pointer;
+      transition: background 0.15s, transform 0.2s cubic-bezier(0.34,1.56,0.64,1), border-color 0.15s;
       display: flex; align-items: center; justify-content: center; height: 32px;
     }
-    .chat-header-actions button:hover { background: var(--bg4); }
+    .chat-header-actions button:hover { background: var(--bg4); transform: scale(1.04); }
+    .chat-header-actions button:active { transform: scale(0.94); }
+    .chat-header-actions button.info-active { background: var(--bg4); border-color: var(--border3); }
 
     .chat-messages {
       flex: 1; padding: 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px;
@@ -396,9 +418,18 @@
       .sidebar-container iframe { width: 100% !important; height: 100% !important; }
       .main-wrapper { margin-left: 0; width: 100%; height: calc(100dvh - 64px - env(safe-area-inset-bottom, 0px)); }
       .room-list-pane { width: 100%; flex: 1; border-right: none; }
-      .chat-pane { display: none; position: absolute; inset: 0; z-index: 60; }
-      .dm-container.room-active .room-list-pane { display: none; }
-      .dm-container.room-active .chat-pane { display: flex; }
+      .dm-container { position: relative; }
+      .chat-pane {
+        display: flex;
+        position: absolute;
+        inset: 0;
+        z-index: 60;
+        transform: translateX(100%);
+        pointer-events: none;
+      }
+      .dm-container.room-active .room-list-pane { transform: translateX(-18%); opacity: 0.55; }
+      .dm-container.room-active .chat-pane { transform: translateX(0); pointer-events: auto; }
+      .chat-pane.chat-switch { animation: none; }
       .mobile-back-to-list { display: flex; background: none; border: none; color: var(--t1); padding: 4px; cursor: pointer; align-items: center; justify-content: center; }
       .chat-header { padding: 12px 16px; }
       .chat-messages { padding: 16px; }
@@ -1003,8 +1034,10 @@
       .reaction-detail-list { max-height:48vh; }
     }
 
-    /* ===== Bottom Sheet for Create / Invite / RoomInfo - Desktop은 팝업 유지, Mobile은 바텀시트 ===== */
+    /* ===== Bottom Sheet for Create / Invite - Desktop은 팝업 유지, Mobile은 바텀시트 ===== */
     .sheet-drag-area { display:none; }
+    #createRoomModal.modal,
+    #inviteModal.modal { z-index: 320; }
     @media (max-width:768px){
       .sheet-drag-area{
         display:flex; justify-content:center; align-items:center;
@@ -1014,15 +1047,13 @@
       .sheet-drag-area:active{ cursor:grabbing; }
 
       #createRoomModal.modal,
-      #inviteModal.modal,
-      #roomInfoModal.modal{
+      #inviteModal.modal{
         align-items:flex-end;
         justify-content:center;
         padding:0;
       }
       #createRoomModal .modal-content,
-      #inviteModal .modal-content,
-      #roomInfoModal .modal-content{
+      #inviteModal .modal-content{
         width:100%; max-width:100%;
         border-radius:22px 22px 0 0;
         padding:0 18px calc(20px + env(safe-area-inset-bottom, 0px));
@@ -1039,56 +1070,149 @@
         border-bottom:none;
       }
       #createRoomModal.open .modal-content,
-      #inviteModal.open .modal-content,
-      #roomInfoModal.open .modal-content{
+      #inviteModal.open .modal-content{
         transform:translateY(0);
         opacity:1;
       }
       #createRoomModal .modal-content.sheet-dragging,
-      #inviteModal .modal-content.sheet-dragging,
-      #roomInfoModal .modal-content.sheet-dragging{
+      #inviteModal .modal-content.sheet-dragging{
         transition:none !important;
       }
       #createRoomModal .modal-content.sheet-expanded,
-      #inviteModal .modal-content.sheet-expanded,
-      #roomInfoModal .modal-content.sheet-expanded{
+      #inviteModal .modal-content.sheet-expanded{
         max-height:88vh;
       }
       #createRoomModal .sheet-handle,
-      #inviteModal .sheet-handle,
-      #roomInfoModal .sheet-handle{
+      #inviteModal .sheet-handle{
         display:block;
       }
       #createRoomModal .modal-close,
-      #inviteModal .modal-close,
-      #roomInfoModal .modal-close{
+      #inviteModal .modal-close{
         top:14px; right:16px;
       }
       #createRoomModal .modal-title,
-      #inviteModal .modal-title,
-      #roomInfoModal .modal-title{
+      #inviteModal .modal-title{
         padding-top:6px; margin-bottom:18px; flex-shrink:0;
       }
       #createRoomModal .form-group,
-      #inviteModal .form-group,
-      #roomInfoModal .form-group{
+      #inviteModal .form-group{
         flex-shrink:0;
       }
       #createRoomModal .form-group:nth-of-type(2),
-      #inviteModal .form-group:nth-of-type(1),
-      #roomInfoModal .form-group:nth-of-type(2){
+      #inviteModal .form-group:nth-of-type(1){
         flex:1; min-height:0; display:flex; flex-direction:column; overflow:hidden;
       }
       #createRoomModal .user-select-list,
-      #inviteModal .user-select-list,
-      #roomInfoModal .user-select-list{
+      #inviteModal .user-select-list{
         flex:1; max-height:none; min-height:140px; max-height:42vh; overflow-y:auto; -webkit-overflow-scrolling:touch;
       }
       #createRoomModal .modal-btn,
-      #inviteModal .modal-btn,
-      #roomInfoModal .modal-btn{
+      #inviteModal .modal-btn{
         flex-shrink:0; margin-top:16px; padding:16px; border-radius:16px;
       }
+    }
+
+    /* 채팅방 정보 패널 */
+    .room-info-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(360px, 38vw);
+      background: var(--bg);
+      border-left: 1px solid var(--border);
+      z-index: 180;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .room-info-panel.open {
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+    .room-info-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 16px 16px 14px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .room-info-head h2 {
+      flex: 1;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--t1);
+    }
+    .room-info-back,
+    .room-info-close {
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--t2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 0.2s, background 0.2s, transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .room-info-back { display: none; }
+    .room-info-back:hover,
+    .room-info-close:hover { color: var(--t1); background: var(--bg3); transform: scale(1.05); }
+    .room-info-back:active,
+    .room-info-close:active { transform: scale(0.92); }
+    .room-info-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 18px calc(20px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .room-info-body .form-group { margin-bottom: 0; }
+    #roomMembersList.user-select-list {
+      max-height: none;
+      border-radius: 16px;
+    }
+    .room-invite-row .invite-plus {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--bg3);
+      color: var(--t1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 500;
+      transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1), background 0.15s;
+    }
+    .room-invite-row:hover .invite-plus { transform: scale(1.08); background: var(--bg4); }
+    .room-invite-row:active { transform: scale(0.985); }
+    @media (min-width: 769px) {
+      body.dm-room-info-open .main-wrapper,
+      body.dm-room-info-open .main-wrapper.sharer-main-swap {
+        flex: 0 0 auto !important;
+        width: calc(100% - 72px - min(360px, 38vw)) !important;
+        max-width: calc(100% - 72px - min(360px, 38vw)) !important;
+      }
+    }
+    @media (max-width: 768px) {
+      .room-info-panel {
+        width: 100%;
+        max-width: 100%;
+        border-left: none;
+        z-index: 240;
+        transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .room-info-back { display: flex; }
+      .room-info-close { display: none; }
+      .room-info-head { padding: 12px 12px 12px 8px; }
+      .room-info-head h2 { text-align: center; padding-right: 32px; }
     }
     .emotion-btn.my-reacted { background: rgba(62,59,246,0.18); border:1px solid var(--blue); box-shadow:0 0 0 1px rgba(62,59,246,0.25) inset; }
     .emotion-btn.my-reacted:hover { background: rgba(62,59,246,0.28); }
@@ -1427,7 +1551,7 @@
     })();
   </script>
   <div class="sidebar-container" id="sharerSidebarShell" data-turbo-permanent>
-    <iframe src="sidebar.html?v=shell5" id="sidebarFrame" width="72" height="100%" frameborder="0"></iframe>
+    <iframe src="sidebar.html?v=shell7" id="sidebarFrame" width="72" height="100%" frameborder="0"></iframe>
   </div>
 
   <div id="searchPanel" class="search-panel" data-turbo-permanent>
@@ -1479,7 +1603,7 @@
           </div>
           <div class="chat-header-actions">
             <button onclick="openInviteModal()">+ 초대</button>
-            <button onclick="openRoomInfoModal()">
+            <button type="button" id="roomInfoBtn" onclick="openRoomInfoModal()" aria-label="채팅방 정보">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
             </button>
           </div>
@@ -1614,14 +1738,18 @@
     </div>
   </div>
 
-  <!-- 채팅방 정보 모달 (새로 추가) -->
-  <div class="modal" id="roomInfoModal">
-    <div class="modal-content">
-      <div class="sheet-drag-area"><div class="sheet-handle"></div></div>
-      <button class="modal-close" onclick="closeModals()">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <!-- 채팅방 정보 패널 -->
+  <aside class="room-info-panel" id="roomInfoModal" aria-hidden="true">
+    <div class="room-info-head">
+      <button class="room-info-back" type="button" onclick="closeRoomInfoPanel()" aria-label="뒤로">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
-      <div class="modal-title">채팅방 정보</div>
+      <h2>채팅방 정보</h2>
+      <button class="room-info-close" type="button" onclick="closeRoomInfoPanel()" aria-label="닫기">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <div class="room-info-body">
       <div class="form-group">
         <label>채팅방 이름</label>
         <input type="text" id="infoRoomName" readonly>
@@ -1632,7 +1760,7 @@
       </div>
       <button class="modal-btn danger" onclick="openLeaveRoomConfirm()">방 나가기</button>
     </div>
-  </div>
+  </aside>
 
   <!-- 반응 상세 모달 / 바텀시트 -->
   <div class="modal" id="reactionDetailModal">
@@ -1927,6 +2055,8 @@
           if (newIds.length > 0) {
             showAlert(`새 채팅방 ${newIds.length}개에 초대되었습니다`);
           }
+        } else {
+          await loadRooms(true);
         }
       } catch (e) {
         // 폴링 오류는 조용히 무시 (네트워크 일시 오류 대응)
@@ -1973,79 +2103,136 @@
         }
 
         const rooms = await api(`/dm_rooms?id=in.(${roomIds.join(',')})&order=created_at.desc`);
-        renderRoomList(rooms || []);
+        const lastMap = {};
+        await Promise.all((rooms || []).map(async (room) => {
+          try {
+            const msgs = await api(`/dm_messages?room_id=eq.${room.id}&order=created_at.desc&limit=1`);
+            lastMap[room.id] = (msgs && msgs[0]) || null;
+          } catch (e) {
+            lastMap[room.id] = null;
+          }
+        }));
+        const sortedRooms = [...(rooms || [])].sort((a, b) => {
+          const ta = new Date(lastMap[a.id]?.created_at || a.created_at || 0).getTime();
+          const tb = new Date(lastMap[b.id]?.created_at || b.created_at || 0).getTime();
+          return tb - ta;
+        });
+        renderRoomList(sortedRooms, lastMap, silent);
       } catch (e) {
         console.error("채팅방 로드 오류", e);
         document.getElementById('roomList').innerHTML = '<div class="dm-empty">대화를 불러오지 못했습니다.</div>';
       }
     }
 
-    function renderRoomList(rooms) {
-      const listEl = document.getElementById('roomList');
-      listEl.innerHTML = '';
+    function lastMessagePreview(msg) {
+      if (!msg) return '대화를 시작해보세요';
+      let text = msg.content || '';
+      if (text.startsWith('[SYSTEM] ')) text = text.replace('[SYSTEM] ', '');
+      else if (text.startsWith('[IMAGE]')) text = '사진';
+      return text || '대화를 시작해보세요';
+    }
 
-      rooms.forEach(room => {
-        const div = document.createElement('div');
-        div.className = `room-item ${room.id === activeRoomId ? 'active' : ''}`;
-        div.dataset.roomId = room.id;
-        div.setAttribute('data-room-id', room.id);
-        
-        let displayRoomName = room.name || '채팅방';
-        const members = roomMembersMap[room.id] || [];
-        if (members.length === 2) {
-          const opponentId = members.find(id => id !== currentUser.id);
-          if (opponentId) displayRoomName = getUserInfo(opponentId).nickname;
-        }
+    function roomDisplayName(room) {
+      let displayRoomName = room.name || '채팅방';
+      const members = roomMembersMap[room.id] || [];
+      if (members.length === 2) {
+        const opponentId = members.find(id => id !== currentUser.id);
+        if (opponentId) displayRoomName = getUserInfo(opponentId).nickname;
+      }
+      return displayRoomName;
+    }
 
-        div.onclick = () => openRoom(room.id, displayRoomName);
-
-        div.innerHTML = `
-          <div id="avatarContainer-${room.id}"></div>
-          <div class="room-info">
-            <div class="room-top">
-              <div class="room-name">${escapeHTML(displayRoomName)}</div>
-              <div class="room-time" id="roomTime-${room.id}"></div>
-            </div>
-            <div class="room-last-msg" id="lastMsg-${room.id}">대화를 시작해보세요</div>
+    function fillRoomItem(div, room, lastMsg) {
+      const displayRoomName = roomDisplayName(room);
+      div.className = `room-item ${room.id === activeRoomId ? 'active' : ''}`;
+      div.dataset.roomId = room.id;
+      div.setAttribute('data-room-id', room.id);
+      div.onclick = () => openRoom(room.id, displayRoomName);
+      div.innerHTML = `
+        <div id="avatarContainer-${room.id}"></div>
+        <div class="room-info">
+          <div class="room-top">
+            <div class="room-name">${escapeHTML(displayRoomName)}</div>
+            <div class="room-time" id="roomTime-${room.id}">${lastMsg?.created_at ? shortRoomTime(lastMsg.created_at) : ''}</div>
           </div>
-          <div class="unread-blue-dot" id="unreadDot-${room.id}"></div>
-        `;
-        listEl.appendChild(div);
+          <div class="room-last-msg" id="lastMsg-${room.id}">${escapeHTML(lastMessagePreview(lastMsg))}</div>
+        </div>
+        <div class="unread-blue-dot" id="unreadDot-${room.id}"></div>
+      `;
+      const avatar = div.querySelector(`#avatarContainer-${room.id}`);
+      if (avatar) avatar.innerHTML = generateMultiAvatarHTML(room.id);
+      updateRoomUnread(room.id, lastMsg);
+    }
 
-        document.getElementById(`avatarContainer-${room.id}`).innerHTML = generateMultiAvatarHTML(room.id);
+    async function updateRoomUnread(roomId, lastMsg) {
+      const dotEl = document.getElementById(`unreadDot-${roomId}`);
+      if (!dotEl) return;
+      dotEl.classList.remove('show');
+      dotEl.style.display = '';
+      if (!lastMsg || lastMsg.sender_id === currentUser.id || (lastMsg.content || '').startsWith('[SYSTEM] ')) return;
+      try {
+        const readCheck = await api(`/dm_read?message_id=eq.${lastMsg.id}&user_id=eq.${encodeURIComponent(currentUser.id)}`);
+        const isUnread = !readCheck || readCheck.length === 0;
+        if (isUnread) {
+          dotEl.classList.add('show');
+          dotEl.style.display = 'block';
+        }
+      } catch (e) {}
+    }
 
-        // 최신 메시지 + 안읽음 파란점 처리
-        api(`/dm_messages?room_id=eq.${room.id}&order=created_at.desc&limit=1`)
-          .then(async msgs => {
-            if (msgs && msgs.length > 0) {
-              const el = document.getElementById(`lastMsg-${room.id}`);
-              if (el) {
-                let text = msgs[0].content || '';
-                if(text.startsWith('[SYSTEM] ')) text = text.replace('[SYSTEM] ', '');
-                else if(text.startsWith('[IMAGE]')) text = '사진';
-                el.textContent = text;
-              }
-              const timeEl = document.getElementById(`roomTime-${room.id}`);
-              if (timeEl && msgs[0].created_at) timeEl.textContent = shortRoomTime(msgs[0].created_at);
-              const lastMsg = msgs[0];
-              // 내가 보낸 메시지거나 시스템 메시지는 안읽음 처리 안함
-              if (lastMsg.sender_id === currentUser.id || lastMsg.content.startsWith('[SYSTEM] ')) {
-                return;
-              }
-              try {
-                const readCheck = await api(`/dm_read?message_id=eq.${lastMsg.id}&user_id=eq.${encodeURIComponent(currentUser.id)}`);
-                const isUnread = !readCheck || readCheck.length === 0;
-                const dotEl = document.getElementById(`unreadDot-${room.id}`);
-                if (dotEl && isUnread) {
-                  dotEl.classList.add('show');
-                  dotEl.style.display = 'block';
-                }
-              } catch(e) {
-                // 조회 실패시 조용히 무시
-              }
-            }
-          }).catch(()=>{});
+    function animateRoomListFlip(listEl, mutate) {
+      const prev = [...listEl.querySelectorAll('.room-item')].map(el => [el, el.getBoundingClientRect().top]);
+      mutate();
+      prev.forEach(([el, top]) => {
+        if (!el.isConnected) return;
+        const dy = top - el.getBoundingClientRect().top;
+        if (!dy) return;
+        el.style.transition = 'none';
+        el.style.transform = `translateY(${dy}px)`;
+        requestAnimationFrame(() => {
+          el.style.transition = 'transform 0.34s cubic-bezier(0.22, 1, 0.36, 1)';
+          el.style.transform = '';
+        });
       });
+    }
+
+    function renderRoomList(rooms, lastMap = {}, silent = false) {
+      const listEl = document.getElementById('roomList');
+      const existing = new Map([...listEl.querySelectorAll('.room-item[data-room-id]')].map(el => [el.dataset.roomId, el]));
+      const canReuse = silent && existing.size > 0;
+
+      const apply = () => {
+        if (!canReuse) listEl.innerHTML = '';
+        rooms.forEach((room, index) => {
+          let div = canReuse ? existing.get(room.id) : null;
+          const isNew = !div;
+          if (!div) div = document.createElement('div');
+          fillRoomItem(div, room, lastMap[room.id] || null);
+          if (isNew && !silent) {
+            div.classList.add('room-enter');
+            div.style.setProperty('--room-i', String(index));
+          }
+          listEl.appendChild(div);
+        });
+        [...existing.values()].forEach(el => {
+          if (!rooms.some(room => room.id === el.dataset.roomId)) el.remove();
+        });
+      };
+
+      if (canReuse) animateRoomListFlip(listEl, apply);
+      else apply();
+    }
+
+    function bumpRoomToTop(roomId, previewText) {
+      const listEl = document.getElementById('roomList');
+      const item = listEl?.querySelector(`.room-item[data-room-id="${roomId}"]`);
+      if (!listEl || !item) return;
+      const lastEl = document.getElementById(`lastMsg-${roomId}`);
+      const timeEl = document.getElementById(`roomTime-${roomId}`);
+      if (lastEl && previewText) lastEl.textContent = previewText;
+      if (timeEl) timeEl.textContent = shortRoomTime(new Date().toISOString());
+      if (listEl.firstElementChild === item) return;
+      animateRoomListFlip(listEl, () => listEl.insertBefore(item, listEl.firstElementChild));
     }
 
     function openRoom(roomId, roomName) {
@@ -2061,6 +2248,12 @@
           skeletonContainer.classList.add('skeleton-active');
           skeletonContainer.style.display = 'flex';
           skeletonContainer.scrollTop = 0;
+        }
+        const pane = document.getElementById('chatPane');
+        if (pane) {
+          pane.classList.remove('chat-switch');
+          void pane.offsetWidth;
+          pane.classList.add('chat-switch');
         }
       }
 
@@ -2096,6 +2289,7 @@
 
     function closeRoom() {
       cancelReplyMode();
+      closeRoomInfoPanel();
       document.body.classList.remove('chat-room-active');
       try {
         (window.parent !== window ? window.parent : window).postMessage({ type: 'sharerDmRoom', active: false }, '*');
@@ -2107,7 +2301,7 @@
       if (messagePollInterval) clearInterval(messagePollInterval);
       const cm = document.getElementById('chatMessages');
       if (cm) { cm.classList.remove('skeleton-active'); cm.innerHTML = ''; }
-      loadRooms();
+      loadRooms(true);
     }
 // 채팅방 클릭 시
 function openChatRoom(roomId) {
@@ -2602,6 +2796,7 @@ document.querySelector('.back-btn').addEventListener('click', () => {
         clearDmImage();
         cancelReplyMode();
         await loadMessages(activeRoomId, false);
+        bumpRoomToTop(activeRoomId, file ? '사진' : text);
       } catch (e) { showAlert("메시지 전송에 실패했습니다."); tempWrapper.remove(); input.value = text; }
       finally { isSending = false; document.getElementById('sendBtn').disabled = false; input.focus(); }
     }
@@ -3024,10 +3219,10 @@ document.querySelector('.back-btn').addEventListener('click', () => {
       }
       modal.classList.remove('open');
       // body overflow는 모든 바텀시트가 닫혔을 때만 해제
-      const anyOpen = document.querySelector('#createRoomModal.open, #inviteModal.open, #roomInfoModal.open, #reactionDetailModal.open, #userSearchModal.open');
+      const anyOpen = document.querySelector('#createRoomModal.open, #inviteModal.open, #reactionDetailModal.open, #userSearchModal.open, #roomInfoModal.open');
       if(!anyOpen) document.body.style.overflow='';
       if(bottomSheetState[id]) bottomSheetState[id].isExpanded=false;
-      if(id==='createRoomModal'||id==='inviteModal'||id==='roomInfoModal'){
+      if(id==='createRoomModal'||id==='inviteModal'){
         selectedUserIds.clear();
         // 선택 표시 초기화
         if(id==='createRoomModal') updateSelectedDisplay('create');
@@ -3049,7 +3244,7 @@ document.querySelector('.back-btn').addEventListener('click', () => {
       if(usOpen) { closeUserSearchModal(true); return; }
       closeModalById('createRoomModal');
       closeModalById('inviteModal');
-      closeModalById('roomInfoModal');
+      closeRoomInfoPanel();
     }
 
     function initBottomSheetDrag(modalId){
@@ -3477,25 +3672,35 @@ document.querySelector('.back-btn').addEventListener('click', () => {
 
 
 
-    // 채팅방 정보 모달 열기 함수 (멤버 표시 및 마이페이i지 연결)
-    function openRoomInfoModal() {
-      if (!activeRoomId) return;
-      openSheetModal('roomInfoModal');
-      
-      const displayRoomName = document.getElementById('activeRoomName').textContent;
-      document.getElementById('infoRoomName').value = displayRoomName;
-      
+    function isRoomInfoOpen() {
+      return document.getElementById('roomInfoModal')?.classList.contains('open');
+    }
+
+    function closeRoomInfoPanel() {
+      const panel = document.getElementById('roomInfoModal');
+      if (!panel) return;
+      panel.classList.remove('open');
+      panel.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('dm-room-info-open');
+      document.getElementById('roomInfoBtn')?.classList.remove('info-active');
+      if (window.innerWidth <= 768 && !document.querySelector('#createRoomModal.open, #inviteModal.open, #userSearchModal.open')) {
+        document.body.style.overflow = '';
+      }
+    }
+
+    function renderRoomMembersList() {
       const members = roomMembersMap[activeRoomId] || [];
       const container = document.getElementById('roomMembersList');
+      if (!container) return;
       container.innerHTML = '';
-      
+
       members.forEach(id => {
         const u = getUserInfo(id);
         const item = document.createElement('div');
         item.className = 'user-select-item';
         item.title = '클릭하여 프로필로 이동';
-        
-        const avatarHTML = u.profile_image 
+
+        const avatarHTML = u.profile_image
           ? `<img src="${u.profile_image}" style="width:100%; height:100%; object-fit:cover;">`
           : `<span style="font-size:12px;">${u.nickname[0]}</span>`;
 
@@ -3509,14 +3714,45 @@ document.querySelector('.back-btn').addEventListener('click', () => {
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--t3)" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
         `;
 
-        // 마이페이지 이동 링크 처리 (profile.html로 가정)
         item.onclick = () => {
           (window.SharerAppNav ? SharerAppNav.go(`user.html?id=${u.id}`) : (window.location.href = `user.html?id=${u.id}`));
         };
-        
+
         container.appendChild(item);
       });
+
+      const inviteRow = document.createElement('div');
+      inviteRow.className = 'user-select-item room-invite-row';
+      inviteRow.title = '멤버 초대';
+      inviteRow.innerHTML = `
+        <div class="user-meta">
+          <div class="invite-plus">+</div>
+          <span>초대</span>
+        </div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--t3)" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+      `;
+      inviteRow.onclick = () => openInviteModal();
+      container.appendChild(inviteRow);
     }
+
+    function openRoomInfoModal() {
+      if (!activeRoomId) return;
+      const panel = document.getElementById('roomInfoModal');
+      if (isRoomInfoOpen()) {
+        closeRoomInfoPanel();
+        return;
+      }
+      panel.classList.add('open');
+      panel.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('dm-room-info-open');
+      document.getElementById('roomInfoBtn')?.classList.add('info-active');
+      if (window.innerWidth <= 768) document.body.style.overflow = 'hidden';
+
+      const displayRoomName = document.getElementById('activeRoomName').textContent;
+      document.getElementById('infoRoomName').value = displayRoomName;
+      renderRoomMembersList();
+    }
+    window.closeRoomInfoPanel = closeRoomInfoPanel;
 
     function closeLeaveRoomConfirm() {
       document.getElementById('leaveRoomConfirmModal')?.classList.remove('open');
@@ -3751,8 +3987,9 @@ window.addEventListener('DOMContentLoaded', () => {
         });
 
         showAlert("성공적으로 사용자를 초대했습니다.");
-        closeModals();
-        await loadRooms();
+        closeModalById('inviteModal');
+        await loadRooms(true);
+        if (isRoomInfoOpen()) renderRoomMembersList();
         
         if (roomMembersMap[activeRoomId]) {
           let displayRoomName = document.getElementById('activeRoomName').textContent;

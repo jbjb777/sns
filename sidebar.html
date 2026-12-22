@@ -2,9 +2,9 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <script src="sharer-auth.js"></script>
+  <script src="sharer-auth.js?v=app1"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="sharer-ui.css">
+<link rel="stylesheet" href="sharer-ui.css?v=app1">
   <style>
     html, body {
       margin: 0;
@@ -292,6 +292,23 @@
       height: 100%;
       object-fit: cover;
     }
+   .user-info {
+      -webkit-tap-highlight-color: transparent;
+    }
+   .user-info:active {
+      transform: scale(0.88);
+      transition: transform 0.08s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+   .user-info:not(.active) .user-avatar {
+      opacity: 0.72;
+    }
+   .user-info.active .user-avatar {
+      opacity: 1;
+      box-shadow: 0 0 0 2px #fff;
+    }
+   body.light-mode .user-info.active .user-avatar {
+      box-shadow: 0 0 0 2px #111;
+    }
    .user-details,.logout-icon-btn,.verification-badge,.user-page-label {
       display: none;
     }
@@ -376,75 +393,6 @@
       opacity: 1;
       visibility: visible;
       transform: translateY(-50%) translateX(10px);
-    }
-
-   .mobile-profile-sheet-inner.sheet-logout {
-      width: 100%;
-      box-sizing: border-box;
-      margin-top: 10px;
-      padding: 14px 16px;
-      border: none;
-      border-radius: 14px;
-      background: rgba(255, 80, 80, 0.15);
-      color: #ff8a8a;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      font-family: inherit;
-    }
-   .mobile-profile-sheet-inner.sheet-discord-join {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 14px 16px;
-      border: 1px solid rgba(88, 101, 242, 0.9);
-      border-radius: 14px;
-      background: transparent;
-      color: #aeb7ff;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      font-family: inherit;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-    }
-   .mobile-profile-sheet-inner.sheet-discord-join img {
-      width: 22px;
-      height: 22px;
-      flex-shrink: 0;
-      object-fit: contain;
-    }
-
-   .mobile-profile-sheet-inner.sheet-set {
-      width: 100%;
-      box-sizing: border-box;
-      margin-top: 10px;
-      padding: 14px 16px;
-      border: 1px solid rgba(145, 145, 145, 0.9);
-      border-radius: 14px;
-      background: transparent;
-      color: #a5a5a5;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      font-family: inherit;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-    }
-   .mobile-profile-sheet-inner.sheet-set img {
-      width: 22px;
-      height: 22px;
-      flex-shrink: 0;
-      object-fit: contain;
-    }
-
-    /* 데스크톱 iframe(좁음): 시트 숨김 — 뷰포트 min-width는 iframe 너비 기준이라 72px에서는 아래 블록 미적용 */
-   .mobile-sheet-backdrop,
-   .mobile-profile-sheet {
-      display: none;
     }
 
     @media (min-width: 200px) {
@@ -561,12 +509,6 @@
         font-size: 18px;
         box-sizing: border-box;
       }
-
-      /* 프로필 시트는 부모 페이지에서 표시 (iframe은 하단만이라 시트가 가려지지 않음) */
-     .mobile-sheet-backdrop,
-     .mobile-profile-sheet {
-        display: none!important;
-      }
       #homeNav { order: 1; }
       #exploreNav { order: 2; }
       #searchNav { order: 3; }
@@ -610,14 +552,6 @@
       border-right-color: rgba(246, 246, 246, 0.98);
     }
 
-    body.light-mode.mobile-profile-sheet-inner.sheet-set {
-      border-color: rgba(0, 0, 0, 0.15);
-      color: #333;
-    }
-    body.light-mode.mobile-profile-sheet-inner.sheet-discord-join {
-      border-color: rgba(88, 101, 242, 0.5);
-      color: #5865F2;
-    }
   </style>
 </head>
 <body>
@@ -689,28 +623,6 @@
         </div>
       </div>
     </div>
-
-    <div class="mobile-sheet-backdrop" id="profileSheetBackdrop" aria-hidden="true"></div>
-    <div class="mobile-profile-sheet" id="profileSheet" role="dialog" aria-modal="true" aria-hidden="true">
-      <div class="mobile-profile-sheet-inner">
-        <div class="sheet-grab"></div>
-        <div class="sheet-profile-row" id="sheetProfileRow">
-          <div class="sheet-avatar" id="sheetMenuAvatar"></div>
-          <span class="sheet-nickname" id="sheetMenuNickname"></span>
-        </div>
-        <button type="button" class="sheet-discord-join" id="sheetDiscordJoinBtn">
-          <img src="discord.png" alt="">
-          <span>디스코드 참여</span>
-        </button>
-
-        <button type="button" class="sheet-set" id="sheetSetBtn">
-          <img src="set.svg" id="sheetSetIcon" alt="">
-          <span>설정</span>
-        </button>
-
-        <button type="button" class="sheet-logout" id="sheetLogoutBtn">로그아웃</button>
-      </div>
-    </div>
   </div>
   <script>
     const homeNav = document.getElementById('homeNav');
@@ -731,16 +643,8 @@
     const notiBubble = document.getElementById('notiBubble');
     const setIcon = document.getElementById('setIcon');
     const dmIcon = document.getElementById('dmIcon');
-    const profileSheetBackdrop = document.getElementById('profileSheetBackdrop');
-    const profileSheet = document.getElementById('profileSheet');
-    const sheetProfileRow = document.getElementById('sheetProfileRow');
-    const sheetMenuAvatar = document.getElementById('sheetMenuAvatar');
-    const sheetMenuNickname = document.getElementById('sheetMenuNickname');
-    const sheetLogoutBtn = document.getElementById('sheetLogoutBtn');
-    const sheetDiscordJoinBtn = document.getElementById('sheetDiscordJoinBtn');
     const userAvatar = document.getElementById('userAvatar');
     const sidebarBar = document.querySelector('.sidebar');
-    const sheetSetBtn = document.getElementById('sheetSetBtn');
 
     function isMobileBottomLayout() {
       return window.matchMedia('(min-width: 200px)').matches;
@@ -775,31 +679,20 @@
       }, 4000);
     }
 
-    function openProfileSheet() {
-      if (!isMobileBottomLayout()) return;
-      try {
-        parent.postMessage({
-          type: 'sharerProfileSheet',
-          open: true,
-          user: {
-            id: currentUserId,
-            nickname: currentUserNickname,
-            profile_image: currentUserProfileImage
-          }
-        }, '*');
-      } catch (err) {}
+    function ownProfileUrl() {
+      if (!currentUserId) return '';
+      var url = 'user.html?id=' + encodeURIComponent(currentUserId);
+      if (currentUserNickname) url += '&nickname=' + encodeURIComponent(currentUserNickname);
+      return url;
     }
 
-    function closeProfileSheet() {
-      try {
-        if (isMobileBottomLayout()) {
-          parent.postMessage({ type: 'sharerProfileSheet', open: false }, '*');
-        }
-      } catch (err) {}
-      profileSheetBackdrop.classList.remove('open');
-      profileSheet.classList.remove('open');
-      profileSheet.setAttribute('aria-hidden', 'true');
-      profileSheetBackdrop.setAttribute('aria-hidden', 'true');
+    function clearNavActive() {
+      homeNav.classList.remove('active');
+      exploreNav.classList.remove('active');
+      searchNav.classList.remove('active');
+      setNav.classList.remove('active');
+      dmNav.classList.remove('active');
+      userInfo.classList.remove('active');
     }
 
     function prefetchPage(url) {
@@ -867,27 +760,6 @@ dmIcon.src = isLight? 'sendO.svg' : 'send.svg';
 } else {
   dmIcon.src = "sendX.svg";
 }
-      const sheetSetIcon = document.getElementById('sheetSetIcon');
-      if (sheetSetIcon) {
-        sheetSetIcon.src = isLight? 'setX.svg' : 'set.svg';
-      }
-    }
-//dd
-    function syncSheetProfileFromUser() {
-      sheetMenuNickname.textContent = currentUserNickname || '';
-      sheetMenuAvatar.innerHTML = '';
-      if (currentUserProfileImage && typeof currentUserProfileImage === 'string' && currentUserProfileImage.trim()!== '') {
-        const img = document.createElement('img');
-        const url = currentUserProfileImage + (currentUserProfileImage.includes('?')? '&' : '?') + 'v=' + Date.now();
-        img.src = url;
-        img.alt = currentUserNickname || '프로필';
-        img.onerror = () => {
-          sheetMenuAvatar.textContent = currentUserNickname? currentUserNickname[0].toUpperCase() : '?';
-        };
-        sheetMenuAvatar.appendChild(img);
-      } else {
-        sheetMenuAvatar.textContent = currentUserNickname? currentUserNickname[0].toUpperCase() : '?';
-      }
     }
 
     logoContainer.onclick = () => { sharerTopNavigate('index.html'); };
@@ -911,43 +783,10 @@ dmIcon.src = isLight? 'sendO.svg' : 'send.svg';
       goCreate();
     };
     userInfo.onclick = (e) => {
-      if (isMobileBottomLayout() && isLoggedIn) {
-        e.preventDefault();
-        e.stopPropagation();
-        syncSheetProfileFromUser();
-        openProfileSheet();
-        return;
-      }
-      if (isLoggedIn && currentUserId && currentUserNickname) {
-        sharerTopNavigate(`user.html?id=${currentUserId}&nickname=${encodeURIComponent(currentUserNickname)}`);
-      }
-    };
-
-    profileSheetBackdrop.onclick = () => {
-      if (!isMobileBottomLayout()) closeProfileSheet();
-    };
-    sheetProfileRow.onclick = (e) => {
+      e.preventDefault();
       e.stopPropagation();
-      if (isMobileBottomLayout()) return;
-      if (isLoggedIn && currentUserId && currentUserNickname) {
-        closeProfileSheet();
-        sharerTopNavigate(`user.html?id=${currentUserId}&nickname=${encodeURIComponent(currentUserNickname)}`);
-      }
-    };
-    sheetLogoutBtn.onclick = (e) => {
-      e.stopPropagation();
-      closeProfileSheet();
-      parent.postMessage({ type: 'logout' }, '*');
-    };
-    sheetDiscordJoinBtn.onclick = (e) => {
-      e.stopPropagation();
-      closeProfileSheet();
-      window.open('https://discord.gg/8s6XuWkfQb', '_blank');
-    };
-    sheetSetBtn.onclick = (e) => {
-      e.stopPropagation();
-      closeProfileSheet();
-      sharerTopNavigate('set.html');
+      const url = ownProfileUrl();
+      if (isLoggedIn && url) sharerTopNavigate(url);
     };
 
     [
@@ -960,9 +799,9 @@ dmIcon.src = isLight? 'sendO.svg' : 'send.svg';
       el.addEventListener('mouseenter', () => prefetchPage(url));
       el.addEventListener('pointerdown', () => prefetchPage(url));
     });
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeProfileSheet();
+    userInfo.addEventListener('pointerdown', () => {
+      const url = ownProfileUrl();
+      if (url) prefetchPage(url);
     });
 
     window.handleLogout = (event) => {
@@ -999,28 +838,19 @@ dmIcon.src = isLight? 'sendO.svg' : 'send.svg';
       }
 
       if (data.type === 'activateHome' || data.type === 'default') {
+        clearNavActive();
         homeNav.classList.add('active');
-        exploreNav.classList.remove('active');
-        searchNav.classList.remove('active');
-        setNav.classList.remove('active');
-        dmNav.classList.remove('active');
         updateIcons();
       }
       if (data.type === 'activateExplore') {
-        homeNav.classList.remove('active');
+        clearNavActive();
         exploreNav.classList.add('active');
-        searchNav.classList.remove('active');
-        setNav.classList.remove('active');
-        dmNav.classList.remove('active');
         updateIcons();
       }
       if (data.type === 'activateSearch') {
         if (data.active) {
+          clearNavActive();
           searchNav.classList.add('active');
-          homeNav.classList.remove('active');
-          exploreNav.classList.remove('active');
-          setNav.classList.remove('active');
-          dmNav.classList.remove('active');
           // 검색이 열리면 알림 패널 닫기
           try {
             const pd = window.parent.document;
@@ -1035,31 +865,26 @@ dmIcon.src = isLight? 'sendO.svg' : 'send.svg';
       }
       if (data.type === 'activateNoti') {
         if (data.active) {
+          clearNavActive();
           if (notiNav) notiNav.classList.add('active');
-          homeNav.classList.remove('active');
-          exploreNav.classList.remove('active');
-          searchNav.classList.remove('active');
-          setNav.classList.remove('active');
-          dmNav.classList.remove('active');
         } else {
           if (notiNav) notiNav.classList.remove('active');
         }
         updateIcons();
       }
       if (data.type === 'activateSet') {
-        homeNav.classList.remove('active');
-        exploreNav.classList.remove('active');
-        searchNav.classList.remove('active');
+        clearNavActive();
         setNav.classList.add('active');
-        dmNav.classList.remove('active');
         updateIcons();
       }
       if (data.type === 'activateDm') {
-        homeNav.classList.remove('active');
-        exploreNav.classList.remove('active');
-        searchNav.classList.remove('active');
-        setNav.classList.remove('active');
+        clearNavActive();
         dmNav.classList.add('active');
+        updateIcons();
+      }
+      if (data.type === 'activateProfile') {
+        clearNavActive();
+        if (data.active !== false) userInfo.classList.add('active');
         updateIcons();
       }
       if (data.type === 'updateUser') {
@@ -1086,7 +911,6 @@ dmIcon.src = isLight? 'sendO.svg' : 'send.svg';
           }
           userInfo.style.display = 'flex';
           sidebarBar.classList.add('has-profile');
-          syncSheetProfileFromUser();
 
           triggerBorderFlow();
         } else {
@@ -1095,8 +919,8 @@ dmIcon.src = isLight? 'sendO.svg' : 'send.svg';
           currentUserNickname = null;
           currentUserProfileImage = null;
           userInfo.style.display = 'none';
+          userInfo.classList.remove('active');
           sidebarBar.classList.remove('has-profile');
-          closeProfileSheet();
         }
       }
       if (data.type === 'setNarrowMode') {

@@ -105,3 +105,24 @@ html {
   0%, 70%, 100% { opacity: .35; }
   35% { opacity: 1; }
 }
+
+/* 앱처럼: 드래그·길게 누르기로 글과 이미지가 잡히지 않게 */
+html, body, body * {
+  -webkit-user-select: none !important;
+  -moz-user-select: none !important;
+  -ms-user-select: none !important;
+  user-select: none !important;
+  -webkit-touch-callout: none !important;
+}
+input, textarea, select, option,
+[contenteditable="true"],
+[contenteditable="plaintext-only"] {
+  -webkit-user-select: text !important;
+  -moz-user-select: text !important;
+  -ms-user-select: text !important;
+  user-select: text !important;
+  -webkit-touch-callout: default !important;
+}
+img, picture, video, svg, canvas, a {
+  -webkit-user-drag: none !important;
+}

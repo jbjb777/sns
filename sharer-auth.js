@@ -131,3 +131,23 @@
     wipe();
   };
 })();
+
+/* 글·이미지 드래그, 길게 누르기, 우클릭 복사를 막는다. 입력칸은 그대로 둔다. */
+(function () {
+  function editable(el) {
+    if (!el || !el.closest) return false;
+    return !!el.closest('input, textarea, select, [contenteditable="true"], [contenteditable="plaintext-only"]');
+  }
+  document.addEventListener('selectstart', function (e) {
+    if (editable(e.target)) return;
+    e.preventDefault();
+  }, true);
+  document.addEventListener('dragstart', function (e) {
+    if (editable(e.target)) return;
+    e.preventDefault();
+  }, true);
+  document.addEventListener('contextmenu', function (e) {
+    if (editable(e.target)) return;
+    e.preventDefault();
+  }, true);
+})();

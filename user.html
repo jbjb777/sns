@@ -2,11 +2,11 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <script src="sharer-app-nav.js"></script>
-  <script src="sharer-auth.js"></script>
+  <script src="sharer-app-nav.js?v=shell7"></script>
+  <script src="sharer-auth.js?v=app1"></script>
   <script src="sharer-follow.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<link rel="stylesheet" href="sharer-ui.css">
+<link rel="stylesheet" href="sharer-ui.css?v=app1">
 
   <title>프로필 : Sharer</title>
   <style>@view-transition { navigation: auto; }</style>
@@ -880,7 +880,7 @@ opacity: 1;
 </head>
 <body>
   <div class="mobile-topbar-iframe-wrap">
-  <iframe src="header.html?p=user" id="mobileTopbarFrame" title="상단바" frameborder="0" scrolling="no"></iframe>
+  <iframe src="header.html?p=user&v=shell7" id="mobileTopbarFrame" title="상단바" frameborder="0" scrolling="no"></iframe>
 </div>
   <div id="splash">
     <div class="splash-inner">
@@ -896,7 +896,7 @@ opacity: 1;
   <div class="upload-toast" id="uploadToast">⏳ 업로드 중...</div>
 
   <div class="sidebar-container" id="sharerSidebarShell" data-turbo-permanent>
-    <iframe src="sidebar.html?v=shell5" id="sidebarFrame" width="72" height="100%" frameborder="0"></iframe>
+    <iframe src="sidebar.html?v=shell7" id="sidebarFrame" width="72" height="100%" frameborder="0"></iframe>
   </div>
   <div id="sharerProfileSheetHost" class="sharer-profile-sheet-host" hidden></div>
 

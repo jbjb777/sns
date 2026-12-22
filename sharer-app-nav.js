@@ -8,6 +8,7 @@
   var FRAME_CLASS = 'sharer-content-frame';
   var frames = Object.create(null);
   var activePage = null;
+  var ASSET_V = String(Date.now());
 
   function fileName(href) {
     try {
@@ -25,6 +26,7 @@
       var u = new URL(href, location.href);
       var p = fileName(u.href);
       u.searchParams.delete('embed');
+      u.searchParams.delete('sharer_v');
       var q = u.searchParams.toString();
       return p + (q ? '?' + q : '') + (u.hash || '');
     } catch (e) {
@@ -42,7 +44,7 @@
 
   function embedHref(href) {
     var target = localUrl(href);
-    return target + (target.indexOf('?') >= 0 ? '&' : '?') + 'embed=1';
+    return target + (target.indexOf('?') >= 0 ? '&' : '?') + 'embed=1&sharer_v=' + ASSET_V;
   }
 
   function isEmbedMode() {
@@ -145,7 +147,15 @@
     };
     try {
       if (name === 'search.html') sw.postMessage({ type: 'activateSearch', active: true }, '*');
-      else sw.postMessage({ type: map[name] || 'activateHome' }, '*');
+      else if (name === 'user.html') {
+        var own = false;
+        try {
+          var uid = new URLSearchParams(location.search).get('id');
+          var me = JSON.parse(localStorage.getItem('snsUser') || 'null');
+          own = !!(me && me.id && (!uid || String(uid) === String(me.id)));
+        } catch (eOwn) {}
+        sw.postMessage({ type: 'activateProfile', active: own }, '*');
+      } else sw.postMessage({ type: map[name] || 'activateHome' }, '*');
     } catch (e) {}
   }
 
@@ -159,10 +169,10 @@
   function syncTopbarFrame(name) {
     var frame = document.getElementById('mobileTopbarFrame');
     if (!frame) return;
-    var src = 'header.html';
-    if (name === 'user.html') src = 'header.html?p=user';
-    else if (name === 'view.html') src = 'header.html?p=view';
-    else if (name === 'follow.html') src = 'header.html?p=follow';
+    var src = 'header.html?v=shell7';
+    if (name === 'user.html') src = 'header.html?p=user&v=shell7';
+    else if (name === 'view.html') src = 'header.html?p=view&v=shell7';
+    else if (name === 'follow.html') src = 'header.html?p=follow&v=shell7';
     if (frame.getAttribute('src') !== src) frame.setAttribute('src', src);
   }
 
@@ -193,7 +203,7 @@
     wrap.id = 'sharerMobileTopbar';
     wrap.hidden = true;
     var iframe = document.createElement('iframe');
-    iframe.src = 'header.html';
+    iframe.src = 'header.html?v=shell7';
     iframe.id = 'mobileTopbarFrame';
     iframe.title = '상단바';
     iframe.setAttribute('frameborder', '0');
@@ -274,7 +284,7 @@
     var name = fileName(target);
     var src = embedHref(target);
     if (frames[name]) {
-      if (isDetailPage(name) && frames[name].dataset.src !== src) {
+      if (frames[name].dataset.src !== src) {
         frames[name].dataset.ready = '0';
         frames[name].dataset.src = src;
         frames[name].src = src;
@@ -505,7 +515,7 @@
     if (data.type === 'updateUser' || data.type === 'setNarrowMode' ||
         data.type === 'activateSearch' || data.type === 'activateExplore' ||
         data.type === 'activateHome' || data.type === 'activateDm' || data.type === 'activateSet' ||
-        data.type === 'activateNoti') {
+        data.type === 'activateNoti' || data.type === 'activateProfile') {
       var sw = sidebarWin();
       if (sw && event.source !== sw) {
         try { sw.postMessage(data, '*'); } catch (e) {}
