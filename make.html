@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <script src="sharer-auth.js?v=app1"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<link rel="stylesheet" href="sharer-ui.css?v=app1">
+<link rel="stylesheet" href="sharer-ui.css?v=app2">
 
   <title>새 게시물 : Sharer</title>
   <link rel="icon" type="image/svg+xml" href="./logo.svg">
@@ -461,6 +461,12 @@
     .editor-toolbar button:active {
       transform: scale(0.92);
     }
+    .editor-toolbar { flex-wrap: wrap; }
+    .editor-toolbar button.on {
+      background: var(--t1);
+      border-color: var(--t1);
+      color: var(--bg);
+    }
     
     .preview-container {
       opacity: 0;
@@ -505,6 +511,12 @@
       right: 16px;
     }
     .create-textarea:focus { border-color: var(--border3); background: var(--bg3); }
+    .create-textarea b { font-weight: 700; }
+    .create-textarea i { font-style: italic; }
+    .create-textarea u { text-decoration: underline; }
+    .create-textarea h1 { font-size: 1.5em; font-weight: 700; margin: 0.4em 0; line-height: 1.35; }
+    .create-textarea h2 { font-size: 1.25em; font-weight: 700; margin: 0.4em 0; line-height: 1.4; }
+    .create-textarea hr { border: 0; height: 1px; background: var(--border3); margin: 1em 0; }
 
     /* ─── 여러 이미지 미리보기 ─── */
     .image-preview-container {
@@ -773,9 +785,11 @@
       border-radius: 0;
       background: var(--bg2);
     }
-    html.is-embedded .main {
+    html.is-embedded .main,
+    html.is-embedded .main-content {
       padding-bottom: 24px;
     }
+    html.is-embedded .footer { display: none; }
     /* 팝업 안에서는 스크롤바 얇게 */
     html.is-embedded::-webkit-scrollbar,
     html.is-embedded body::-webkit-scrollbar {
@@ -794,7 +808,7 @@
         </svg>
       </button>
       <span class="header-title">
-        새 게시물 만들기
+        <span id="headerTitleText">새 게시물 만들기</span>
         <div class="header-profile-avatar" id="headerAvatar"></div>
       </span>
     </div>
@@ -852,19 +866,20 @@
         <div class="create-profile-avatar" id="createAvatar"></div>
         <div class="author-info">
           <div class="author-name" id="authorName">불러오는 중...</div>
-          <div class="author-sub">무엇을 공유하시겠어요?</div>
+          <div class="author-sub" id="authorSub">무엇을 공유하시겠어요?</div>
         </div>
       </div>
 
       <div id="categoryPicker"></div>
 
       <div class="editor-toolbar" id="editorToolbar">
-        <button type="button" onclick="execFormat('bold')"><b>B</b></button>
-        <button type="button" onclick="execFormat('italic')"><i>I</i></button>
-        <button type="button" onclick="execFormat('underline')"><u>U</u></button>
-        <button type="button" onclick="execFormat('formatBlock', 'H1')">H1</button>
-        <button type="button" onclick="execFormat('formatBlock', 'H2')">H2</button>
-        <button type="button" onclick="execFormat('insertHorizontalRule')">HR</button>
+        <button type="button" data-cmd="bold" aria-label="굵게"><b>B</b></button>
+        <button type="button" data-cmd="italic" aria-label="기울임"><i>I</i></button>
+        <button type="button" data-cmd="underline" aria-label="밑줄"><u>U</u></button>
+        <button type="button" data-cmd="formatBlock" data-val="div" aria-label="본문 크기">본문</button>
+        <button type="button" data-cmd="formatBlock" data-val="h1" aria-label="큰 제목">H1</button>
+        <button type="button" data-cmd="formatBlock" data-val="h2" aria-label="작은 제목">H2</button>
+        <button type="button" data-cmd="insertHorizontalRule" aria-label="구분선">HR</button>
       </div>
 
       <div class="create-textarea" id="postContent" contenteditable="true" placeholder="문구를 입력하세요..."></div>
@@ -929,8 +944,9 @@
   </div>
 
 <script src="sharer-notifications.js"></script>
-<script src="markdown.js"></script>
-<script src="sharer-category.js"></script>
+<script src="markdown.js?v=edit1"></script>
+<script src="sharer-category.js?v=rp1"></script>
+<script src="sharer-editor.js?v=edit1"></script>
 <script>
   const API_BASE = "https://sharer-api.alexeom97.workers.dev/api";
 
@@ -1039,25 +1055,26 @@
     grid.innerHTML = '';
 
     selectedImages.forEach((file, index) => {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const div = document.createElement('div');
-        div.className = 'image-preview-item';
-        div.innerHTML = `
-          <img src="${e.target.result}" alt="preview">
-          <button class="remove-btn" data-index="${index}">×</button>
-        `;
-        grid.appendChild(div);
-
-        div.querySelector('.remove-btn').onclick = () => {
-          selectedImages.splice(index, 1);
-          updateImagePreview();
-        };
+      const div = document.createElement('div');
+      div.className = 'image-preview-item';
+      div.innerHTML = `
+        <img alt="preview">
+        <button class="remove-btn" data-index="${index}">×</button>
+      `;
+      grid.appendChild(div);
+      div.querySelector('.remove-btn').onclick = () => {
+        selectedImages.splice(index, 1);
+        updateImagePreview();
       };
+      const img = div.querySelector('img');
+      if (typeof file === 'string') { img.src = file; return; }
+      const reader = new FileReader();
+      reader.onload = (e) => { img.src = e.target.result; };
       reader.readAsDataURL(file);
     });
 
     countEl.textContent = catPicker.category === 'gif' ? `${selectedImages.length} / 1 개` : `${selectedImages.length} / 5 장`;
+    document.getElementById('mediaPreviewBox').style.display = selectedImages.length ? '' : 'none';
   }
 
   async function initPage() {
@@ -1109,17 +1126,19 @@
     window.history.back();
   };
 
-  window.execFormat = function(command, value = null) {
-    const postContentDiv = document.getElementById('postContent');
-    postContentDiv.focus();
-    document.execCommand(command, false, value);
-  };
+  const editor = SharerEditor.attach(document.getElementById('postContent'), document.getElementById('editorToolbar'));
+  window.execFormat = function(command, value = null) { editor.format(command, value); };
+
+  const editPostId = new URLSearchParams(location.search).get('edit');
+  let editingPost = null;
+  let editingInitialMarkdown = '';
+  let editingGameHtml = '';
 
   // ===== 카테고리 선택기 =====
   const catPicker = SharerCategory.picker(document.getElementById('categoryPicker'), applyCategoryUI);
 
   function applyCategoryUI(cat) {
-    const showMedia = (cat === 'photo' || cat === 'gif');
+    const showMedia = (cat === 'general' || cat === 'gif');
     const input = document.getElementById('imageInput');
     const btn = document.getElementById('uploadBtn');
     document.getElementById('mediaDivider').style.display = showMedia ? '' : 'none';
@@ -1138,13 +1157,13 @@
       btn.textContent = '📷 사진 추가 (최대 5장)';
     }
     const ph = {
-      text: '문구를 입력하세요...', photo: '사진에 대한 설명을 입력하세요 (선택)',
+      general: '문구를 입력하세요...',
       gif: 'GIF에 대한 설명을 입력하세요 (선택)', dday: '디데이 제목을 입력하세요 (예: 수학여행)',
       game: '게임 설명을 입력하세요 (선택)'
     };
-    document.getElementById('postContent').setAttribute('placeholder', ph[cat] || ph.text);
+    document.getElementById('postContent').setAttribute('placeholder', ph[cat] || ph.general);
   }
-  applyCategoryUI('text');
+  applyCategoryUI('general');
 
   document.getElementById('uploadBtn').onclick = () => {
     document.getElementById('imageInput').click();
@@ -1185,6 +1204,7 @@
     const uploadedUrls = [];
     
     for (let file of selectedImages) {
+      if (typeof file === 'string') { uploadedUrls.push(file); continue; }
       const formData = new FormData();
       formData.append('file', file);
       formData.append('upload_preset', uploadPreset);
@@ -1202,44 +1222,91 @@
     return uploadedUrls;
   }
 
-  function htmlToMarkdown(html) {
-    let md = html;
-    
-    md = md.replace(/<div><br><\/div>/gi, '\n');
-    md = md.replace(/<div[^>]*>/gi, '\n');
-    md = md.replace(/<\/div>/gi, '');
-    md = md.replace(/<p[^>]*>/gi, '\n');
-    md = md.replace(/<\/p>/gi, '');
-    md = md.replace(/<br\s*\/?>/gi, '\n');
-    
-    md = md.replace(/<b[^>]*>(.*?)<\/b>/gi, '**$1**');
-    md = md.replace(/<strong[^>]*>(.*?)<\/strong>/gi, '**$1**');
-    md = md.replace(/<i[^>]*>(.*?)<\/i>/gi, '*$1*');
-    md = md.replace(/<em[^>]*>(.*?)<\/em>/gi, '*$1*');
-    md = md.replace(/<u[^>]*>(.*?)<\/u>/gi, '__$1__');
-    
-    md = md.replace(/<h1[^>]*>(.*?)<\/h1>/gi, '# $1\n');
-    md = md.replace(/<h2[^>]*>(.*?)<\/h2>/gi, '## $1\n');
-    md = md.replace(/<h3[^>]*>(.*?)<\/h3>/gi, '### $1\n');
-    
-    md = md.replace(/<hr\s*\/?>/gi, '\n---\n');
+  async function loadEditPost() {
+    const postButton = document.getElementById('postBtn');
+    postButton.disabled = true;
+    document.title = '게시물 수정 : Sharer';
+    document.getElementById('headerTitleText').textContent = '게시물 수정';
+    document.getElementById('authorSub').textContent = '게시물을 수정하고 있어요';
+    postButton.querySelector('.btn-text').textContent = '수정하기';
+    try {
+      const rows = await api(`/posts?id=eq.${encodeURIComponent(editPostId)}&select=*`);
+      const post = rows && rows[0];
+      if (!post || !currentUser || String(post.author_id) !== String(currentUser.id)) {
+        window.location.replace('403.html');
+        return;
+      }
+      const cat = SharerCategory.normalize(post);
+      if (cat === 'game') {
+        const games = await api(`/post_games?post_id=eq.${encodeURIComponent(post.id)}&select=html`);
+        editingGameHtml = (games && games[0] && games[0].html) || '';
+      }
+      editingPost = post;
+      catPicker.load({ category: cat, dday_date: post.dday_date, dday_color: post.dday_color, gameHtml: editingGameHtml });
+      editor.setMarkdown(post.content || '');
+      editingInitialMarkdown = editor.getMarkdown();
+      if (cat === 'general' || cat === 'gif') {
+        selectedImages = String(post.image_url || '').split(',').map(u => u.trim()).filter(Boolean);
+        updateImagePreview();
+      }
+      const accessOpt = [...optionsList].find(o => o.getAttribute('data-value') === (post.access || 'public'));
+      if (accessOpt) accessOpt.click();
+      postButton.disabled = false;
+    } catch (e) {
+      console.error('게시물 불러오기 오류:', e);
+      showToast('수정할 게시물을 불러오지 못했어요.');
+    }
+  }
 
-    md = md.replace(/<[^>]+>/g, '');
-    
-    md = md.replace(/&nbsp;/g, ' ')
-           .replace(/&lt;/g, '<')
-           .replace(/&gt;/g, '>')
-           .replace(/&amp;/g, '&');
-           
-    md = md.replace(/\n{3,}/g, '\n\n');
-    
-    return md.trim();
+  async function saveEditPost(content, cat, extra) {
+    const id = encodeURIComponent(editingPost.id);
+    let imageUrl = editingPost.image_url || null;
+    if (cat === 'general' || cat === 'gif') imageUrl = (await uploadImagesToCloudinary()).join(',') || null;
+    const body = {
+      content: content === editingInitialMarkdown ? (editingPost.content || '') : content,
+      image_url: imageUrl,
+      access: currentAccessValue
+    };
+    if (cat === 'dday') { body.dday_date = extra.dday_date; body.dday_color = extra.dday_color; }
+    if (cat === 'game' && extra.gameHtml !== editingGameHtml.trim()) {
+      if (editingGameHtml) {
+        await api(`/post_games?post_id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ html: extra.gameHtml }) });
+      } else {
+        await api('/post_games', { method: 'POST', body: JSON.stringify({ post_id: String(editingPost.id), html: extra.gameHtml }) });
+      }
+      editingGameHtml = extra.gameHtml;
+    }
+    const rows = await api(`/posts?id=eq.${id}&author_id=eq.${encodeURIComponent(currentUser.id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+      headers: { 'Prefer': 'return=representation' }
+    });
+    if (!rows || !rows.length) throw new Error('본인 게시물만 수정할 수 있어요.');
+    window.SharerNotify?.('게시물을 수정했어요.', { type: 'success', title: '게시물' });
+    const isEmbedded = document.documentElement.classList.contains('is-embedded') || window.__SHARER_EMBEDDED__;
+    const done = () => {
+      if (isEmbedded) {
+        try {
+          window.parent.postMessage({
+            type: 'sharer-post-created',
+            id: String(editingPost.id),
+            access: currentAccessValue,
+            updated: true
+          }, '*');
+        } catch (e) {}
+        return;
+      }
+      const dest = `view.html?id=${id}`;
+      if (window.SharerAppNav?.go) SharerAppNav.go(dest);
+      else window.location.replace(dest);
+    };
+    setTimeout(done, 700);
   }
 
   // 게시 버튼 클릭 이벤트
   document.getElementById('postBtn').onclick = async () => {
-    const rawHtml = document.getElementById('postContent').innerHTML;
-    const content = htmlToMarkdown(rawHtml);
+    if (editPostId && !editingPost) return;
+    const content = editor.getMarkdown();
     const postButton = document.getElementById('postBtn');
 
     const cat = catPicker.category;
@@ -1250,8 +1317,7 @@
       showToast(err.message);
       return;
     }
-    if (cat === 'text' && !content) { showToast('내용을 입력해주세요.'); return; }
-    if (cat === 'photo' && selectedImages.length === 0) { showToast('사진을 1장 이상 추가해주세요.'); return; }
+    if (cat === 'general' && !content && selectedImages.length === 0) { showToast('내용을 입력하거나 사진을 추가해주세요.'); return; }
     if (cat === 'gif' && selectedImages.length !== 1) { showToast('GIF 파일을 1개 추가해주세요.'); return; }
     if (cat === 'dday' && !content) { showToast('디데이 제목을 입력해주세요.'); return; }
 
@@ -1260,8 +1326,9 @@
     postButton.classList.add('loading');
 
     try {
+      if (editingPost) { await saveEditPost(content, cat, extra); return; }
       let imageUrls = null;
-      if ((cat === 'photo' || cat === 'gif') && selectedImages.length > 0) {
+      if ((cat === 'general' || cat === 'gif') && selectedImages.length > 0) {
         imageUrls = await uploadImagesToCloudinary();
       }
 
@@ -1271,7 +1338,7 @@
         content: content,
         image_url: imageUrls ? imageUrls.join(',') : null,
         access: currentAccessValue,
-        category: cat,
+        category: cat === 'general' ? (imageUrls ? 'photo' : 'text') : cat,
         created_at: new Date().toISOString()
       };
       if (cat === 'dday') { postBody.dday_date = extra.dday_date; postBody.dday_color = extra.dday_color; }
@@ -1327,11 +1394,17 @@
     }
   };
 
-  initPage();
+  if (editPostId) document.getElementById('postBtn').disabled = true;
+  initPage().then(() => { if (editPostId && currentUser) loadEditPost(); });
   // embed 전용: ESC로 닫기, 부모 테마 동기화
   (function(){
     const isEmbedded = document.documentElement.classList.contains('is-embedded') || window.__SHARER_EMBEDDED__;
     if (!isEmbedded) return;
+    const backBtn = document.querySelector('.back-btn');
+    if (backBtn) {
+      backBtn.setAttribute('aria-label', '닫기');
+      backBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+    }
     document.addEventListener('keydown', (e)=>{
       if (e.key === 'Escape') {
         try { window.parent.postMessage({ type: 'sharer-close-embed' }, '*'); } catch(e2){}

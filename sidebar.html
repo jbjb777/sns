@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <script src="sharer-auth.js?v=app1"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="sharer-ui.css?v=app1">
+<link rel="stylesheet" href="sharer-ui.css?v=app2">
   <style>
     html, body {
       margin: 0;
@@ -706,7 +706,13 @@
 
     function goCreate() {
       if (isLoggedIn) {
-        window.top.location.href = 'https://sharer.r-e.kr/make.html';
+        try {
+          if (window.parent !== window && window.parent.SharerAppNav && window.parent.SharerAppNav.openMake) {
+            window.parent.SharerAppNav.openMake();
+            return;
+          }
+        } catch (e) {}
+        window.top.location.href = 'make.html';
       } else {
         window.top.location.href = 'https://sharer.r-e.kr/login.html';
       }

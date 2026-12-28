@@ -1,7 +1,7 @@
 /* sharer-feed.js — 홈을 가로 열로 배치 (최대 3개)
  * 설정:
  *   { v:2, columns:[{ id:'all', w:'wide' }, { id:'search', w:'mid' }] }
- *   id: all | text | photo | gif | game | dday | recommend | search | notify
+ *   id: all | general | gif | game | dday | recommend | search | notify
  *   w : narrow | mid | wide
  * 저장: localStorage('sharerFeedLayout') + 로그인 시 users.feed_layout
  * 예전 { feeds, layout, recommend } 설정도 열로 옮긴다.
@@ -19,13 +19,13 @@
 
   function feedIds() {
     var extra = (window.SharerCategory && SharerCategory.CATEGORIES) || [
-      { id: 'text' }, { id: 'photo' }, { id: 'gif' }, { id: 'dday' }, { id: 'game' }
+      { id: 'general' }, { id: 'gif' }, { id: 'dday' }, { id: 'game' }
     ];
     return ['all'].concat(extra.map(function (c) { return c.id; }));
   }
   function kinds() {
     var labels = {
-      all: '전체', text: '텍스트', photo: '사진', gif: '짧은 동영상(GIF)',
+      all: '전체', general: '일반', gif: '짧은 동영상(GIF)',
       game: 'HTML5 게임', dday: '디데이', recommend: '추천 사용자', search: '검색', notify: '알림', profile: '프로필'
     };
     return feedIds().concat(['recommend', 'search', 'notify', 'profile']).map(function (id) {
@@ -58,7 +58,9 @@
     };
   }
 
+  function canon(id) { return id === 'text' || id === 'photo' ? 'general' : id; }
   function column(id, w) {
+    id = canon(id);
     return { id: kindOf(id) ? id : 'all', w: widthOf(w).id };
   }
 
@@ -74,6 +76,7 @@
     var seen = {};
     var columns = [];
     src.forEach(function (c) {
+      if (c) c.id = canon(c.id);
       if (!c || !kindOf(c.id) || seen[c.id] || columns.length >= MAX) return;
       seen[c.id] = 1;
       columns.push(column(c.id, c.w));
@@ -103,8 +106,7 @@
   function mobileChips(active) {
     var list = [{ id: 'all', label: '전체', icon: '', lucide: 'all.svg' }].concat(
       (window.SharerCategory && SharerCategory.CATEGORIES) || [
-        { id: 'text', label: '텍스트', icon: '📝', lucide: 'text.svg' },
-        { id: 'photo', label: '사진', icon: '📷', lucide: 'photo.svg' },
+        { id: 'general', label: '일반', icon: '📝', lucide: 'text.svg' },
         { id: 'gif', label: '짧은 동영상(GIF)', icon: '🎞️', lucide: 'gif.svg' },
         { id: 'dday', label: '디데이', icon: '📅', lucide: 'dday.svg' },
         { id: 'game', label: 'HTML5 게임', icon: '🎮', lucide: 'game.svg' }
@@ -151,7 +153,7 @@
     return kinds().filter(function (k) { return taken.indexOf(k.id) < 0; });
   }
   function nextFree(cfg) {
-    var order = ['search', 'recommend', 'notify', 'text', 'photo', 'gif', 'game', 'dday', 'all'];
+    var order = ['search', 'recommend', 'notify', 'general', 'gif', 'game', 'dday', 'all'];
     var free = unused(cfg, null).map(function (k) { return k.id; });
     for (var i = 0; i < order.length; i++) if (free.indexOf(order[i]) >= 0) return order[i];
     return free[0] || null;

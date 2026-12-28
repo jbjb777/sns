@@ -22,6 +22,9 @@ function parseMarkdown(text) {
   });
 
   // 3. Markdown parsing
+  // Bold + Italic: ***text***
+  html = html.replace(/\*\*\*(.*?)\*\*\*/g, '<b><i>$1</i></b>');
+
   // Bold: **text**
   html = html.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
   

@@ -115,6 +115,15 @@
       '.mobile-topbar-iframe-wrap iframe{width:100%;height:56px;border:none;display:block;pointer-events:auto;overflow:hidden}',
       '@media (max-width:768px){html.sharer-shell-host .mobile-topbar-iframe-wrap{display:block}}',
       '.mobile-topbar-iframe-wrap[hidden],#sharerMobileTopbar[hidden],#mobileCreateBtn[hidden]{display:none!important}',
+      '.sharer-make-pop{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:24px}',
+      '.sharer-make-pop[hidden]{display:none}',
+      '.sharer-make-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transition:opacity .28s ease}',
+      '.sharer-make-box{position:relative;width:100%;max-width:680px;height:min(86vh,780px);background:var(--bg2,#111);border:1px solid var(--border2,#2a2a2a);border-radius:24px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.55);opacity:0;transform:translateY(28px) scale(.94);transition:transform .4s cubic-bezier(.32,.72,0,1),opacity .24s ease}',
+      '.sharer-make-pop.open .sharer-make-backdrop{opacity:1}',
+      '.sharer-make-pop.open .sharer-make-box{opacity:1;transform:none}',
+      '.sharer-make-box iframe{display:block;width:100%;height:100%;border:0;background:var(--bg2,#111);opacity:0;transition:opacity .2s ease}',
+      '.sharer-make-box iframe.ready{opacity:1}',
+      '@media (max-width:768px){.sharer-make-pop{padding:0;align-items:flex-end}.sharer-make-box{max-width:100%;height:calc(100dvh - 28px - env(safe-area-inset-top,0px));border-radius:22px 22px 0 0;border-bottom:0;opacity:1;transform:translateY(100%);transition:transform .42s cubic-bezier(.32,.72,0,1)}}',
       'html[data-theme="light"] .sf-mchip .sf-ico img,html[data-theme="light"] .sc-chip .sc-ico img{filter:brightness(0)}',
       'html[data-theme="light"] .sf-mchip.on .sf-ico img,html[data-theme="light"] .sc-chip.active .sc-ico img{filter:brightness(0) invert(1)}'
     ].join('');
@@ -426,7 +435,109 @@
     });
   }
 
+  /* ----- 만들기 팝업 ----- */
+  var makePop = null;
+  var makeFrame = null;
+  var makeTimer = 0;
+
+  function ensureMakePop() {
+    if (makePop) return;
+    makePop = document.createElement('div');
+    makePop.className = 'sharer-make-pop';
+    makePop.hidden = true;
+    makePop.innerHTML = '<div class="sharer-make-backdrop"></div><div class="sharer-make-box" role="dialog" aria-modal="true" aria-label="새 게시물 만들기"></div>';
+    makePop.querySelector('.sharer-make-backdrop').addEventListener('click', closeMake);
+    document.body.appendChild(makePop);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && makePop.classList.contains('open')) closeMake();
+    });
+  }
+
+  function openMake(opts) {
+    var editId = opts && (typeof opts === 'string' ? opts : opts.edit);
+    if (isEmbedMode()) {
+      var nav = parentNav();
+      if (nav && nav.openMake) { nav.openMake(editId ? { edit: editId } : undefined); return; }
+      topNavigate(editId ? ('make.html?edit=' + encodeURIComponent(editId)) : 'make.html');
+      return;
+    }
+    var user = null;
+    try { user = JSON.parse(localStorage.getItem('snsUser') || 'null'); } catch (e) {}
+    if (!user) { location.href = 'login.html'; return; }
+    ensureMakePop();
+    if (makePop.classList.contains('open')) {
+      if (editId && makeFrame) {
+        var want = 'make.html?embed=1&sharer_v=' + ASSET_V + '&edit=' + encodeURIComponent(editId);
+        if (makeFrame.getAttribute('src') !== want) makeFrame.src = want;
+      }
+      return;
+    }
+    clearTimeout(makeTimer);
+    var box = makePop.querySelector('.sharer-make-box');
+    box.innerHTML = '';
+    makeFrame = document.createElement('iframe');
+    makeFrame.title = '새 게시물 만들기';
+    makeFrame.setAttribute('allow', 'clipboard-read; clipboard-write');
+    makeFrame.addEventListener('load', function () {
+      this.classList.add('ready');
+      try { this.contentWindow.focus(); } catch (e) {}
+    });
+    var src = 'make.html?embed=1&sharer_v=' + ASSET_V;
+    if (editId) src += '&edit=' + encodeURIComponent(editId);
+    makeFrame.src = src;
+    makeFrame.title = editId ? '게시물 수정' : '새 게시물 만들기';
+    box.appendChild(makeFrame);
+    makePop.hidden = false;
+    void makePop.offsetWidth;
+    makePop.classList.add('open');
+    document.documentElement.style.overflow = 'hidden';
+  }
+
+  function closeMake() {
+    if (!makePop || !makePop.classList.contains('open')) return;
+    makePop.classList.remove('open');
+    document.documentElement.style.overflow = '';
+    clearTimeout(makeTimer);
+    makeTimer = setTimeout(function () {
+      makePop.hidden = true;
+      if (makeFrame) { makeFrame.remove(); makeFrame = null; }
+    }, 420);
+  }
+
+  function reloadFrame(name, matchId) {
+    var fr = frames[name];
+    if (!fr || !fr.dataset.src) return;
+    if (matchId && fr.dataset.src.indexOf('id=' + encodeURIComponent(matchId)) < 0 &&
+        fr.dataset.src.indexOf('id=' + matchId) < 0) return;
+    fr.dataset.ready = '0';
+    fr.src = fr.dataset.src;
+  }
+
+  function refreshAfterPost(data) {
+    var msg = { type: 'sharer-feed-refresh', id: data.id, access: data.access };
+    var home = frames['index.html'];
+    if (home && home.contentWindow) {
+      try { home.contentWindow.postMessage(msg, location.origin); } catch (e) {}
+    } else {
+      window.postMessage(msg, location.origin);
+    }
+    reloadFrame('user.html');
+    if (data.updated && data.id) {
+      reloadFrame('view.html', data.id);
+      reloadFrame('explore.html');
+      if (window.SharerNotify) window.SharerNotify('게시물을 수정했어요.', { type: 'success', title: '게시물' });
+      return;
+    }
+    if ((data.access === 'link' || data.access === 'private') && data.id) {
+      setTimeout(function () { go('view.html?id=' + encodeURIComponent(data.id)); }, 350);
+    } else if (window.SharerNotify) {
+      window.SharerNotify('게시물이 업로드되었습니다.', { type: 'success', title: '게시물' });
+    }
+  }
+
   window.SharerAppNav = {
+    openMake: openMake,
+    closeMake: closeMake,
     visit: visit,
     go: go,
     isAppPage: isAppPage,
@@ -507,6 +618,15 @@
     if (data.type === 'sharerAppNav' && data.url) {
       visit(data.url);
       return;
+    }
+    if (data.type === 'sharerOpenMake') {
+      if (event.origin === location.origin) openMake();
+      return;
+    }
+    if (makeFrame && event.source === makeFrame.contentWindow && event.origin === location.origin) {
+      if (data.type === 'sharer-close-embed') { closeMake(); return; }
+      if (data.type === 'sharer-need-login') { closeMake(); location.href = 'login.html'; return; }
+      if (data.type === 'sharer-post-created') { closeMake(); refreshAfterPost(data); return; }
     }
     if (data.type === 'sharerDmRoom') {
       setDmRoomActive(!!data.active);

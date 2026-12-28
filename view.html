@@ -2,10 +2,10 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <script src="sharer-app-nav.js?v=shell7"></script>
+  <script src="sharer-app-nav.js?v=shell9"></script>
   <script src="sharer-auth.js?v=app1"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="sharer-ui.css?v=app1">
+<link rel="stylesheet" href="sharer-ui.css?v=app2">
 
   <title>게시물 : Sharer</title>
   <style>@view-transition { navigation: auto; }</style>
@@ -511,21 +511,78 @@ opacity: 1;
       padding: 0 8px;
     }
     #likeList { max-height: 50vh; overflow-y: auto; }
-    /* ─── DELETE BTN ─── */
-    .delete-btn {
+    .post-detail-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 0;
+      border-top: 1px solid var(--border);
+    }
+    .post-detail-actions .sharer-repost-btn {
+      gap: 8px;
+      height: 46px;
+      padding: 0 18px 0 16px;
+      border: 1px solid var(--border2);
+      border-radius: 22px;
+      color: var(--t2);
+    }
+    .post-detail-actions .sharer-repost-btn svg { width: 17px; height: 17px; }
+    .post-detail-actions .sharer-repost-btn:hover,
+    .post-detail-actions .sharer-repost-btn.is-on { color: var(--green); border-color: color-mix(in srgb, var(--green) 45%, transparent); }
+
+    .post-more { position: relative; }
+    .post-more-btn {
+      width: 40px; height: 40px;
+      display: flex; align-items: center; justify-content: center;
       background: transparent;
       border: 1px solid var(--border2);
-      color: var(--pink);
+      border-radius: 50%;
+      color: var(--t2);
       cursor: pointer;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 9px 16px;
-      border-radius: 22px;
-      transition: background 0.15s, border-color 0.15s, transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
-      font-family: inherit;
+      transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
     }
-    .delete-btn:hover { background: rgba(255,107,107,0.1); border-color: var(--pink); transform: scale(1.04); }
-    .delete-btn:active { transform: scale(0.94); }
+    .post-more-btn svg { width: 18px; height: 18px; }
+    .post-more-btn:hover, .post-more.open .post-more-btn { background: var(--bg3); color: var(--t1); border-color: var(--border3); }
+    .post-more-btn:active { transform: scale(0.9); }
+    .post-more-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      z-index: 50;
+      min-width: 150px;
+      padding: 6px;
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-radius: 14px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.4);
+      transform-origin: top right;
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(0.85) translateY(-4px);
+      transition: opacity 0.16s ease, transform 0.22s cubic-bezier(0.2,1.2,0.32,1), visibility 0.16s;
+    }
+    .post-more.open .post-more-menu { opacity: 1; visibility: visible; transform: none; }
+    .post-more-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      background: none;
+      border: 0;
+      border-radius: 10px;
+      color: var(--t1);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .post-more-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .post-more-item:hover { background: var(--bg3); }
+    .post-more-item.danger { color: var(--pink); }
+    .post-more-item.danger:hover { background: rgba(255,107,107,0.1); }
     /* ─── 이미지 캐러셀 ─── */
     .post-images {
       margin: 28px 0;
@@ -911,71 +968,126 @@ opacity: 1;
     #imageLightbox {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.95);
       display: none;
-      align-items: center;
-      justify-content: center;
+      flex-direction: column;
       z-index: 20000;
-      backdrop-filter: blur(8px);
+      overflow: hidden;
+      padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+      box-sizing: border-box;
+    }
+    #imageLightbox.open { display: flex; }
+    .lightbox-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      opacity: 0;
+      transition: opacity 0.38s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+    #imageLightbox.shown .lightbox-backdrop { opacity: 1; }
+    .lightbox-top {
+      position: relative;
+      z-index: 2;
+      flex: 0 0 auto;
+      display: flex;
+      justify-content: flex-end;
+      padding-bottom: 10px;
     }
     .lightbox-content {
       position: relative;
-      max-width: 95vw;
-      max-height: 95vh;
+      z-index: 1;
+      flex: 1 1 auto;
+      min-height: 0;
+      min-width: 0;
+      width: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
     }
     .lightbox-content img {
+      display: block;
+      flex: 0 0 auto;
       max-width: 100%;
-      max-height: 95vh;
+      max-height: 100%;
       object-fit: contain;
-      border-radius: 12px;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+      border-radius: 14px;
+      transform-origin: 0 0;
+      will-change: transform;
     }
-    .lightbox-close {
-      position: absolute;
-      top: -50px;
-      right: 20px;
-      background: rgba(0,0,0,0.7);
-      color: white;
-      border: none;
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      font-size: 24px;
-      cursor: pointer;
-      z-index: 10;
-    }
-    .lightbox-nav {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      background: rgba(0,0,0,0.7);
-      color: white;
-      border: none;
-      width: 50px;
-      height: 50px;
-      border-radius: 50%;
+    .lightbox-controls {
+      position: relative;
+      z-index: 2;
+      flex: 0 0 auto;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 28px;
-      cursor: pointer;
-      z-index: 10;
+      gap: 8px;
+      padding-top: 14px;
     }
-    .lightbox-nav.prev { left: 20px; }
-    .lightbox-nav.next { right: 20px; }
+    .lightbox-top, .lightbox-controls {
+      opacity: 0;
+      transition: opacity 0.28s ease, transform 0.38s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+    .lightbox-top { transform: translateY(-8px); }
+    .lightbox-controls { transform: translateY(10px); }
+    #imageLightbox.shown .lightbox-top,
+    #imageLightbox.shown .lightbox-controls {
+      opacity: 1;
+      transform: none;
+      transition-delay: 0.08s;
+    }
+    .lightbox-close, .lightbox-nav, .lightbox-counter {
+      height: 40px;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border2, #2a2a2a);
+      background: var(--bg2, #111);
+      border-radius: 999px;
+      font-family: inherit;
+    }
+    .lightbox-close, .lightbox-nav {
+      width: 40px;
+      padding: 0;
+      color: var(--t2, #888);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: color 0.2s, background 0.2s, border-color 0.2s, transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .lightbox-close svg, .lightbox-nav svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+      transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .lightbox-close:hover, .lightbox-nav:hover {
+      color: var(--t1, #fff);
+      background: var(--bg3, #1a1a1a);
+      border-color: var(--border3, #333);
+      transform: scale(1.08);
+    }
+    .lightbox-close:hover svg { transform: rotate(90deg); }
+    .lightbox-nav.prev:hover svg { transform: translateX(-2px); }
+    .lightbox-nav.next:hover svg { transform: translateX(2px); }
+    .lightbox-close:active, .lightbox-nav:active { transform: scale(0.88); }
+    .lightbox-close:focus-visible, .lightbox-nav:focus-visible {
+      outline: 2px solid var(--t1, #fff);
+      outline-offset: 2px;
+    }
     .lightbox-counter {
-      position: absolute;
-      bottom: -40px;
-      left: 50%;
-      transform: translateX(-50%);
-      color: var(--t1);
+      min-width: 72px;
+      padding: 0 16px;
+      color: var(--t1, #fff);
       font-size: 14px;
-      background: var(--bg2);
-      padding: 4px 14px;
-      border-radius: 20px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    #imageLightbox.single .lightbox-nav { display: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .lightbox-backdrop, .lightbox-top, .lightbox-controls { transition: none; }
     }
     @media (max-width: 768px) {
       .sidebar-container { left: 0; right: 0; top: auto; bottom: 0; width: 100%; min-width: 0; height: calc(64px + env(safe-area-inset-bottom, 0px)); }
@@ -985,8 +1097,10 @@ opacity: 1;
       .main-wrapper > .header { display: none; }
       .float-comment-btn { right: 16px; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
       .container { padding: 20px 16px; }
-      .post-detail-header { flex-direction: column; align-items: flex-start; gap: 16px; }
-      .header-actions { align-self: flex-end; }
+      .post-detail-header { gap: 10px; }
+      .header-actions { flex-shrink: 0; gap: 8px; }
+      .header-actions .access-badge { padding: 8px 12px; }
+      .author-info { min-width: 0; }
       .carousel-nav { width: 36px; height: 36px; font-size: 18px; }
 
       .search-panel {
@@ -1438,18 +1552,29 @@ opacity: 1;
     </div>
   </div>
 
-  <div id="imageLightbox">
-    <div class="lightbox-content">
-      <button class="lightbox-close" onclick="closeLightbox()">✕</button>
-      <button class="lightbox-nav prev" onclick="prevLightboxImage()">‹</button>
+  <div id="imageLightbox" role="dialog" aria-modal="true" aria-label="이미지 보기">
+    <div class="lightbox-backdrop"></div>
+    <div class="lightbox-top">
+      <button type="button" class="lightbox-close" onclick="closeLightbox()" aria-label="닫기">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <div class="lightbox-content" id="lightboxStage">
       <img id="lightboxImage" src="" alt="확대된 이미지">
-      <button class="lightbox-nav next" onclick="nextLightboxImage()">›</button>
+    </div>
+    <div class="lightbox-controls">
+      <button type="button" class="lightbox-nav prev" onclick="prevLightboxImage()" aria-label="이전 이미지">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
       <div class="lightbox-counter" id="lightboxCounter">1 / 1</div>
+      <button type="button" class="lightbox-nav next" onclick="nextLightboxImage()" aria-label="다음 이미지">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
     </div>
   </div>
 
   <div class="sidebar-container" id="sharerSidebarShell" data-turbo-permanent>
-    <iframe src="sidebar.html?v=shell7" id="sidebarFrame" width="72" height="100%" frameborder="0"></iframe>
+    <iframe src="sidebar.html?v=shell8" id="sidebarFrame" width="72" height="100%" frameborder="0"></iframe>
   </div>
   <div id="sharerProfileSheetHost" class="sharer-profile-sheet-host" hidden></div>
 <div id="searchPanel" class="search-panel">
@@ -1528,8 +1653,10 @@ opacity: 1;
     </span>
   </button>
 
-<script src="markdown.js"></script>
-<script src="sharer-category.js"></script>
+<script src="markdown.js?v=edit1"></script>
+<script src="sharer-comment-edit.js?v=edit1"></script>
+<script src="sharer-category.js?v=rp1"></script>
+<script src="sharer-repost.js?v=rp1"></script>
 <script>
   // ─── 초기 스켈레톤 HTML 저장 (새로고침 시 활용) ───
   const defaultPostSkeleton = document.getElementById('postContent').innerHTML;
@@ -1773,18 +1900,133 @@ window.addEventListener('DOMContentLoaded', () => {
   };
 
   // 라이트박스
+  const LIGHTBOX_EASE = 'cubic-bezier(0.32, 0.72, 0, 1)';
+  let lightboxAnim = null;
+  let lightboxState = 'closed';
+  let lightboxToken = 0;
+  let lightboxHiddenThumb = null;
+
+  function lightboxThumb(index) {
+    const carousel = document.getElementById(`carousel-${postId}`);
+    return carousel ? carousel.querySelectorAll('.carousel-slide img')[index] || null : null;
+  }
+
+  function hideLightboxThumb(thumb) {
+    if (lightboxHiddenThumb) lightboxHiddenThumb.style.visibility = '';
+    lightboxHiddenThumb = thumb;
+    if (thumb) thumb.style.visibility = 'hidden';
+  }
+
+  function lightboxNatural(thumb) {
+    const imgEl = document.getElementById('lightboxImage');
+    if (imgEl.complete && imgEl.naturalWidth) return [imgEl.naturalWidth, imgEl.naturalHeight];
+    if (thumb && thumb.naturalWidth) return [thumb.naturalWidth, thumb.naturalHeight];
+    return [0, 0];
+  }
+
+  function fitLightboxImage() {
+    const imgEl = document.getElementById('lightboxImage');
+    const stage = document.getElementById('lightboxStage');
+    const [nw, nh] = lightboxNatural(lightboxThumb(currentLightboxIndex));
+    if (!nw || !nh || !stage.clientWidth || !stage.clientHeight) {
+      imgEl.style.width = '';
+      imgEl.style.height = '';
+      return false;
+    }
+    const scale = Math.min(stage.clientWidth / nw, stage.clientHeight / nh);
+    imgEl.style.width = `${Math.floor(nw * scale)}px`;
+    imgEl.style.height = `${Math.floor(nh * scale)}px`;
+    return true;
+  }
+
+  function lightboxFromThumb(thumb) {
+    const imgEl = document.getElementById('lightboxImage');
+    if (!thumb || !thumb.naturalWidth || !imgEl.offsetWidth) return null;
+    const box = thumb.getBoundingClientRect();
+    const bw = thumb.clientWidth || box.width;
+    const bh = thumb.clientHeight || box.height;
+    if (!bw || !bh) return null;
+    const fit = Math.min(bw / thumb.naturalWidth, bh / thumb.naturalHeight);
+    const w = thumb.naturalWidth * fit;
+    const h = thumb.naturalHeight * fit;
+    const left = box.left + thumb.clientLeft + (bw - w) / 2;
+    const top = box.top + thumb.clientTop + (bh - h) / 2;
+    const dest = imgEl.getBoundingClientRect();
+    const scale = w / dest.width;
+    return `translate(${left - dest.left}px, ${top - dest.top}px) scale(${scale})`;
+  }
+
+  function stopLightboxAnim() {
+    if (lightboxAnim) {
+      lightboxAnim.onfinish = null;
+      lightboxAnim.cancel();
+      lightboxAnim = null;
+    }
+  }
+
+  function runLightboxAnim(frames, duration, done) {
+    const imgEl = document.getElementById('lightboxImage');
+    stopLightboxAnim();
+    if (!imgEl.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (done) done();
+      return;
+    }
+    const anim = imgEl.animate(frames, { duration, easing: LIGHTBOX_EASE, fill: 'forwards' });
+    lightboxAnim = anim;
+    anim.onfinish = () => {
+      if (lightboxAnim !== anim) return;
+      lightboxAnim = null;
+      if (done) done();
+      anim.cancel();
+    };
+  }
+
+  function showLightboxImage() {
+    const imgEl = document.getElementById('lightboxImage');
+    const counter = document.getElementById('lightboxCounter');
+    const src = currentLightboxImages[currentLightboxIndex];
+    imgEl.onload = () => { if (lightboxState !== 'closed') fitLightboxImage(); };
+    imgEl.src = src;
+    counter.textContent = `${currentLightboxIndex + 1} / ${currentLightboxImages.length}`;
+    fitLightboxImage();
+  }
+
   window.openLightbox = function(startIndex) {
     if (!currentPost || !currentPost.image_url) return;
     currentLightboxImages = currentPost.image_url.split(',').map(u => u.trim()).filter(Boolean);
+    if (!currentLightboxImages.length) return;
     currentLightboxIndex = startIndex;
-    
+
     const lightbox = document.getElementById('imageLightbox');
     const imgEl = document.getElementById('lightboxImage');
-    const counter = document.getElementById('lightboxCounter');
-    imgEl.src = currentLightboxImages[currentLightboxIndex];
-    counter.textContent = `${currentLightboxIndex + 1} / ${currentLightboxImages.length}`;
-    lightbox.style.display = 'flex';
+    const thumb = lightboxThumb(startIndex);
+    const token = ++lightboxToken;
+    stopLightboxAnim();
+    lightboxState = 'open';
+    lightbox.classList.toggle('single', currentLightboxImages.length <= 1);
+    lightbox.classList.add('open');
     document.body.style.overflow = 'hidden';
+    showLightboxImage();
+
+    const start = () => {
+      if (token !== lightboxToken || lightboxState !== 'open') return;
+      fitLightboxImage();
+      imgEl.style.opacity = '';
+      const from = lightboxFromThumb(thumb);
+      hideLightboxThumb(from ? thumb : null);
+      void lightbox.offsetWidth;
+      lightbox.classList.add('shown');
+      runLightboxAnim(from
+        ? [{ transform: from }, { transform: 'none' }]
+        : [{ opacity: 0 }, { opacity: 1 }], 480);
+    };
+    if (lightboxNatural(thumb)[0]) start();
+    else {
+      imgEl.style.opacity = '0';
+      lightbox.classList.add('shown');
+      imgEl.addEventListener('load', start, { once: true });
+      imgEl.addEventListener('error', start, { once: true });
+    }
   };
 let searchPanelOpen = false;
 window.toggleSearchPanel = function() {
@@ -1792,36 +2034,69 @@ window.toggleSearchPanel = function() {
   else location.href = 'search.html';
 };
   window.closeLightbox = function() {
+    if (lightboxState !== 'open') return;
     const lightbox = document.getElementById('imageLightbox');
-    lightbox.style.display = 'none';
-    document.body.style.overflow = '';
-  };
-  
-  window.prevLightboxImage = function() {
-    if (currentLightboxImages.length <= 1) return;
-    currentLightboxIndex = (currentLightboxIndex - 1 + currentLightboxImages.length) % currentLightboxImages.length;
     const imgEl = document.getElementById('lightboxImage');
-    const counter = document.getElementById('lightboxCounter');
-    imgEl.src = currentLightboxImages[currentLightboxIndex];
-    counter.textContent = `${currentLightboxIndex + 1} / ${currentLightboxImages.length}`;
+    const current = getComputedStyle(imgEl).transform;
+    lightboxState = 'closing';
+    lightboxToken++;
+    stopLightboxAnim();
+
+    const thumb = lightboxThumb(currentLightboxIndex);
+    const carousel = document.getElementById(`carousel-${postId}`);
+    if (thumb && carousel) {
+      const slide = thumb.parentElement;
+      carousel.scrollLeft = slide.offsetLeft - carousel.firstElementChild.offsetLeft;
+    }
+    const to = lightboxFromThumb(thumb);
+    hideLightboxThumb(to ? thumb : null);
+    lightbox.classList.remove('shown');
+    runLightboxAnim(to
+      ? [{ transform: current === 'none' ? 'none' : current }, { transform: to }]
+      : [{ opacity: 1 }, { opacity: 0 }], 380, () => {
+        lightbox.classList.remove('open');
+        imgEl.style.opacity = '';
+        hideLightboxThumb(null);
+        document.body.style.overflow = '';
+        lightboxState = 'closed';
+      });
   };
 
-  window.nextLightboxImage = function() {
-    if (currentLightboxImages.length <= 1) return;
-    currentLightboxIndex = (currentLightboxIndex + 1) % currentLightboxImages.length;
-    const imgEl = document.getElementById('lightboxImage');
-    const counter = document.getElementById('lightboxCounter');
-    imgEl.src = currentLightboxImages[currentLightboxIndex];
-    counter.textContent = `${currentLightboxIndex + 1} / ${currentLightboxImages.length}`;
-  };
+  function stepLightbox(dir) {
+    if (lightboxState !== 'open' || currentLightboxImages.length <= 1) return;
+    const len = currentLightboxImages.length;
+    currentLightboxIndex = (currentLightboxIndex + dir + len) % len;
+    lightboxToken++;
+    document.getElementById('lightboxImage').style.opacity = '';
+    stopLightboxAnim();
+    showLightboxImage();
+    hideLightboxThumb(null);
+    runLightboxAnim([
+      { opacity: 0, transform: `translateX(${dir * 28}px)` },
+      { opacity: 1, transform: 'none' }
+    ], 280);
+  }
+
+  window.prevLightboxImage = function() { stepLightbox(-1); };
+  window.nextLightboxImage = function() { stepLightbox(1); };
+
+  document.getElementById('imageLightbox').addEventListener('click', function(e) {
+    const t = e.target;
+    if (t === this || t.id === 'lightboxStage' || t.classList.contains('lightbox-backdrop') ||
+        t.classList.contains('lightbox-top') || t.classList.contains('lightbox-controls')) {
+      closeLightbox();
+    }
+  });
+
+  window.addEventListener('resize', function() {
+    if (lightboxState === 'open') fitLightboxImage();
+  });
 
   document.addEventListener('keydown', function(e) {
-    if (e.key === "Escape") {
-      const lightbox = document.getElementById('imageLightbox');
-      if (lightbox.style.display === 'flex') {
-        closeLightbox();
-      }
-    }
+    if (lightboxState !== 'open') return;
+    if (e.key === "Escape") closeLightbox();
+    else if (e.key === 'ArrowLeft') prevLightboxImage();
+    else if (e.key === 'ArrowRight') nextLightboxImage();
   });
   
   async function loadPost(postId) {
@@ -1859,6 +2134,7 @@ window.toggleSearchPanel = function() {
       currentPost = { ...post, author_profile_image: authorUser?.profile_image || null, author_name: authorUser?.nickname || post.author };
       displayPost(currentPost, postId);
       loadLikes(postId);
+      SharerRepost.load([postId]);
     } catch (e) {
       console.error('loadPost 오류:', e);
       showError('게시물 로드 중 오류가 발생했습니다.');
@@ -1877,6 +2153,8 @@ window.toggleSearchPanel = function() {
       (currentUser.isVerified && ["JBJB", "진정오", "jbeom"].includes(currentUser.id))
     );
     
+    const canEdit = !!(currentUser && String(currentUser.id) === String(post.author_id));
+
     let avatarInnerHtml = authorName ? authorName[0].toUpperCase() : '?';
     
     if (post.author_profile_image) {
@@ -1917,7 +2195,6 @@ window.toggleSearchPanel = function() {
               <div class="author-name">
                 ${escapeHtml(authorName)}
                 ${isVerified ? '<span class="admin-badge">관리자</span>' : ''}
-                ${SharerCategory.badge(post)}
               </div>
               <div class="post-timestamp">${timeStr}</div>
             </div>
@@ -1928,21 +2205,32 @@ window.toggleSearchPanel = function() {
               <span>${accessText}</span>
             </div>
             
-            <div class="like-btn" id="likeBtn">
-              <button type="button" id="likeHeart" onclick="toggleLike()">
-                <svg class="like-heart" viewBox="0 0 2300 2300" xmlns="http://www.w3.org/2000/svg">
-                  <path fill="currentColor" d="M 2169.75708 1273.707397 C 2082.986328 1435.051758 1959.814697 1592.116455 1800.239746 1744.902832 C 1640.756348 1897.699951 1451.88208 2043.705688 1233.619141 2182.920898 C 1220.223145 2191.470215 1206.115234 2198.850586 1191.452637 2204.979248 C 1165.430908 2218.340332 1134.569092 2218.340332 1108.547363 2204.979248 C 1093.884766 2198.850586 1079.776855 2191.470215 1066.380859 2182.920898 C 848.148438 2043.693726 659.267578 1897.687988 499.74292 1744.902832 C 340.21582 1592.116455 217.04187 1435.051758 130.216797 1273.707397 C 43.415771 1112.370728 0 944.232666 0 779.5177 C 0 642.959229 28.581055 527.005981 85.715088 421.457642 C 139.349243 319.653564 219.24231 234.056396 317.106201 173.547607 C 414.637207 113.417725 527.301025 82.374756 641.860352 84.066162 C 755.30127 84.066162 858.310303 112.998535 943.981934 171.086914 C 1030.09082 228.040771 1100.847168 305.330322 1150 396.127686 C 1199.152832 305.330322 1269.90918 228.040771 1356.018066 171.086914 C 1441.689697 112.998535 1544.744385 84.066162 1658.139648 84.066162 C 1772.703369 82.367188 1885.371582 113.411133 1982.904785 173.547607 C 2080.76001 234.048828 2160.637695 319.64917 2214.239258 421.457642 C 2271.384033 527.005981 2300 642.959229 2300 779.5177 C 2300 944.232666 2256.584229 1112.370728 2169.75708 1273.707397 Z"/>
-                </svg>
+            ${canEdit || canDelete ? `<div class="post-more" id="postMore">
+              <button type="button" class="post-more-btn" aria-label="게시물 메뉴" aria-haspopup="menu" aria-expanded="false" onclick="togglePostMenu(event)">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
               </button>
-              <button type="button" id="likeCount" onclick="openLikes()">0</button>
-            </div>
-            ${canDelete ? `<button class="delete-btn" onclick="openDeleteModal('${postId}')">삭제</button>` : ''}
+              <div class="post-more-menu" role="menu">
+                ${canEdit ? `<button type="button" class="post-more-item" role="menuitem" onclick="closePostMenu(); editPost('${postId}')"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pencil preview-icon" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span>수정</span></button>` : ''}
+                ${canDelete ? `<button type="button" class="post-more-item danger" role="menuitem" onclick="closePostMenu(); openDeleteModal('${postId}')"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trash preview-icon" aria-hidden="true"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>삭제</span></button>` : ''}
+              </div>
+            </div>` : ''}
           </div>
         </div>
         ${renderImages(post.image_url)}
         ${SharerCategory.extra(post)}
         <div class="post-detail-content">
           <div class="post-text">${linkedContent}</div>
+        </div>
+        <div class="post-detail-actions">
+          <div class="like-btn" id="likeBtn">
+            <button type="button" id="likeHeart" onclick="toggleLike()">
+              <svg class="like-heart" viewBox="0 0 2300 2300" xmlns="http://www.w3.org/2000/svg">
+                <path fill="currentColor" d="M 2169.75708 1273.707397 C 2082.986328 1435.051758 1959.814697 1592.116455 1800.239746 1744.902832 C 1640.756348 1897.699951 1451.88208 2043.705688 1233.619141 2182.920898 C 1220.223145 2191.470215 1206.115234 2198.850586 1191.452637 2204.979248 C 1165.430908 2218.340332 1134.569092 2218.340332 1108.547363 2204.979248 C 1093.884766 2198.850586 1079.776855 2191.470215 1066.380859 2182.920898 C 848.148438 2043.693726 659.267578 1897.687988 499.74292 1744.902832 C 340.21582 1592.116455 217.04187 1435.051758 130.216797 1273.707397 C 43.415771 1112.370728 0 944.232666 0 779.5177 C 0 642.959229 28.581055 527.005981 85.715088 421.457642 C 139.349243 319.653564 219.24231 234.056396 317.106201 173.547607 C 414.637207 113.417725 527.301025 82.374756 641.860352 84.066162 C 755.30127 84.066162 858.310303 112.998535 943.981934 171.086914 C 1030.09082 228.040771 1100.847168 305.330322 1150 396.127686 C 1199.152832 305.330322 1269.90918 228.040771 1356.018066 171.086914 C 1441.689697 112.998535 1544.744385 84.066162 1658.139648 84.066162 C 1772.703369 82.367188 1885.371582 113.411133 1982.904785 173.547607 C 2080.76001 234.048828 2160.637695 319.64917 2214.239258 421.457642 C 2271.384033 527.005981 2300 642.959229 2300 779.5177 C 2300 944.232666 2256.584229 1112.370728 2169.75708 1273.707397 Z"/>
+              </svg>
+            </button>
+            <button type="button" id="likeCount" onclick="openLikes()">0</button>
+          </div>
+          ${post.access !== 'private' && post.access !== 'link' ? SharerRepost.buttonHtml(postId, post.author_id) : ''}
         </div>
         <div class="share-container">
           <div class="share-label">게시물 공유</div>
@@ -2125,6 +2413,7 @@ window.toggleSearchPanel = function() {
   function displayComments(comments, userMap = {}) {
     const list = document.getElementById('commentList');
     list.innerHTML = '';
+    SharerCommentEdit.setup({ api, user: () => currentUser }, comments);
     
     if (comments.length === 0) {
       list.innerHTML = '<div style="text-align:center; color:var(--t3); padding:48px 20px; font-size:14px;">아직 댓글이 없습니다. 첫 댓글을 남겨보세요!</div>';
@@ -2218,7 +2507,7 @@ window.toggleSearchPanel = function() {
                       ${rIsVerified ? '<span class="admin-badge">관리자</span>' : ''}
                     </span>
                   </div>
-                  ${rIsMine ? `<button class="comment-del-btn" onclick="deleteComment('${r.id}')">삭제</button>` : ''}
+                  ${rIsMine ? SharerCommentEdit.actions(r, `<button class="comment-del-btn" onclick="deleteComment('${r.id}')">삭제</button>`) : ''}
                 </div>
                 <div class="comment-content">${rLinkedText}</div>
                 <div class="comment-date">${rDate}</div>
@@ -2237,7 +2526,7 @@ window.toggleSearchPanel = function() {
               ${isVerified ? '<span class="admin-badge">관리자</span>' : ''}
             </span>
           </div>
-          ${isMine ? `<button class="comment-del-btn" onclick="deleteComment('${c.id}')">삭제</button>` : ''}
+          ${isMine ? SharerCommentEdit.actions(c, `<button class="comment-del-btn" onclick="deleteComment('${c.id}')">삭제</button>`) : ''}
         </div>
         <div class="comment-content">${linkedText}</div>
         <div class="comment-date">${date}</div>
@@ -2368,6 +2657,31 @@ window.toggleSearchPanel = function() {
     const likeModal = document.getElementById('likeModal');
     if (e.target === likeModal) closeLikes();
   });
+
+  window.closePostMenu = function() {
+    const more = document.getElementById('postMore');
+    if (!more) return;
+    more.classList.remove('open');
+    more.querySelector('.post-more-btn').setAttribute('aria-expanded', 'false');
+  };
+  window.togglePostMenu = function(e) {
+    e.stopPropagation();
+    const more = document.getElementById('postMore');
+    if (!more) return;
+    const open = more.classList.toggle('open');
+    more.querySelector('.post-more-btn').setAttribute('aria-expanded', open ? 'true' : 'false');
+  };
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest || !e.target.closest('#postMore')) closePostMenu();
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePostMenu(); });
+
+  window.editPost = function(id) {
+    if (!currentUser || !currentPost || String(currentUser.id) !== String(currentPost.author_id)) return;
+    const open = (window.top.SharerAppNav && window.top.SharerAppNav.openMake) || window.SharerAppNav?.openMake;
+    if (open) open({ edit: id });
+    else window.top.location.href = 'make.html?edit=' + encodeURIComponent(id);
+  };
 
   window.openDeleteModal = function(id) {
     pendingDeletePostId = id;

@@ -1,5 +1,5 @@
 /* sharer-category.js
- * 게시물 카테고리(텍스트/사진/짧은 동영상(GIF)/디데이/HTML5 게임) 공통 모듈
+ * 게시물 카테고리(일반/짧은 동영상(GIF)/디데이/HTML5 게임) 공통 모듈
  * make.html / index.html / explore.html / view.html 에서 같이 사용합니다.
  * 필터 선택값은 홈·탐색이 같이 쓰도록 sessionStorage('sharerCategory') 에 저장됩니다.
  */
@@ -8,8 +8,7 @@
 
   var LUCIDE_ICON_DIR = 'icons/lucide/';
   var CATEGORIES = [
-    { id: 'text',  label: '텍스트',            icon: '📝', lucide: 'text.svg' },
-    { id: 'photo', label: '사진',              icon: '📷', lucide: 'photo.svg' },
+    { id: 'general', label: '일반',            icon: '📝', lucide: 'text.svg' },
     { id: 'gif',   label: '짧은 동영상(GIF)',  icon: '🎞️', lucide: 'gif.svg' },
     { id: 'dday',  label: '디데이',            icon: '📅', lucide: 'dday.svg' },
     { id: 'game',  label: 'HTML5 게임',        icon: '🎮', lucide: 'game.svg' }
@@ -34,23 +33,25 @@
       .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
   }
   function isCat(id) { return CATEGORIES.some(function (c) { return c.id === id; }); }
+  function canon(id) { return id === 'text' || id === 'photo' ? 'general' : id; }
   function labelOf(id) {
-    var f = FILTERS.filter(function (c) { return c.id === id; })[0];
+    var key = canon(id);
+    var f = FILTERS.filter(function (c) { return c.id === key; })[0];
     return f ? f.label : '';
   }
   function safeColor(c) { return /^#[0-9a-f]{6}$/i.test(c || '') ? c : DDAY_COLORS[0]; }
 
   /* 이전 글(category 값이 없는 글)도 올바르게 분류 */
   function normalize(post) {
-    if (post && isCat(post.category)) return post.category;
+    var c = post && canon(post.category);
+    if (isCat(c)) return c;
     var img = post && post.image_url ? String(post.image_url).trim() : '';
-    if (!img) return 'text';
-    return /\.gif(\?|,|$)/i.test(img) ? 'gif' : 'photo';
+    return img && /\.gif(\?|,|$)/i.test(img) ? 'gif' : 'general';
   }
 
   function getSaved() {
     try {
-      var v = sessionStorage.getItem(STORE_KEY);
+      var v = canon(sessionStorage.getItem(STORE_KEY));
       if (FILTERS.some(function (f) { return f.id === v; })) return v;
     } catch (e) {}
     return 'all';
@@ -59,6 +60,8 @@
 
   /* PostgREST 쿼리에 붙일 조각 ('전체' 는 아무것도 안 붙음 → 기존 쿼리와 동일) */
   function queryFor(v) {
+    v = canon(v);
+    if (v === 'general') return '&or=(category.in.(text,photo,general),category.is.null)';
     return (v && v !== 'all' && isCat(v)) ? '&category=eq.' + v : '';
   }
 
@@ -219,8 +222,8 @@
 
   function badge(post) {
     var c = normalize(post);
-    if (c === 'text') return '';
-    var short = { photo: '사진', gif: 'GIF', dday: '디데이', game: '게임' }[c];
+    if (c === 'general') return '';
+    var short = { gif: 'GIF', dday: '디데이', game: '게임' }[c];
     return '<span class="sc-badge">' + short + '</span>';
   }
 
@@ -236,11 +239,11 @@
   function picker(host, onChange) {
     injectStyle();
     host.classList.add('sc-picker');
-    var state = { category: 'text', color: DDAY_COLORS[0], gameHtml: '' };
+    var state = { category: 'general', color: DDAY_COLORS[0], gameHtml: '' };
 
     host.innerHTML =
       '<div class="sc-chips">' + CATEGORIES.map(function (c) {
-        return '<button type="button" class="sc-chip' + (c.id === 'text' ? ' active' : '') + '" data-c="' + c.id + '">' +
+        return '<button type="button" class="sc-chip' + (c.id === 'general' ? ' active' : '') + '" data-c="' + c.id + '">' +
           c.icon + ' ' + esc(c.label) + '</button>';
       }).join('') + '</div>' +
       '<div class="sc-panel" data-p="dday">' +
@@ -272,6 +275,7 @@
       sizeEl.style.color = b > GAME_MAX_BYTES ? '#ff6b6b' : '';
     }
     function setCategory(id) {
+      id = canon(id);
       state.category = id;
       [].forEach.call(chips, function (c) { c.classList.toggle('active', c.getAttribute('data-c') === id); });
       [].forEach.call(panels, function (p) { p.classList.toggle('show', p.getAttribute('data-p') === id); });
@@ -301,6 +305,22 @@
 
     return {
       get category() { return state.category; },
+      /* 수정 화면: 기존 값을 채우고 카테고리는 고정한다. */
+      load: function (data) {
+        setCategory(data.category);
+        [].forEach.call(chips, function (c) {
+          if (c.getAttribute('data-c') !== state.category) c.style.display = 'none';
+          else c.style.pointerEvents = 'none';
+        });
+        if (data.dday_date) host.querySelector('#scDate').value = String(data.dday_date).slice(0, 10);
+        if (data.dday_color) {
+          state.color = data.dday_color;
+          [].forEach.call(host.querySelectorAll('.sc-swatch'), function (x) {
+            x.classList.toggle('active', x.getAttribute('data-color') === data.dday_color);
+          });
+        }
+        if (data.gameHtml) { ta.value = data.gameHtml; refreshSize(); }
+      },
       /* 카테고리별 추가 데이터. 문제가 있으면 Error(메시지) */
       getData: function () {
         var out = { category: state.category };

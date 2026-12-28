@@ -23,7 +23,7 @@
   <meta charset="UTF-8">
   <script src="sharer-auth.js?v=app1"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="sharer-ui.css?v=app1">
+<link rel="stylesheet" href="sharer-ui.css?v=app2">
 
   <meta name="description" content="Sharer의 다양한 게시물들을 끊임없이 탐색해 보세요">
   <meta name="keywords" content="Sharer, 커뮤니티, SNS, 정빈777, 정빈정빈, jbjb, 이미지 ,업로드, 공유, 탐색, 숏폼,게시물">
@@ -57,7 +57,7 @@
   }
   </script>
 
-  <script src="sharer-app-nav.js?v=shell7"></script>
+  <script src="sharer-app-nav.js?v=shell9"></script>
   <script>
     const savedTheme = localStorage.getItem('theme') || 'dark';
     if (savedTheme === 'light') {
@@ -340,6 +340,95 @@ opacity: 1;
       background: linear-gradient(transparent, rgba(0,0,0,0.72));
       z-index: 2;
     }
+    .short-reposters {
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-left: 2px;
+    }
+    .short-reposter {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      margin-right: -8px;
+      border-radius: 50%;
+      border: 2px solid rgba(0,0,0,0.65);
+      background: #2a2a2a;
+      color: #fff;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      animation: reposterIn 0.45s cubic-bezier(0.34,1.56,0.64,1) backwards;
+      transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .short-reposter:hover { transform: translateY(-3px) scale(1.08); z-index: 2; }
+    .short-reposter:active { transform: scale(0.9); }
+    .short-reposter .rp-face { width: 100%; height: 100%; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .rp-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .short-reposter .rp-badge {
+      position: absolute; right: -4px; bottom: -4px;
+      width: 16px; height: 16px; border-radius: 50%;
+      background: #4ade80; color: #04210f;
+      display: flex; align-items: center; justify-content: center;
+      border: 2px solid #000;
+    }
+    .short-reposter .rp-badge svg { width: 9px; height: 9px; stroke-width: 3; }
+    @keyframes reposterIn { from { opacity: 0; transform: scale(0.4) translateY(8px); } to { opacity: 1; transform: none; } }
+    .action-btn.sharer-repost-btn { color: #fff; padding: 0; gap: 4px; font-weight: 650; }
+    .action-btn.sharer-repost-btn svg { width: 26px; height: 26px; stroke-width: 1.8; }
+    .action-btn.sharer-repost-btn.is-on, .action-btn.sharer-repost-btn:hover { color: #4ade80; }
+    .action-btn.sharer-repost-btn .sharer-repost-count { font-size: 12px; font-weight: 650; }
+
+    .repost-pop {
+      position: fixed; inset: 0; z-index: 1200;
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px;
+      background: rgba(0,0,0,0.55);
+      -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+    .repost-pop.show { opacity: 1; }
+    .repost-pop-card {
+      width: min(300px, 100%);
+      padding: 28px 22px 22px;
+      border-radius: 24px;
+      background: var(--bg2, #111);
+      border: 1px solid var(--border2, #2a2a2a);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px;
+      opacity: 0;
+      transform: translateY(18px) scale(0.86);
+      transition: opacity 0.22s ease, transform 0.38s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .repost-pop.show .repost-pop-card { opacity: 1; transform: none; }
+    .repost-pop-avatar { position: relative; width: 76px; height: 76px; animation: reposterIn 0.5s 0.08s cubic-bezier(0.34,1.56,0.64,1) both; }
+    .repost-pop-avatar .rp-face {
+      width: 100%; height: 100%; border-radius: 50%; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--bg3, #1a1a1a); color: var(--t1, #fff); font-size: 28px; font-weight: 700;
+      border: 2px solid var(--border2, #2a2a2a);
+    }
+    .repost-pop-avatar .rp-badge {
+      position: absolute; right: -2px; bottom: -2px;
+      width: 26px; height: 26px; border-radius: 50%;
+      background: #4ade80; color: #04210f;
+      display: flex; align-items: center; justify-content: center;
+      border: 3px solid var(--bg2, #111);
+    }
+    .repost-pop-avatar .rp-badge svg { width: 13px; height: 13px; stroke-width: 2.6; }
+    .repost-pop-text { color: var(--t1, #fff); font-size: 15px; line-height: 1.5; word-break: keep-all; animation: repostTextIn 0.35s 0.14s ease both; }
+    @keyframes repostTextIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .repost-pop-actions { display: flex; gap: 8px; width: 100%; margin-top: 4px; }
+    .repost-pop-actions button {
+      flex: 1; padding: 10px 0; border-radius: 12px; font: inherit; font-size: 13px; font-weight: 650; cursor: pointer;
+      border: 1px solid var(--border2, #2a2a2a); background: var(--bg3, #1a1a1a); color: var(--t1, #fff);
+      transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .repost-pop-actions button.primary { background: var(--t1, #fff); color: var(--bg, #000); border-color: var(--t1, #fff); }
+    .repost-pop-actions button:active { transform: scale(0.95); }
     .short-info-bar { display: none; }
     .short-author-info {
       display: flex;
@@ -1058,6 +1147,12 @@ opacity: 1;
       html[data-theme="light"] .action-btn.liked { background: rgba(0, 0, 0, 0.12); color: #111; }
       html[data-theme="light"] .action-count { color: #111; }
       .action-btn svg { width: 20px; height: 20px; }
+      .action-btn.sharer-repost-btn { background: rgba(255, 255, 255, 0.18); gap: 1px; }
+      html[data-theme="light"] .action-btn.sharer-repost-btn { background: rgba(0, 0, 0, 0.12); color: #111; }
+      .action-btn.sharer-repost-btn svg { width: 19px; height: 19px; }
+      .action-btn.sharer-repost-btn .sharer-repost-count { font-size: 10px; }
+      html[data-theme="light"] .action-btn.sharer-repost-btn.is-on { color: #16a34a; }
+      .short-reposter { width: 30px; height: 30px; }
       .action-count { font-size: 10px; line-height: 1; color: #fff; }
       button.action-count { font-size: 12px; line-height: 1; color: #fff; min-height: 28px; }
       .short-avatar { width: 32px; height: 32px; font-size: 14px; }
@@ -1152,7 +1247,7 @@ opacity: 1;
   </script>
   <div class="sidebar-container" id="sharerSidebarShell" data-turbo-permanent>
     <iframe
-      src="sidebar.html?v=shell7"
+      src="sidebar.html?v=shell8"
       id="sidebarFrame"
       width="72"
       height="100%"
@@ -1237,8 +1332,10 @@ opacity: 1;
   </div>
 
 <script src="sharer-notifications.js"></script>
-<script src="markdown.js"></script>
-<script src="sharer-category.js"></script>
+<script src="markdown.js?v=edit1"></script>
+<script src="sharer-comment-edit.js?v=edit1"></script>
+<script src="sharer-category.js?v=rp1"></script>
+<script src="sharer-repost.js?v=rp1"></script>
 <script src="sharer-follow.js"></script>
 <script>
   // Cloudflare Worker API 프록시 주소 (키 노출 완전 제거)
@@ -1569,6 +1666,57 @@ window.addEventListener('DOMContentLoaded', () => {
 
   let catFilter = SharerCategory.getSaved();
   let loadAllSeq = 0;
+  let followedRepostMap = {};
+
+  function repostFace(u) {
+    const name = u.nickname || String(u.id);
+    return `<span class="rp-face">${u.profile_image ? `<img src="${escapeHtml(u.profile_image)}" alt="">` : escapeHtml((name[0] || '?').toUpperCase())}</span><span class="rp-badge">${SharerRepost.icon}</span>`;
+  }
+
+  function repostersHtml(postId) {
+    const list = followedRepostMap[String(postId)] || [];
+    if (!list.length) return '';
+    return `<div class="short-reposters">${list.slice(0, 5).map((u, i) =>
+      `<button type="button" class="short-reposter" style="animation-delay:${i * 60}ms" aria-label="${escapeHtml(u.nickname || u.id)}님의 리포스트" data-rp-post="${escapeHtml(String(postId))}" data-rp-user="${escapeHtml(String(u.id))}" onclick="openReposter(event, this)">${repostFace(u)}</button>`
+    ).join('')}</div>`;
+  }
+
+  function closeReposter() {
+    const pop = document.getElementById('repostPop');
+    if (!pop) return;
+    pop.id = '';
+    pop.classList.remove('show');
+    pop.style.pointerEvents = 'none';
+    setTimeout(() => pop.remove(), 260);
+  }
+
+  window.openReposter = function(e, btn) {
+    e.stopPropagation();
+    const u = (followedRepostMap[btn.dataset.rpPost] || []).find(x => String(x.id) === btn.dataset.rpUser);
+    if (!u) return;
+    closeReposter();
+    const name = u.nickname || String(u.id);
+    const pop = document.createElement('div');
+    pop.id = 'repostPop';
+    pop.className = 'repost-pop';
+    pop.innerHTML = `
+      <div class="repost-pop-card" role="dialog" aria-modal="true" aria-label="리포스트 정보">
+        <div class="repost-pop-avatar">${repostFace(u)}</div>
+        <div class="repost-pop-text"><b>${escapeHtml(name)}</b>님이 이 게시물을 리포스트했습니다</div>
+        <div class="repost-pop-actions">
+          <button type="button" data-rp-close>닫기</button>
+          <button type="button" class="primary" data-rp-profile>프로필 보기</button>
+        </div>
+      </div>`;
+    pop.addEventListener('click', (ev) => {
+      if (ev.target.closest('[data-rp-profile]')) { closeReposter(); goToProfile(String(u.id), name); return; }
+      if (ev.target === pop || ev.target.closest('[data-rp-close]')) closeReposter();
+    });
+    document.body.appendChild(pop);
+    void pop.offsetWidth;
+    pop.classList.add('show');
+  };
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeReposter(); });
 
   async function loadAllPosts() {
     const seq = ++loadAllSeq;
@@ -1597,6 +1745,10 @@ window.addEventListener('DOMContentLoaded', () => {
         } catch (e) { console.warn('작성자 정보 로드 실패:', e); }
         if (window.SharerFollow) followingAuthorSet = await SharerFollow.followingSet(authorIds);
       }
+      const repostRows = await SharerRepost.loadAll();
+      const followed = await SharerRepost.followedReposts(repostRows);
+      if (seq !== loadAllSeq) return;
+      followedRepostMap = followed;
       shuffleAndDisplay();
     } catch (error) {
       console.error('loadAllPosts 전체 오류:', error);
@@ -1731,6 +1883,7 @@ window.addEventListener('DOMContentLoaded', () => {
     const caption = hasImage && hasContent ? `<div class="short-caption"><div class="short-caption-text">${parseMarkdown(post.content)}</div></div>` : '';
     const overlay = `
       <div class="short-overlay">
+        ${repostersHtml(post.id)}
         <div class="short-author-info" data-uid="${escapeHtml(String(post.author_id))}" data-nick="${escapeHtml(authorName)}" onclick="goToProfile(this.dataset.uid, this.dataset.nick)">
           ${avatarHTML}
           <div class="short-author-name">${escapeHtml(authorName)}${isVerified ? '<span class="verification-badge"></span>' : ''}</div>
@@ -1764,6 +1917,7 @@ window.addEventListener('DOMContentLoaded', () => {
             </button>
             <button type="button" class="action-count" data-like-count="${escapeHtml(String(post.id))}" onclick="openLikes(this.dataset.likeCount)">0</button>
           </div>
+          ${SharerRepost.buttonHtml(post.id, post.author_id, 'action-btn')}
           <button type="button" class="action-btn" data-comment-btn="${post.id}" onclick="openComments('${post.id}')">
             ${comment}
             <span class="action-count" data-comment-count="${post.id}">0</span>
@@ -1983,6 +2137,7 @@ window.addEventListener('DOMContentLoaded', () => {
       }
       if (seq !== commentLoadSeq || String(currentCommentPostId) !== String(postId)) return;
 
+      SharerCommentEdit.setup({ api, user: () => currentUser }, comments);
       const roots = [];
       const repliesByParent = {};
 
@@ -2065,7 +2220,7 @@ window.addEventListener('DOMContentLoaded', () => {
                         ${rIsVerified ? '<span class="verification-badge" style="width:12px;height:12px;"></span>' : ''}
                       </span>
                     </div>
-                    ${rIsMine ? `<button class="comment-del-btn" onclick="deleteComment('${r.id}', '${postId}')">삭제</button>` : ''}
+                    ${rIsMine ? SharerCommentEdit.actions(r, `<button class="comment-del-btn" onclick="deleteComment('${r.id}', '${postId}')">삭제</button>`) : ''}
                   </div>
                   <div class="comment-content">${rLinkedText}</div>
                   <div class="comment-date">${rDate}</div>
@@ -2084,7 +2239,7 @@ window.addEventListener('DOMContentLoaded', () => {
                 ${isVerified ? '<span class="verification-badge" style="width:13px;height:13px;"></span>' : ''}
               </span>
             </div>
-            ${isMine ? `<button class="comment-del-btn" onclick="deleteComment('${c.id}', '${postId}')">삭제</button>` : ''}
+            ${isMine ? SharerCommentEdit.actions(c, `<button class="comment-del-btn" onclick="deleteComment('${c.id}', '${postId}')">삭제</button>`) : ''}
           </div>
           <div class="comment-content">${linkedText}</div>
           <div class="comment-date">${date}</div>
