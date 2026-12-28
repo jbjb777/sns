@@ -47,10 +47,10 @@
     st.textContent = [
       '.sharer-repost-btn{display:inline-flex;align-items:center;gap:7px;background:none;border:0;padding:5px 0;margin:0;color:var(--t3,#444);font:inherit;font-size:13px;font-weight:600;line-height:1;cursor:pointer;transition:color .15s,transform .2s cubic-bezier(.34,1.56,.64,1)}',
       '.sharer-repost-btn svg{width:19px;height:19px;flex-shrink:0;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}',
-      '.sharer-repost-btn:hover{color:var(--green,#4ade80)}',
+      '.sharer-repost-btn:hover{color:var(--blue,#3b82f6)}',
       '.sharer-repost-btn:hover svg{transform:scale(1.18)}',
       '.sharer-repost-btn:active{transform:scale(.9)}',
-      '.sharer-repost-btn.is-on{color:var(--green,#4ade80)}',
+      '.sharer-repost-btn.is-on{color:var(--blue,#3b82f6)}',
       '.sharer-repost-btn.is-on svg{stroke-width:2.5}',
       '.sharer-repost-btn.pop svg{animation:sharerRepostPop .45s cubic-bezier(.34,1.56,.64,1)}',
       '@keyframes sharerRepostPop{0%{transform:rotate(-90deg) scale(.6)}100%{transform:none}}'

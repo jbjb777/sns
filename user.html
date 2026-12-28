@@ -51,6 +51,7 @@
       --t3: #444;
       --pink: #ff6b6b;
       --green: #4ade80;
+      --blue: #3b82f6;
       --r1: 10px;
       --r2: 14px;
       --r3: 20px;
@@ -469,15 +470,65 @@ opacity: 1;
       animation: fadeInEl 0.5s ease 0.5s forwards;
     }
 
-    .section-title {
-      font-size: 14px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--t3);
-      margin-bottom: 20px;
-      padding-bottom: 14px;
+    .profile-post-tabs {
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      gap: 48px;
+      margin: 4px 0 20px;
+      border-top: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
+    }
+    .profile-post-tab {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 56px;
+      padding: 14px 4px 12px;
+      background: none;
+      border: none;
+      color: var(--t3);
+      cursor: pointer;
+      transition: color 0.15s ease, transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .profile-post-tab::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: transparent;
+      border-radius: 2px 2px 0 0;
+      transition: background 0.2s ease, transform 0.2s ease;
+      transform: scaleX(0.4);
+    }
+    .profile-post-tab svg { width: 22px; height: 22px; display: block; }
+    .profile-post-tab:hover { color: var(--t2); }
+    .profile-post-tab:active { transform: scale(0.92); }
+    .profile-post-tab.active { color: var(--t1); }
+    .profile-post-tab.active::after {
+      background: var(--t1);
+      transform: scaleX(1);
+    }
+    .profile-post-tab[data-profile-tab="reposts"].active { color: var(--blue, #3b82f6); }
+    .profile-post-tab[data-profile-tab="reposts"].active::after { background: var(--blue, #3b82f6); }
+    .profile-post-panel { animation: profilePanelIn 0.28s ease; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    @keyframes profilePanelIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: none; }
     }
 
     .post-grid {
@@ -495,6 +546,11 @@ opacity: 1;
       transition: border-color 0.15s, transform 0.2s cubic-bezier(0.34,1.56,0.64,1), background 0.15s;
       position: relative;
     }
+    .posts-section .section-empty {
+      font-size: 14px;
+      color: var(--t3);
+      padding: 8px 0 4px;
+    }
     .post-item-repost {
       display: flex;
       align-items: center;
@@ -502,7 +558,7 @@ opacity: 1;
       padding: 10px 14px;
       font-size: 12px;
       font-weight: 650;
-      color: var(--green, #4ade80);
+      color: var(--blue, #3b82f6);
       border-bottom: 1px solid var(--border);
       min-width: 0;
     }
@@ -950,18 +1006,34 @@ opacity: 1;
         </div>
       </div>
 
-      <div class="posts-section">
-        <div class="section-title">게시물</div>
-        <div id="userPosts">
-          <div class="post-grid">
-            <div class="post-item">
-              <div class="skeleton skeleton-post-image"></div>
-              <div class="post-item-content">
-                <div class="skeleton skeleton-post-text"></div>
-                <div class="skeleton skeleton-post-text" style="width:75%;"></div>
-                <div class="skeleton skeleton-post-text" style="width:55%;"></div>
+      <div class="posts-section" id="userPostsSection">
+        <nav class="profile-post-tabs" role="tablist" aria-label="프로필 콘텐츠">
+          <button type="button" class="profile-post-tab active" role="tab" id="profileTabPosts" aria-selected="true" aria-controls="userPostsPanel" data-profile-tab="posts" onclick="setProfilePostTab('posts')">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span class="sr-only">게시물</span>
+          </button>
+          <button type="button" class="profile-post-tab" role="tab" id="profileTabReposts" aria-selected="false" aria-controls="userRepostsPanel" data-profile-tab="reposts" onclick="setProfilePostTab('reposts')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 9 3-3 3 3"/><path d="M13 18H7a2 2 0 0 1-2-2V6"/><path d="m22 15-3 3-3-3"/><path d="M11 6h6a2 2 0 0 1 2 2v10"/></svg>
+            <span class="sr-only">리포스트</span>
+          </button>
+        </nav>
+        <div class="profile-post-panels">
+          <div id="userPostsPanel" class="profile-post-panel active" role="tabpanel" aria-labelledby="profileTabPosts">
+            <div id="userPosts">
+              <div class="post-grid">
+                <div class="post-item">
+                  <div class="skeleton skeleton-post-image"></div>
+                  <div class="post-item-content">
+                    <div class="skeleton skeleton-post-text"></div>
+                    <div class="skeleton skeleton-post-text" style="width:75%;"></div>
+                    <div class="skeleton skeleton-post-text" style="width:55%;"></div>
+                  </div>
+                </div>
               </div>
             </div>
+          </div>
+          <div id="userRepostsPanel" class="profile-post-panel" role="tabpanel" aria-labelledby="profileTabReposts" hidden>
+            <div id="userReposts"></div>
           </div>
         </div>
       </div>
@@ -1030,7 +1102,7 @@ opacity: 1;
   <input type="file" id="profileFileInput" accept="image/*" style="display:none;">
 
 <script src="markdown.js?v=edit1"></script>
-<script src="sharer-repost.js?v=rp1"></script>
+<script src="sharer-repost.js?v=rp2"></script>
 <script>
   // ─── NPROGRESS 설정 ───
   NProgress.configure({ minimum: 0.08, trickleSpeed: 200, showSpinner: false });
@@ -1393,12 +1465,39 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 
 let searchPanelOpen = false;
+let profilePostTabActive = 'posts';
+
+window.setProfilePostTab = function (which) {
+  if (which !== 'posts' && which !== 'reposts') which = 'posts';
+  profilePostTabActive = which;
+  document.querySelectorAll('.profile-post-tab').forEach((btn) => {
+    const on = btn.dataset.profileTab === which;
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  const postsPanel = document.getElementById('userPostsPanel');
+  const repostsPanel = document.getElementById('userRepostsPanel');
+  if (postsPanel) {
+    const show = which === 'posts';
+    postsPanel.hidden = !show;
+    postsPanel.classList.toggle('active', show);
+  }
+  if (repostsPanel) {
+    const show = which === 'reposts';
+    repostsPanel.hidden = !show;
+    repostsPanel.classList.toggle('active', show);
+  }
+};
+
 window.toggleSearchPanel = function() {
   if (window.SharerAppNav) SharerAppNav.go('search.html');
   else location.href = 'search.html';
 };
   async function loadUserPosts(nickname) {
     const postsDiv = document.getElementById('userPosts');
+    const repostsDiv = document.getElementById('userReposts');
+    const repostTab = document.getElementById('profileTabReposts');
+    if (repostTab) repostTab.hidden = !window.SharerRepost;
     try {
       const [posts, reposts] = await Promise.all([
         api(`/posts?author=eq.${encodeURIComponent(nickname)}&select=*&order=created_at.desc`),
@@ -1411,28 +1510,49 @@ window.toggleSearchPanel = function() {
         return post.access !== 'private' && post.access !== 'link';
       });
       rawPostsCached = ownPosts;
-      const repostedIds = new Set(reposts.map(p => p.id));
-      const filteredPosts = ownPosts.filter(p => !repostedIds.has(p.id)).concat(reposts).sort((a, b) =>
-        new Date(b.repostedAt || b.created_at) - new Date(a.repostedAt || a.created_at));
+      const ownSorted = ownPosts.slice().sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      const repostSorted = reposts.slice().sort((a, b) => new Date(b.repostedAt) - new Date(a.repostedAt));
 
-      if (!filteredPosts.length) {
+      if (!ownSorted.length && !repostSorted.length) {
         postsDiv.innerHTML = '<div class="no-posts">아직 게시물이 없습니다.</div>';
+        if (repostsDiv) repostsDiv.innerHTML = '<div class="no-posts">리포스트한 게시물이 없습니다.</div>';
+        setProfilePostTab('posts');
         return;
       }
 
-      const postIds = [...new Set(filteredPosts.map(p => p.id))].join(',');
+      const allForLikes = [...ownSorted, ...repostSorted];
+      const postIds = [...new Set(allForLikes.map(p => p.id))].join(',');
       let allLikes = [];
       try {
-        allLikes = await api(`/likes?post_id=in.(${postIds})&select=post_id`) || [];
+        if (postIds) allLikes = await api(`/likes?post_id=in.(${postIds})&select=post_id`) || [];
       } catch (e) {}
 
       const likeCountMap = {};
       allLikes.forEach(l => { likeCountMap[l.post_id] = (likeCountMap[l.post_id] || 0) + 1; });
-      const postsWithLikes = filteredPosts.map(post => ({ ...post, likeCount: likeCountMap[post.id] || 0 }));
-      displayPosts(postsWithLikes);
+      const withLikes = (list) => list.map(post => ({ ...post, likeCount: likeCountMap[post.id] || 0 }));
+
+      if (!ownSorted.length) {
+        postsDiv.innerHTML = '<div class="section-empty">작성한 게시물이 없습니다.</div>';
+      } else {
+        displayPosts(withLikes(ownSorted), postsDiv, false);
+      }
+
+      if (repostsDiv) {
+        if (!repostSorted.length) {
+          repostsDiv.innerHTML = '<div class="no-posts">리포스트한 게시물이 없습니다.</div>';
+        } else {
+          displayPosts(withLikes(repostSorted), repostsDiv, true);
+        }
+      }
+
+      if (profilePostTabActive === 'reposts' && !repostSorted.length) profilePostTabActive = 'posts';
+      if (profilePostTabActive === 'posts' && !ownSorted.length && repostSorted.length) profilePostTabActive = 'reposts';
+      setProfilePostTab(profilePostTabActive);
     } catch (e) {
       console.error('게시물 로드 오류:', e);
       postsDiv.innerHTML = '<div class="no-posts">게시물을 불러오는데 실패했습니다.</div>';
+      if (repostsDiv) repostsDiv.innerHTML = '';
+      setProfilePostTab('posts');
     }
   }
 
@@ -1441,8 +1561,11 @@ window.toggleSearchPanel = function() {
       const rows = await SharerRepost.byUser(viewingUser?.id || userId);
       if (!rows.length) return [];
       const posts = await SharerRepost.postsByIds(rows.map(r => r.post_id));
+      const isOwnProfile = currentUser && viewingUser && String(currentUser.id) === String(viewingUser.id);
       const byId = {};
-      posts.forEach(p => { if (p.access !== 'private' && p.access !== 'link') byId[p.id] = p; });
+      posts.forEach(p => {
+        if (isOwnProfile || (p.access !== 'private' && p.access !== 'link')) byId[p.id] = p;
+      });
       const authors = await SharerRepost.usersByIds([...new Set(posts.map(p => p.author_id).filter(Boolean))]).catch(() => ({}));
       return rows.filter(r => byId[r.post_id]).map(r => {
         const p = byId[r.post_id];
@@ -1494,8 +1617,8 @@ window.toggleSearchPanel = function() {
     container.scrollBy({ left: width, behavior: 'smooth' });
   };
 
-  function displayPosts(posts) {
-    const postsDiv = document.getElementById('userPosts');
+  function displayPosts(posts, container, isRepostSection) {
+    const postsDiv = container || document.getElementById('userPosts');
     const gridDiv = document.createElement('div');
     gridDiv.className = 'post-grid';
     posts.forEach((post, idx) => {
@@ -1504,10 +1627,10 @@ window.toggleSearchPanel = function() {
       postItem.style.cssText = `opacity:0; transform:translateY(10px); transition: opacity 0.35s ease ${idx * 0.06}s, transform 0.35s cubic-bezier(0.22,1,0.36,1) ${idx * 0.06}s, border-color 0.15s, transform 0.2s cubic-bezier(0.34,1.56,0.64,1), background 0.15s;`;
       postItem.onclick = () => { NProgress.start(); (window.SharerAppNav ? SharerAppNav.go(`view.html?id=${post.id}`) : (window.location.href = `view.html?id=${post.id}`)); };
 
-      const timeStr = new Date(post.created_at).toLocaleDateString('ko-KR');
+      const timeStr = new Date(isRepostSection && post.repostedAt ? post.repostedAt : post.created_at).toLocaleDateString('ko-KR');
 
       postItem.innerHTML = `
-        ${post.repostedAt ? `<div class="post-item-repost">${SharerRepost.icon}<span>리포스트</span><span class="post-item-repost-author">· ${escapeHtml(post.repostAuthor)}</span></div>` : ''}
+        ${isRepostSection ? `<div class="post-item-repost">${SharerRepost.icon}<span>리포스트</span><span class="post-item-repost-author">· ${escapeHtml(post.repostAuthor || post.author || '')}</span></div>` : ''}
         ${renderPostImages(post.image_url)}
         ${post.content ? `<div class="post-item-content"><div class="post-item-text">${parseMarkdown(post.content)}</div></div>` : ''}
         <div class="post-item-footer">
@@ -1537,7 +1660,12 @@ window.toggleSearchPanel = function() {
         </div>
       </div>
     `;
-    document.getElementById('userPosts').innerHTML = '';
+    const up = document.getElementById('userPosts');
+    if (up) up.innerHTML = '';
+    const rd = document.getElementById('userReposts');
+    if (rd) rd.innerHTML = '';
+    profilePostTabActive = 'posts';
+    setProfilePostTab('posts');
   }
 
   window.openStatusModal = function() {
