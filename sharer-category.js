@@ -87,6 +87,7 @@
       'backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:6px;border-radius:999px}',
       '@media (max-width:768px){.sc-float{left:0}}',
       '@media (min-width:769px){.sc-chip .sc-ico{display:none!important}}',
+      '.sc-picker .sc-chip .sc-ico{display:inline-flex!important}',
       '.sc-badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:6px;',
       'background:var(--bg4,#222);color:var(--t2,#888);vertical-align:middle}',
       '.sc-picker{margin:0 0 14px}',
@@ -244,7 +245,7 @@
     host.innerHTML =
       '<div class="sc-chips">' + CATEGORIES.map(function (c) {
         return '<button type="button" class="sc-chip' + (c.id === 'general' ? ' active' : '') + '" data-c="' + c.id + '">' +
-          c.icon + ' ' + esc(c.label) + '</button>';
+          chipIconHtml(c, { fileIcons: true }) + esc(c.label) + '</button>';
       }).join('') + '</div>' +
       '<div class="sc-panel" data-p="dday">' +
         '<label class="sc-label">디데이 날짜</label>' +

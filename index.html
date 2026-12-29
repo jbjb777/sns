@@ -579,6 +579,9 @@ opacity: 1;
       max-height: calc(1.6em * 10);
       overflow: hidden;
       position: relative;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
     }
     .post-content.fade::after {
       display: block;
@@ -1553,19 +1556,8 @@ function updateFeedCompose() {
 }
 
 function applyFadeEffect() {
-  const elements = document.querySelectorAll('.post-content');
-  elements.forEach(el => {
-    const style = getComputedStyle(el);
-    const lineHeight = parseFloat(style.lineHeight);
-    const visualLines = el.scrollHeight / lineHeight;
-    const html = el.innerHTML || "";
-    const brLines = html.split('<br').length;
-    const totalLines = Math.max(visualLines, brLines);
-    if (totalLines >= 7) {
-      el.classList.add('fade');
-    } else {
-      el.classList.remove('fade');
-    }
+  document.querySelectorAll('.post-content').forEach(el => {
+    el.classList.toggle('fade', el.scrollHeight > el.clientHeight + 2);
   });
 }
 
@@ -2222,6 +2214,7 @@ async function loadPane(pane, more) {
     });
     pane.offset += posts.length;
     pane.done = posts.length < FEED_PAGE;
+    applyFadeEffect();
     hidePageSpinner(pane);
   } catch (err) {
     console.error('게시물 로드 오류:', err);

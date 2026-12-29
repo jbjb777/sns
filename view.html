@@ -581,7 +581,8 @@ opacity: 1;
       position: relative;
       border-radius: var(--r3);
       overflow: hidden;
-      background: var(--bg);
+      background: #000;
+      border: 1px solid var(--border);
     }
     .image-carousel {
       display: flex;
@@ -589,45 +590,70 @@ opacity: 1;
       scroll-snap-type: x mandatory;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
-      gap: 8px;
-      padding: 4px;
+      gap: 0;
+      padding: 0;
     }
     .image-carousel::-webkit-scrollbar { display: none; }
     .carousel-slide {
       flex: 0 0 100%;
       scroll-snap-align: start;
       position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+      min-width: 0;
     }
     .carousel-slide img {
       width: 100%;
-      max-height: 620px;
+      max-height: min(70vh, 620px);
+      height: auto;
       object-fit: contain;
-      border-radius: var(--r3);
-      border: 1px solid var(--border);
+      border: none;
+      border-radius: 0;
       display: block;
       cursor: pointer;
+      user-select: none;
+      -webkit-user-drag: none;
     }
     .carousel-nav {
       position: absolute;
       top: 50%;
       transform: translateY(-50%);
-      background: rgba(0,0,0,0.6);
-      color: white;
-      border: none;
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      box-sizing: border-box;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 20px;
+      border: 1px solid var(--border2);
+      background: var(--bg2);
+      border-radius: 999px;
+      color: var(--t2);
       cursor: pointer;
       z-index: 10;
-      transition: all 0.2s;
+      -webkit-tap-highlight-color: transparent;
+      transition: color 0.2s, background 0.2s, border-color 0.2s, transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .carousel-nav svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+      transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1);
     }
     .carousel-nav:hover {
-      background: rgba(0,0,0,0.85);
-      transform: translateY(-50%) scale(1.1);
+      color: var(--t1);
+      background: var(--bg3);
+      border-color: var(--border3);
+      transform: translateY(-50%) scale(1.08);
+    }
+    .carousel-nav.prev:hover svg { transform: translateX(-2px); }
+    .carousel-nav.next:hover svg { transform: translateX(2px); }
+    .carousel-nav:active { transform: translateY(-50%) scale(0.88); }
+    .carousel-nav:focus-visible {
+      outline: 2px solid var(--t1);
+      outline-offset: 2px;
     }
     .carousel-nav.prev { left: 12px; }
     .carousel-nav.next { right: 12px; }
@@ -1093,7 +1119,8 @@ opacity: 1;
       .header-actions { flex-shrink: 0; gap: 8px; }
       .header-actions .access-badge { padding: 8px 12px; }
       .author-info { min-width: 0; }
-      .carousel-nav { width: 36px; height: 36px; font-size: 18px; }
+      .carousel-nav { width: 36px; height: 36px; }
+      .carousel-nav svg { width: 18px; height: 18px; }
 
       .search-panel {
         left: 0;
@@ -1869,8 +1896,12 @@ window.addEventListener('DOMContentLoaded', () => {
 
     if (urls.length > 1) {
       html += `
-        <button class="carousel-nav prev" onclick="prevSlide('${postId}')">‹</button>
-        <button class="carousel-nav next" onclick="nextSlide('${postId}')">›</button>
+        <button type="button" class="carousel-nav prev" aria-label="이전 이미지" onclick="prevSlide('${postId}')">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <button type="button" class="carousel-nav next" aria-label="다음 이미지" onclick="nextSlide('${postId}')">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
         <div class="carousel-indicators" id="indicators-${postId}"></div>`;
     }
     html += `</div>`;
