@@ -148,42 +148,68 @@
     .header {
       background: var(--bg);
       border-bottom: 1px solid var(--border);
-      padding: 12px 12px 12px 8px;
+      padding: 14px 16px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-shrink: 0;
       gap: 8px;
     }
-    .header-left { display: flex; align-items: center; gap: 14px; }
-    .back-btn {
-      width: 36px; height: 36px;
-      border-radius: 10px;
+    .header-left { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1; }
+    .header-title { font-size: 20px; font-weight: 750; letter-spacing: -0.3px; }
+    [hidden] { display: none !important; }
+    .dm-container { position: relative; }
+    .dm-tabs { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .dm-tab {
+      border: none; background: var(--bg3); color: var(--t2);
+      font: inherit; font-size: 13px; font-weight: 750; letter-spacing: -0.2px;
+      padding: 7px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+      transition: background 0.18s, color 0.18s, transform 0.18s;
+    }
+    .dm-tab.active { background: var(--t1); color: var(--bg); }
+    .dm-tab:hover { transform: translateY(-1px); }
+    .dm-tab:active { transform: scale(0.97); }
+
+    .compose-btn {
+      width: 40px; height: 40px;
       border: none;
+      border-radius: 12px;
       background: none;
-      color: var(--t2);
+      color: var(--t1);
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: all 0.15s;
+      transition: background 0.15s, transform 0.15s;
     }
-    .back-btn:hover { color: var(--t1); background: var(--bg3); }
-    .back-btn:active { transform: scale(0.82); }
-    .header-title { font-size: 16px; font-weight: 600; }
+    .compose-btn:hover { background: var(--bg3); }
+    .compose-btn:active { transform: scale(0.92); }
+    .compose-btn svg { display: block; }
 
-    .header-right .action-btn {
-      background: var(--t1);
-      color: var(--bg);
-      border: none;
-      padding: 8px 16px;
-      border-radius: 20px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.2s;
+    .room-search {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 10px 12px 8px;
+      padding: 0 12px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--bg3);
+      color: var(--t2);
+      flex-shrink: 0;
     }
-    .header-right .action-btn:active { transform: scale(0.95); }
+    .room-search svg { flex-shrink: 0; }
+    .room-search input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: var(--t1);
+      font: inherit;
+      font-size: 14px;
+    }
+    .room-search input::placeholder { color: var(--t3); }
 
     /* DM LAYOUT */
     .dm-container {
@@ -229,7 +255,219 @@
     .room-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
     .room-name { font-size: 15px; font-weight: 650; color: var(--t1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .room-last-msg { font-size: 13px; color: var(--t2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .room-item.unread .room-name { font-weight: 800; }
+    .room-item.unread .room-last-msg { color: var(--t1); font-weight: 600; }
+    .room-item.unread .room-time { color: var(--t2); }
     .dm-empty { color: var(--t2); font-size: 14px; line-height: 1.6; text-align: center; padding: 48px 24px; }
+    .dm-empty p { margin: 0 0 14px; }
+    .dm-empty-btn, .empty-start-btn {
+      border: none;
+      background: var(--t1);
+      color: var(--bg);
+      border-radius: 999px;
+      padding: 10px 16px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .dm-empty-btn:active, .empty-start-btn:active { transform: scale(0.97); }
+
+    .share-section-title {
+      padding: 16px 16px 8px; font-size: 13px; font-weight: 750; color: var(--t2);
+    }
+    .share-row {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 16px; cursor: pointer;
+      transition: background 0.18s, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .share-row.share-enter, .share-post.share-enter {
+      animation: roomItemIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: calc(var(--room-i, 0) * 28ms);
+    }
+    .share-row:hover { background: var(--bg2); }
+    .share-row:active { transform: scale(0.985); }
+    .share-row-av {
+      width: 52px; height: 52px; border-radius: 18px; overflow: hidden;
+      background: var(--bg4); display: flex; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: 750; flex-shrink: 0;
+    }
+    .share-row-av img { width: 100%; height: 100%; object-fit: cover; }
+    .share-row-main { flex: 1; min-width: 0; }
+    .share-row-top { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+    .share-row-name {
+      font-size: 16px; font-weight: 750; color: var(--t1);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .share-row-count { font-size: 13px; color: var(--t2); font-weight: 700; flex-shrink: 0; }
+    .share-row-preview {
+      margin-top: 3px; font-size: 13px; color: var(--t2);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .share-row-side { flex-shrink: 0; text-align: right; }
+    .share-row-time { font-size: 12px; color: var(--t3); }
+    .share-row-comments { margin-top: 6px; font-size: 12px; color: var(--t2); font-weight: 650; }
+
+    .create-type-step { display: flex; flex-direction: column; gap: 10px; padding: 8px 0 4px; }
+    .create-type-card {
+      border: 1px solid var(--border2); background: var(--bg); color: var(--t1);
+      border-radius: 16px; padding: 16px; text-align: left; cursor: pointer; font: inherit;
+      transition: background 0.18s, transform 0.18s;
+    }
+    .create-type-card strong { display: block; font-size: 15px; margin-bottom: 4px; }
+    .create-type-card span { display: block; font-size: 13px; color: var(--t2); line-height: 1.4; }
+    .create-type-card:hover { background: var(--bg3); }
+    .create-type-card:active { transform: scale(0.985); }
+    #createFormStep { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+    .share-create-fields { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; max-height: min(62vh, 560px); overflow-y: auto; }
+    .share-create-fields input, .share-create-fields textarea {
+      width: 100%; border: 1px solid var(--border2); background: var(--bg); color: var(--t1);
+      border-radius: 12px; padding: 12px 14px; font: inherit; font-size: 14px; outline: none;
+    }
+    .share-create-fields textarea { min-height: 72px; resize: none; }
+    .share-image-picks { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; }
+    .share-image-pick {
+      position: relative; border: 1px dashed var(--border2); background: var(--bg3); color: var(--t2);
+      border-radius: 14px; min-height: 92px; display: flex; align-items: center; justify-content: center;
+      overflow: hidden; cursor: pointer; font-size: 12px; font-weight: 700; text-align: center; padding: 8px;
+    }
+    .share-image-pick.banner { aspect-ratio: 16 / 9; min-height: 0; }
+    .share-image-pick.profile { aspect-ratio: 1; }
+    .share-image-pick img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .share-tag-box { position: relative; }
+    .share-tag-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .share-tag-chip, .share-join-tag {
+      border: none; background: transparent; color: #4c8dff; font: inherit; font-size: 14px; font-weight: 700; padding: 0; cursor: pointer;
+    }
+    .share-tag-suggest {
+      display: none; flex-direction: column; border: 1px solid var(--border2); border-radius: 12px; overflow: hidden; background: var(--bg);
+    }
+    .share-tag-suggest.open { display: flex; }
+    .share-tag-suggest button {
+      border: none; background: none; color: var(--t1); text-align: left; padding: 10px 12px; font: inherit; cursor: pointer;
+    }
+    .share-tag-suggest button:hover { background: var(--bg3); }
+    .share-role-badge { margin-left: 6px; font-size: 11px; font-weight: 750; color: var(--t2); }
+    .share-mod-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .share-mod-actions button {
+      border: 1px solid var(--border2); background: var(--bg3); color: var(--t1);
+      border-radius: 999px; padding: 4px 8px; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .message-bubble.is-hidden { color: var(--t2); font-style: italic; }
+    .hide-trigger-btn {
+      border: none; background: none; color: var(--t3); cursor: pointer; padding: 0 2px; font: inherit; font-size: 11px; font-weight: 700;
+    }
+    .create-back-btn {
+      width: 32px; height: 32px; border: none; background: none; color: var(--t1);
+      display: flex; align-items: center; justify-content: center; cursor: pointer; border-radius: 50%;
+    }
+
+    .share-mine-pane {
+      display: none; width: 320px; flex-shrink: 0; flex-direction: column;
+      border-right: 1px solid var(--border); background: var(--bg);
+    }
+    .dm-container.share-mode .chat-pane { display: none !important; }
+    .dm-container.share-mode.share-chat-open .chat-pane { display: flex !important; }
+    .dm-container.share-mode.share-chat-open .chat-header .mobile-back-to-list {
+      display: flex; background: none; border: none; color: var(--t1);
+      padding: 4px; cursor: pointer; align-items: center; justify-content: center;
+    }
+    .share-mine-head, .share-explore-head {
+      padding: 18px 16px 10px; font-size: 14px; font-weight: 750; color: var(--t1);
+    }
+    .share-explore-head { padding: 14px 16px 6px; }
+    .share-post {
+      padding: 16px 16px 14px; border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .share-post:hover { background: var(--bg2); }
+    .share-post-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .share-post-head .room-avatar { width: 40px; height: 40px; }
+    .share-post-meta { min-width: 0; flex: 1; }
+    .share-post-name {
+      font-size: 15px; font-weight: 750; color: var(--t1);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .share-post-time { margin-top: 2px; font-size: 12px; color: var(--t3); }
+    .share-post-content {
+      font-size: 14px; line-height: 1.55; color: var(--t1);
+      white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word;
+    }
+    .share-post-actions { display: flex; align-items: center; gap: 18px; margin-top: 12px; color: var(--t3); }
+    .share-post-like, .share-post-reply {
+      display: flex; align-items: center; gap: 7px; color: var(--t3);
+      background: none; border: none; padding: 0; font: inherit; font-size: 13px; font-weight: 650;
+    }
+    .share-post-like svg { width: 19px; height: 19px; fill: currentColor; }
+    .share-post-reply svg { width: 18px; height: 18px; }
+    .share-feed-more { padding: 18px 0 24px; text-align: center; color: var(--t3); font-size: 13px; }
+
+    .share-join-pane {
+      position: absolute; top: 0; right: 0; bottom: 0; left: 320px;
+      background: var(--bg); z-index: 24;
+      display: none; flex-direction: column;
+    }
+    .share-join-pane.open {
+      display: flex;
+      animation: shareJoinIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes shareJoinIn {
+      from { opacity: 0; transform: translateX(18px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .share-join-head {
+      display: flex; align-items: center; gap: 8px;
+      padding: 14px 16px; border-bottom: 1px solid var(--border);
+    }
+    .share-join-head h2 { flex: 1; font-size: 16px; font-weight: 750; }
+    .share-join-head .mobile-back-to-list { display: flex; background: none; border: none; color: var(--t1); padding: 4px; cursor: pointer; align-items: center; justify-content: center; }
+    .share-join-head { position: absolute; top: 0; left: 0; right: 0; z-index: 2; border-bottom: none; background: linear-gradient(to bottom, rgba(0,0,0,0.45), transparent); }
+    .share-join-head h2 { color: #fff; }
+    .share-join-head .mobile-back-to-list { color: #fff; }
+    .share-join-body { flex: 1; overflow-y: auto; padding: 0 0 12px; }
+    .share-join-banner {
+      width: 100%; aspect-ratio: 16 / 10; max-height: min(42vh, 360px); background: var(--bg4); overflow: hidden;
+    }
+    .share-join-banner img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .share-join-thumb {
+      width: 72px; height: 72px; border-radius: 22px; overflow: hidden;
+      background: var(--bg4); display: flex; align-items: center; justify-content: center;
+      font-size: 28px; font-weight: 800; margin: -28px 18px 10px; border: 3px solid var(--bg); position: relative; z-index: 1;
+    }
+    .share-join-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .share-join-thumb .room-avatar { width: 100%; height: 100%; border-radius: 18px; }
+    .share-join-hero { display: flex; flex-direction: column; gap: 8px; margin: 0 18px 14px; text-align: left; }
+    .share-join-hero h3 { font-size: 22px; font-weight: 800; }
+    .share-join-hero p { color: var(--t2); font-size: 14px; line-height: 1.5; }
+    .share-join-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .share-join-stats { display: flex; justify-content: flex-start; gap: 12px; color: var(--t2); font-size: 13px; font-weight: 600; }
+    .share-join-preview { display: flex; flex-direction: column; gap: 10px; margin: 8px 18px 12px; }
+    .share-join-msg { background: var(--bg3); border-radius: 14px; padding: 10px 12px; }
+    .share-join-msg b { display: block; font-size: 12px; color: var(--t2); margin-bottom: 4px; }
+    .share-join-msg span { font-size: 14px; line-height: 1.45; }
+    .share-join-actions { display: flex; gap: 8px; padding: 8px 16px calc(28px + env(safe-area-inset-bottom, 0px)); border-top: none; }
+    .share-join-actions .modal-btn { flex: 1; margin-top: 0; }
+    .share-join-actions .share-ghost-btn { background: var(--bg3); color: var(--t1); }
+    .share-link-btn { margin-bottom: 10px; }
+    .share-sheet-thumb {
+      width: 64px; height: 64px; border-radius: 22px; overflow: hidden; margin: 8px auto 12px;
+      background: var(--bg4); display: flex; align-items: center; justify-content: center;
+      font-size: 24px; font-weight: 800;
+    }
+    .share-sheet-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .share-sheet-url {
+      background: var(--bg); border: 1px solid var(--border2); border-radius: 12px;
+      padding: 12px; font-size: 12px; color: var(--t2); word-break: break-all; margin-bottom: 8px;
+    }
+    @media (min-width: 769px) {
+      .dm-container.share-mode .share-mine-pane { display: flex; order: -1; }
+      .dm-container.share-mode .room-list-pane { width: auto; flex: 1; border-right: none; }
+      .dm-container.share-mode .chat-pane { display: none; }
+      .dm-container.share-mode .share-join-pane { left: 320px; right: 0; }
+      .dm-container.share-mode.share-chat-open .room-list-pane { display: none; }
+      .dm-container.share-mode.share-chat-open .chat-pane { display: flex !important; flex: 1; }
+      .dm-container.share-mode.share-join-open .room-list-pane { visibility: hidden; }
+    }
 
     /* 카카오톡 스타일 멀티 프로필 아바타 */
     .room-avatar {
@@ -279,6 +517,7 @@
     .chat-empty-state svg { width: 48px; height: 48px; margin-bottom: 16px; opacity: 0.5; }
     .chat-empty-state p { font-size: 15px; font-weight: 650; color: var(--t1); }
     .chat-empty-state span { font-size: 13px; color: var(--t2); margin-top: 6px; }
+    .chat-empty-state .empty-start-btn { margin-top: 18px; }
 
     .chat-header {
       padding: 16px 24px;
@@ -290,7 +529,14 @@
     }
     .chat-header-info { display: flex; align-items: center; gap: 12px; }
     .mobile-back-to-list { display: none; }
-    .chat-title { font-size: 16px; font-weight: 700; color: var(--t1); }
+    .chat-title {
+      font-size: 16px; font-weight: 700; color: var(--t1);
+      background: none; border: none; padding: 0; font-family: inherit;
+      cursor: pointer; text-align: left;
+      max-width: min(46vw, 280px);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .chat-title:hover { opacity: 0.82; }
     
     .chat-header-actions { display: flex; gap: 8px; align-items: center; }
     .chat-header-actions button {
@@ -312,7 +558,7 @@
     .message-wrapper.other { align-self: flex-start; align-items: flex-start; }
 
     .message-sender { font-size: 11px; color: var(--t3); margin-bottom: 4px; margin-left: 4px; margin-right: 4px; }
-    .message-bubble { padding: 12px 16px; border-radius: 20px; font-size: 14px; line-height: 1.5; word-break: break-all; }
+    .message-bubble { padding: 12px 16px; border-radius: 20px; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; word-break: break-word; }
     .message-bubble.photo { padding: 4px; overflow: hidden; }
     .dm-photo { display: block; width: min(240px, 64vw); max-height: 320px; object-fit: cover; border-radius: 16px; cursor: pointer; }
     .dm-photo-cap { padding: 8px 10px 6px; font-size: 14px; line-height: 1.45; word-break: break-word; }
@@ -431,9 +677,31 @@
       .dm-container.room-active .chat-pane { transform: translateX(0); pointer-events: auto; }
       .chat-pane.chat-switch { animation: none; }
       .mobile-back-to-list { display: flex; background: none; border: none; color: var(--t1); padding: 4px; cursor: pointer; align-items: center; justify-content: center; }
+      .header { padding: 12px 16px; }
       .chat-header { padding: 12px 16px; }
       .chat-messages { padding: 16px; }
       .chat-input-area { padding: 12px 16px; }
+      .chat-title { max-width: 42vw; }
+      .dm-tab { font-size: 12px; padding: 7px 10px; }
+      .share-join-pane { left: 0; }
+      .dm-container.share-mode { flex-direction: column; }
+      .dm-container.share-mode .share-mine-pane {
+        display: flex; width: 100%; max-height: 46%;
+        border-right: none; border-bottom: 1px solid var(--border);
+      }
+      .dm-container.share-mode .share-mine-pane .rooms-scroll-area { max-height: 100%; }
+      .dm-container.share-mode.share-chat-open .chat-pane,
+      .dm-container.share-mode.share-join-open .share-join-pane { display: flex !important; }
+      .dm-container.share-mode.share-chat-open .chat-pane {
+        transform: none !important;
+        pointer-events: auto !important;
+      }
+      .dm-container.share-mode.share-join-open .share-join-pane {
+        left: 0;
+        right: 0;
+        transform: none;
+        animation: none;
+      }
     }
   
     /* === 사이드바 검색 패널 (index.html 동일) === */
@@ -1571,18 +1839,26 @@
   <div class="main-wrapper sharer-main-swap">
     <div class="dm-container" id="dmContainer">
       <div class="room-list-pane">
-        <div class="header">
+        <div class="header" id="dmListHeader">
           <div class="header-left">
-            <button class="back-btn" onclick="window.location.href='index.html'">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M5 12l7-7M5 12l7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-            <span class="header-title">메시지</span>
+            <div class="dm-tabs" role="tablist">
+              <button class="dm-tab active" type="button" id="dmTabInbox" onclick="switchDmTab('inbox')">메시지</button>
+              <button class="dm-tab" type="button" id="dmTabShare" onclick="switchDmTab('share')">셰어메시지 참가</button>
+            </div>
           </div>
           <div class="header-right">
-            <button class="action-btn" onclick="openCreateRoomModal()">새 채팅</button>
+            <button class="compose-btn" id="composeBtn" type="button" onclick="openCreateRoomModal()" aria-label="새 채팅">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-square-pen preview-icon"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></svg>
+            </button>
           </div>
         </div>
+        <label class="room-search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input id="roomSearchInput" type="search" placeholder="대화 검색" autocomplete="off" oninput="filterRoomList(this.value)">
+        </label>
         <div class="rooms-scroll-area" id="roomList"></div>
+        <div class="share-explore-head" id="shareExploreHead" hidden>탐색</div>
+        <div class="rooms-scroll-area" id="shareList" hidden></div>
       </div>
 
       <div class="chat-pane" id="chatPane">
@@ -1592,6 +1868,7 @@
           </svg>
           <p>대화를 선택하세요</p>
           <span>새 채팅으로 시작할 수도 있어요</span>
+          <button class="empty-start-btn" type="button" onclick="openCreateRoomModal()">새 채팅 시작</button>
         </div>
 
         <div class="chat-header" id="chatHeader" style="display: none;">
@@ -1599,10 +1876,12 @@
             <button class="mobile-back-to-list" onclick="closeRoom()">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
-            <div class="chat-title" id="activeRoomName">채팅방 이름</div>
+            <button class="chat-title" type="button" id="activeRoomName" onclick="openRoomInfoModal()">채팅방 이름</button>
           </div>
           <div class="chat-header-actions">
-            <button onclick="openInviteModal()">+ 초대</button>
+            <button type="button" onclick="openInviteModal()" aria-label="초대">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+            </button>
             <button type="button" id="roomInfoBtn" onclick="openRoomInfoModal()" aria-label="채팅방 정보">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
             </button>
@@ -1635,14 +1914,30 @@
               </button>
               <input id="dmImageInput" type="file" accept="image/*" hidden onchange="pickDmImage(this)">
               <textarea class="chat-input" id="messageInput" placeholder="메시지를 입력하세요..." rows="1" oninput="resizeInput(this)" onkeydown="checkEnter(event)"></textarea>
-              <button class="emoji-btn" type="button" aria-label="이모지" onclick="document.getElementById('messageInput').focus()">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 14c.8 1.6 2.1 2.4 3.5 2.4s2.7-.8 3.5-2.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="9.5" r="1.1" fill="currentColor"/><circle cx="15" cy="9.5" r="1.1" fill="currentColor"/></svg>
-              </button>
-              <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+              <button class="send-btn" id="sendBtn" onclick="sendMessage()" disabled>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </button>
             </div>
           </div>
+        </div>
+      </div>
+
+      <aside class="share-mine-pane" id="shareMinePane">
+        <div class="share-mine-head">참여 중</div>
+        <div class="rooms-scroll-area" id="shareMineList"></div>
+      </aside>
+
+      <div class="share-join-pane" id="shareJoinPane">
+        <div class="share-join-head">
+          <button class="mobile-back-to-list" type="button" onclick="closeShareJoin()" aria-label="목록">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <h2>셰어 메시지</h2>
+        </div>
+        <div class="share-join-body" id="shareJoinBody"></div>
+        <div class="share-join-actions">
+          <button class="modal-btn share-ghost-btn" type="button" id="shareLinkBtn" onclick="shareCurrentShareRoom()">공유</button>
+          <button class="modal-btn" type="button" id="shareJoinBtn" onclick="joinCurrentShareRoom()">참여하기</button>
         </div>
       </div>
     </div>
@@ -1657,21 +1952,67 @@
     <div class="modal-content picker-sheet">
       <div class="sheet-drag-area"><div class="sheet-handle"></div></div>
       <div class="picker-head">
-        <button class="modal-close" onclick="closeModals()" aria-label="닫기">
+        <button class="modal-close" id="createCloseBtn" onclick="closeModals()" aria-label="닫기">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
-        <div class="modal-title">새 메시지</div>
-        <button class="picker-go" id="createRoomBtn" onclick="createRoom()" disabled>채팅</button>
+        <button class="create-back-btn" id="createBackBtn" type="button" hidden onclick="backCreateType()" aria-label="뒤로">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="modal-title" id="createModalTitle">새 메시지</div>
+        <button class="picker-go" id="createRoomBtn" onclick="createRoom()" disabled hidden>채팅</button>
       </div>
-      <div class="picker-to">
-        <span class="picker-to-label">받는 사람:</span>
-        <div class="picker-chips" id="createSelectedBox"></div>
-        <input id="createUserFilter" type="text" placeholder="검색" autocomplete="off" oninput="filterPicker('create', this.value)">
+      <div class="create-type-step" id="createTypeStep">
+        <button class="create-type-card" type="button" onclick="chooseCreateType('private')">
+          <strong>비공개</strong>
+          <span>초대한 사람만 들어오는 원래 채팅입니다.</span>
+        </button>
+        <button class="create-type-card" type="button" onclick="chooseCreateType('share')">
+          <strong>셰어 메시지</strong>
+          <span>만든 방이 참가 목록에 올라가고, 링크로도 들어올 수 있습니다.</span>
+        </button>
       </div>
-      <div class="form-group picker-name" id="createNameGroup" hidden>
-        <input type="text" id="newRoomName" placeholder="그룹 이름">
+      <div id="createFormStep" hidden>
+        <div class="share-create-fields" id="shareCreateFields" hidden>
+          <div class="share-image-picks">
+            <label class="share-image-pick banner" id="shareBannerPick">
+              <span>배너 이미지</span>
+              <input type="file" accept="image/*" hidden onchange="pickShareCreateImage(this, 'banner')">
+            </label>
+            <label class="share-image-pick profile" id="shareProfilePick">
+              <span>방 프로필</span>
+              <input type="file" accept="image/*" hidden onchange="pickShareCreateImage(this, 'profile')">
+            </label>
+          </div>
+          <input type="text" id="shareRoomName" placeholder="셰어 메시지 이름" maxlength="40" oninput="syncCreateBtn()">
+          <textarea id="shareRoomDesc" placeholder="소개 (선택)" maxlength="200"></textarea>
+          <div class="share-tag-box">
+            <div class="share-tag-chips" id="shareTagChips"></div>
+            <input type="text" id="shareTagInput" placeholder="태그 검색 후 선택, 없으면 입력하고 스페이스" maxlength="20" autocomplete="off" oninput="searchShareTags(this.value)" onkeydown="shareTagKey(event)">
+            <div class="share-tag-suggest" id="shareTagSuggest"></div>
+          </div>
+        </div>
+        <div class="picker-to" id="createPickerTo">
+          <span class="picker-to-label">받는 사람:</span>
+          <div class="picker-chips" id="createSelectedBox"></div>
+          <input id="createUserFilter" type="text" placeholder="검색" autocomplete="off" oninput="filterPicker('create', this.value)">
+        </div>
+        <div class="form-group picker-name" id="createNameGroup" hidden>
+          <input type="text" id="newRoomName" placeholder="그룹 이름">
+        </div>
+        <div class="picker-list" id="createUserList"></div>
       </div>
-      <div class="picker-list" id="createUserList"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="shareLinkModal">
+    <div class="modal-content" style="max-width:360px;text-align:center;">
+      <button class="modal-close" onclick="closeShareLinkModal()" aria-label="닫기">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="share-sheet-thumb" id="shareSheetThumb">셰</div>
+      <div class="modal-title" id="shareSheetTitle">셰어 메시지</div>
+      <div class="share-sheet-url" id="shareSheetUrl"></div>
+      <button class="modal-btn" type="button" onclick="copyShareLinkNow()">링크 복사</button>
     </div>
   </div>
 
@@ -1758,6 +2099,7 @@
         <label>참여 멤버 리스트</label>
         <div class="user-select-list" id="roomMembersList"></div>
       </div>
+      <button class="modal-btn share-link-btn" type="button" id="roomShareLinkBtn" hidden onclick="shareActiveRoomLink()">링크 공유</button>
       <button class="modal-btn danger" onclick="openLeaveRoomConfirm()">방 나가기</button>
     </div>
   </aside>
@@ -1779,8 +2121,26 @@
     const API_BASE = "https://sharer-api.alexeom97.workers.dev/api";
     let currentUser = null;
     let usersCache = {}; 
-    let roomMembersMap = {}; 
+    let roomMembersMap = {};
+    let roomsCache = {};
     let activeRoomId = null;
+    let dmListTab = 'inbox';
+    let createRoomType = '';
+    let activeShareRoomId = null;
+    let shareRoomsCache = [];
+    let shareFeedSeen = [];
+    let shareFeedLoading = false;
+    let shareFeedDone = false;
+    let shareFeedSeq = 0;
+    let shareFeedObserver = null;
+    let shareMineSig = '';
+    let shareMineAnimated = false;
+    let shareHistoryLock = false;
+    let shareCreateBannerUrl = '';
+    let shareCreateProfileUrl = '';
+    let shareCreateTags = [];
+    let shareTagSearchTimer = null;
+    let activeShareRole = '';
     let messagePollInterval = null;
     let isSending = false;
     let selectedUserIds = new Set();
@@ -1930,7 +2290,15 @@
 
     // 상단 새 메시지 알림을 누르면 해당 대화방을 바로 연다.
     function openRequestedRoom() {
-      const roomId = new URLSearchParams(window.location.search).get('room');
+      const params = new URLSearchParams(window.location.search);
+      const shareId = params.get('share');
+      const roomId = params.get('room');
+      if (shareId || params.get('tab') === 'share') {
+        switchDmTab('share');
+        if (shareId) openShareJoin(shareId);
+        else if (roomId) openJoinedShareRoom(roomId);
+        return;
+      }
       if (!roomId) return;
       const roomEl = document.querySelector(`.room-item[data-room-id="${roomId}"]`);
       if (roomEl) roomEl.click();
@@ -1985,7 +2353,7 @@
       for(let i=0; i<6; i++) {
         html += `
         <div class="room-item" style="pointer-events:none;">
-          <div class="skeleton" style="width:48px; height:48px; border-radius:18px; flex-shrink:0;"></div>
+          <div class="skeleton" style="width:48px; height:48px; border-radius:50%; flex-shrink:0;"></div>
           <div class="room-info" style="gap:8px;">
             <div class="skeleton" style="width:50%; height:16px; border-radius:4px;"></div>
             <div class="skeleton" style="width:70%; height:13px; border-radius:4px;"></div>
@@ -2066,7 +2434,8 @@
     function startRoomListPolling() {
       if (roomListPollInterval) clearInterval(roomListPollInterval);
       roomListPollInterval = setInterval(() => {
-        checkRoomInvites();
+        if (dmListTab === 'share') loadShareRooms(true);
+        else checkRoomInvites();
       }, 3000);
     }
 
@@ -2087,7 +2456,7 @@
       try {
         const myMemberships = await api(`/dm_room_members?user_id=eq.${encodeURIComponent(currentUser.id)}`);
         if (!myMemberships || myMemberships.length === 0) {
-          document.getElementById('roomList').innerHTML = '<div class="dm-empty">참여 중인 대화가 없습니다.<br>새 채팅으로 시작할 수 있어요.</div>';
+          document.getElementById('roomList').innerHTML = '<div class="dm-empty"><p>참여 중인 대화가 없습니다.</p><button class="dm-empty-btn" type="button" onclick="openCreateRoomModal()">새 채팅 시작</button></div>';
           return;
         }
 
@@ -2103,6 +2472,8 @@
         }
 
         const rooms = await api(`/dm_rooms?id=in.(${roomIds.join(',')})&order=created_at.desc`);
+        roomsCache = {};
+        (rooms || []).forEach(room => { roomsCache[room.id] = room; });
         const lastMap = {};
         await Promise.all((rooms || []).map(async (room) => {
           try {
@@ -2134,6 +2505,7 @@
 
     function roomDisplayName(room) {
       let displayRoomName = room.name || '채팅방';
+      if (room.visibility === 'share') return displayRoomName || '셰어 메시지';
       const members = roomMembersMap[room.id] || [];
       if (members.length === 2) {
         const opponentId = members.find(id => id !== currentUser.id);
@@ -2167,8 +2539,10 @@
     async function updateRoomUnread(roomId, lastMsg) {
       const dotEl = document.getElementById(`unreadDot-${roomId}`);
       if (!dotEl) return;
+      const roomEl = dotEl.closest('.room-item');
       dotEl.classList.remove('show');
       dotEl.style.display = '';
+      if (roomEl) roomEl.classList.remove('unread');
       if (!lastMsg || lastMsg.sender_id === currentUser.id || (lastMsg.content || '').startsWith('[SYSTEM] ')) return;
       try {
         const readCheck = await api(`/dm_read?message_id=eq.${lastMsg.id}&user_id=eq.${encodeURIComponent(currentUser.id)}`);
@@ -2176,6 +2550,7 @@
         if (isUnread) {
           dotEl.classList.add('show');
           dotEl.style.display = 'block';
+          if (roomEl) roomEl.classList.add('unread');
         }
       } catch (e) {}
     }
@@ -2221,6 +2596,46 @@
 
       if (canReuse) animateRoomListFlip(listEl, apply);
       else apply();
+      applyRoomFilter();
+    }
+
+    let roomSearchQuery = '';
+    function filterRoomList(value) {
+      roomSearchQuery = value || '';
+      if (dmListTab === 'share') {
+        renderShareMineList(true);
+        loadShareFeed(true);
+      } else applyRoomFilter();
+    }
+    function applyRoomFilter() {
+      const listEl = document.getElementById('roomList');
+      if (!listEl) return;
+      const kw = roomSearchQuery.trim().toLowerCase();
+      const items = [...listEl.querySelectorAll('.room-item[data-room-id]')];
+      if (!items.length) {
+        const leftover = listEl.querySelector('.dm-search-empty');
+        if (leftover) leftover.remove();
+        return;
+      }
+      let visible = 0;
+      items.forEach(el => {
+        const name = (el.querySelector('.room-name')?.textContent || '').toLowerCase();
+        const last = (el.querySelector('.room-last-msg')?.textContent || '').toLowerCase();
+        const show = !kw || name.includes(kw) || last.includes(kw);
+        el.style.display = show ? '' : 'none';
+        if (show) visible += 1;
+      });
+      let emptyEl = listEl.querySelector('.dm-search-empty');
+      if (kw && visible === 0) {
+        if (!emptyEl) {
+          emptyEl = document.createElement('div');
+          emptyEl.className = 'dm-empty dm-search-empty';
+          emptyEl.textContent = '검색 결과가 없습니다.';
+          listEl.appendChild(emptyEl);
+        }
+      } else if (emptyEl) {
+        emptyEl.remove();
+      }
     }
 
     function bumpRoomToTop(roomId, previewText) {
@@ -2236,6 +2651,10 @@
     }
 
     function openRoom(roomId, roomName) {
+      closeShareJoin(true);
+      const container = document.getElementById('dmContainer');
+      if (dmListTab === 'share') container?.classList.add('share-chat-open');
+      else container?.classList.remove('share-chat-open');
       const isSwitching = activeRoomId !== roomId;
 
       // 방 전환 시 이전 방 내용 플리커 방지: 즉시 스켈레톤으로 교체
@@ -2274,17 +2693,37 @@
       // active 클래스 갱신 (data-room-id 기반, 기존 innerHTML 방식 fallback 유지)
       document.querySelectorAll('.room-item').forEach(el => el.classList.remove('active'));
       const activeByDataset = document.querySelector(`.room-item[data-room-id="${roomId}"]`);
-      if (activeByDataset) activeByDataset.classList.add('active');
+      if (activeByDataset) {
+        activeByDataset.classList.add('active');
+        activeByDataset.classList.remove('unread');
+        const openDot = document.getElementById(`unreadDot-${roomId}`);
+        if (openDot) { openDot.classList.remove('show'); openDot.style.display = 'none'; }
+      }
       else {
         const activeEl = Array.from(document.querySelectorAll('.room-item')).find(el => el.innerHTML.includes(roomId));
         if(activeEl) activeEl.classList.add('active');
+      }
+
+      activeShareRole = '';
+      const openedRoom = roomsCache[roomId] || shareRoomsCache.find(room => String(room.id) === String(roomId));
+      if (openedRoom && openedRoom.visibility === 'share') {
+        api(`/share-rooms/${encodeURIComponent(roomId)}`).then(card => {
+          if (String(activeRoomId) !== String(roomId)) return;
+          activeShareRole = card && card.my_role || '';
+          if (card) {
+            roomsCache[roomId] = { ...(roomsCache[roomId] || {}), ...card, visibility: 'share' };
+          }
+          if (isRoomInfoOpen()) renderRoomMembersList();
+          if (activeShareRole === 'owner' || activeShareRole === 'vice') loadMessages(roomId);
+        }).catch(() => {});
       }
 
       if (messagePollInterval) clearInterval(messagePollInterval);
       loadMessages(roomId);
       messagePollInterval = setInterval(() => {
         loadMessages(roomId, true);
-      }, 3000); 
+      }, 3000);
+      if (dmListTab === 'share') syncSharePage(true);
     }
 
     function closeRoom() {
@@ -2301,26 +2740,19 @@
       if (messagePollInterval) clearInterval(messagePollInterval);
       const cm = document.getElementById('chatMessages');
       if (cm) { cm.classList.remove('skeleton-active'); cm.innerHTML = ''; }
-      loadRooms(true);
+      const emptyState = document.getElementById('chatEmptyState');
+      const chatHeader = document.getElementById('chatHeader');
+      const chatInputArea = document.getElementById('chatInputArea');
+      if (emptyState) emptyState.style.display = 'flex';
+      if (chatHeader) chatHeader.style.display = 'none';
+      if (cm) cm.style.display = 'none';
+      if (chatInputArea) chatInputArea.style.display = 'none';
+      document.querySelectorAll('.room-item').forEach(el => el.classList.remove('active'));
+      document.getElementById('dmContainer')?.classList.remove('share-chat-open');
+      closeShareJoin(true);
+      if (dmListTab === 'share') syncSharePage(false);
+      else loadRooms(true);
     }
-// 채팅방 클릭 시
-function openChatRoom(roomId) {
-  document.body.classList.add('chat-room-active');
-  // 채팅방 여는 기존 로직...
-}
-
-// 뒤로가기 or 목록으로 돌아갈 때
-function closeChatRoom() {
-  document.body.classList.remove('chat-room-active');
-  // 목록 보여주는 기존 로직...
-}
-document.querySelector('.back-btn').addEventListener('click', () => {
-  document.body.classList.remove('chat-room-active');
-  try {
-    (window.parent !== window ? window.parent : window).postMessage({ type: 'sharerDmRoom', active: false }, '*');
-    if (window.top && window.top !== window) window.top.postMessage({ type: 'sharerDmRoom', active: false }, '*');
-  } catch (e) {}
-});
 
 
     let currentMessages = [];
@@ -2403,7 +2835,8 @@ document.querySelector('.back-btn').addEventListener('click', () => {
         if (isPolling && currentMessages.length === msgs.length) {
           const prev = currentMessages.map(m=>m.id).join(',');
           const next = msgs.map(m=>m.id).join(',');
-          if (prev === next) {
+          const hiddenChanged = currentMessages.some((m, i) => !!m.hidden !== !!(msgs[i] && msgs[i].hidden));
+          if (prev === next && !hiddenChanged) {
             const ids = msgs.filter(m=>!m.content.startsWith('[SYSTEM] ') && !(m.content && m.content.startsWith('[EMOTION]') && m.reply)).map(m=>m.id);
             const { readMap } = await getReadMapForMessages(ids);
             const need = [];
@@ -2527,6 +2960,8 @@ document.querySelector('.back-btn').addEventListener('click', () => {
             let mainInner = '';
             if(isStandaloneEmotion && standaloneEmotionSrc){
               mainInner = `<img src="${standaloneEmotionSrc}" alt="emotion ${standaloneNum}" class="emotion-display-img" loading="eager">`;
+            } else if (msg.hidden) {
+              mainInner = '가려진 메시지입니다';
             } else if (isDmImage(msg.content)) {
               mainInner = dmImageHtml(msg.content);
             } else {
@@ -2544,6 +2979,8 @@ document.querySelector('.back-btn').addEventListener('click', () => {
           } else {
             if(isStandaloneEmotion && standaloneEmotionSrc){
               bubbleHTML = `<div class="message-bubble" style="padding:8px 12px; display:flex; align-items:center; justify-content:center; min-width:56px; min-height:48px;"><img src="${standaloneEmotionSrc}" alt="emotion ${standaloneNum}" class="emotion-display-img" style="width:32px;height:32px;"></div>`;
+            } else if (msg.hidden) {
+              bubbleHTML = `<div class="message-bubble is-hidden">가려진 메시지입니다</div>`;
             } else if (isDmImage(msg.content)) {
               bubbleHTML = `<div class="message-bubble photo">${dmImageHtml(msg.content)}</div>`;
             } else {
@@ -2565,7 +3002,9 @@ document.querySelector('.back-btn').addEventListener('click', () => {
           let h=''; if(!isMe) h+=`<div class="message-sender">${escapeHTML(senderName)}</div>`;
           h+=`<div class="message-row ${isMe?'me':'other'}">${bubbleHTML}<div class="msg-side">${uc>0?`<span class="unread-count" id="unread-${msg.id}">${uc}</span>`:`<span class="unread-count" id="unread-${msg.id}" style="opacity:0;">0</span>`}<span class="message-time" style="margin:0;">${time}</span></div></div>`;
           if(reactionBarHTML) h+=reactionBarHTML;
-          h+=`<div class="reply-action"><button class="reply-trigger-btn" onclick="enterReplyModeById('${msg.id}')" aria-label="답장"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"></polyline><path d="M20 20v-7a4 4 0 0 0-4-4H4"></path></svg></button><button class="emotion-trigger-btn" onclick="event.stopPropagation(); toggleEmotionPopup('${msg.id}', this)" aria-label="반응"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg></button></div>`;
+          const canHide = activeShareRole === 'owner' || activeShareRole === 'vice';
+          const hideBtn = canHide ? `<button class="hide-trigger-btn" type="button" onclick="event.stopPropagation(); toggleShareMessageHidden('${msg.id}', ${msg.hidden ? 'false' : 'true'})">${msg.hidden ? '보이기' : '가리기'}</button>` : '';
+          h+=`<div class="reply-action"><button class="reply-trigger-btn" onclick="enterReplyModeById('${msg.id}')" aria-label="답장"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"></polyline><path d="M20 20v-7a4 4 0 0 0-4-4H4"></path></svg></button><button class="emotion-trigger-btn" onclick="event.stopPropagation(); toggleEmotionPopup('${msg.id}', this)" aria-label="반응"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg></button>${hideBtn}</div>`;
           w.innerHTML=h;
 
           // touch swipe to reply
@@ -2641,9 +3080,11 @@ document.querySelector('.back-btn').addEventListener('click', () => {
             unreadByMe.forEach(id=>{ if(!readMap[id]) readMap[id]=new Set(); readMap[id].add(currentUser.id); });
             await updateUnreadCountsOnlyIndependent(msgs.filter(m=>!(m.content && m.content.startsWith('[EMOTION]') && m.reply)), roomId, readMap);
             const dot=document.getElementById(`unreadDot-${roomId}`); if(dot){dot.classList.remove('show');dot.style.display='none';}
+            const roomItem=document.querySelector(`.room-item[data-room-id="${roomId}"]`); if(roomItem) roomItem.classList.remove('unread');
           });
         }else{
           const dot=document.getElementById(`unreadDot-${roomId}`); if(dot){dot.classList.remove('show');dot.style.display='none';}
+          const roomItem=document.querySelector(`.room-item[data-room-id="${roomId}"]`); if(roomItem) roomItem.classList.remove('unread');
         }
       }catch(e){ console.error("메시지 로드 오류",e); const _c=document.getElementById('chatMessages'); if(_c) _c.classList.remove('skeleton-active'); } finally{ isLoadingMessages=false; }
     }
@@ -2734,6 +3175,7 @@ document.querySelector('.back-btn').addEventListener('click', () => {
         pendingDmPreviewUrl = URL.createObjectURL(fitted);
         document.getElementById('dmImageThumb').src = pendingDmPreviewUrl;
         document.getElementById('imagePreviewBar').hidden = false;
+        syncSendBtn();
       } catch (e) {
         showAlert('사진을 준비하지 못했습니다.');
       }
@@ -2746,6 +3188,7 @@ document.querySelector('.back-btn').addEventListener('click', () => {
       const bar = document.getElementById('imagePreviewBar');
       if (thumb) thumb.removeAttribute('src');
       if (bar) bar.hidden = true;
+      syncSendBtn();
     }
     function openDmPhoto(src) {
       const view = document.getElementById('dmPhotoView');
@@ -2779,7 +3222,8 @@ document.querySelector('.back-btn').addEventListener('click', () => {
       tempWrapper.innerHTML = `<div class="message-row me">${bubble}<div class="msg-side"><span class="message-time" style="margin:0; display:flex; align-items:center; gap:2px;">${time} <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg></span></div></div>`;
       container.appendChild(tempWrapper);
       container.scrollTop = container.scrollHeight;
-      input.value = ''; input.style.height = '44px';
+      input.value = ''; input.style.height = '28px';
+      syncSendBtn();
       const newMessageId = (crypto.randomUUID? crypto.randomUUID() : 'msg-' + Date.now() + '-' + Math.random().toString(36).slice(2));
       const replyIdForSend = replyTarget ? replyTarget.id : null;
       try {
@@ -2798,13 +3242,20 @@ document.querySelector('.back-btn').addEventListener('click', () => {
         await loadMessages(activeRoomId, false);
         bumpRoomToTop(activeRoomId, file ? '사진' : text);
       } catch (e) { showAlert("메시지 전송에 실패했습니다."); tempWrapper.remove(); input.value = text; }
-      finally { isSending = false; document.getElementById('sendBtn').disabled = false; input.focus(); }
+      finally { isSending = false; syncSendBtn(); input.focus(); }
     }
 
+    function syncSendBtn() {
+      const btn = document.getElementById('sendBtn');
+      const input = document.getElementById('messageInput');
+      if (!btn || !input) return;
+      btn.disabled = isSending || (!input.value.trim() && !pendingDmImage);
+    }
 
     function resizeInput(el) {
       el.style.height = '28px';
       el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+      syncSendBtn();
     }
 
 
@@ -3338,12 +3789,62 @@ document.querySelector('.back-btn').addEventListener('click', () => {
 
     function openCreateRoomModal() {
       openSheetModal('createRoomModal');
+      createRoomType = '';
+      document.getElementById('createTypeStep').hidden = false;
+      document.getElementById('createFormStep').hidden = true;
+      document.getElementById('createCloseBtn').hidden = false;
+      document.getElementById('createBackBtn').hidden = true;
+      document.getElementById('createModalTitle').textContent = '새 메시지';
+      document.getElementById('createRoomBtn').hidden = true;
       document.getElementById('newRoomName').value = '';
+      const shareName = document.getElementById('shareRoomName');
+      const shareDesc = document.getElementById('shareRoomDesc');
+      if (shareName) shareName.value = '';
+      if (shareDesc) shareDesc.value = '';
+      resetShareCreateExtras();
       const filter = document.getElementById('createUserFilter');
       if (filter) filter.value = '';
       selectedUserIds.clear();
       updateSelectedDisplay('create');
-      renderPicker('create', '');
+    }
+
+    function chooseCreateType(type) {
+      createRoomType = type === 'share' ? 'share' : 'private';
+      document.getElementById('createTypeStep').hidden = true;
+      document.getElementById('createFormStep').hidden = false;
+      document.getElementById('createCloseBtn').hidden = true;
+      document.getElementById('createBackBtn').hidden = false;
+      document.getElementById('createRoomBtn').hidden = false;
+      document.getElementById('createModalTitle').textContent = createRoomType === 'share' ? '셰어 메시지' : '비공개 채팅';
+      document.getElementById('createRoomBtn').textContent = createRoomType === 'share' ? '만들기' : '채팅';
+      document.getElementById('shareCreateFields').hidden = createRoomType !== 'share';
+      document.getElementById('createNameGroup').hidden = createRoomType === 'share' ? true : selectedUserIds.size < 2;
+      const pickerTo = document.getElementById('createPickerTo');
+      const pickerList = document.getElementById('createUserList');
+      if (pickerTo) pickerTo.hidden = createRoomType === 'share';
+      if (pickerList) pickerList.hidden = createRoomType === 'share';
+      if (createRoomType !== 'share') renderPicker('create', '');
+      syncCreateBtn();
+    }
+
+    function backCreateType() {
+      createRoomType = '';
+      document.getElementById('createTypeStep').hidden = false;
+      document.getElementById('createFormStep').hidden = true;
+      document.getElementById('createCloseBtn').hidden = false;
+      document.getElementById('createBackBtn').hidden = true;
+      document.getElementById('createRoomBtn').hidden = true;
+      document.getElementById('createModalTitle').textContent = '새 메시지';
+    }
+
+    function syncCreateBtn() {
+      const btn = document.getElementById('createRoomBtn');
+      if (!btn || btn.hidden) return;
+      if (createRoomType === 'share') {
+        btn.disabled = !(document.getElementById('shareRoomName')?.value || '').trim() || !shareCreateBannerUrl || !shareCreateProfileUrl;
+      } else {
+        btn.disabled = selectedUserIds.size === 0;
+      }
     }
 
     function openInviteModal() {
@@ -3621,8 +4122,9 @@ document.querySelector('.back-btn').addEventListener('click', () => {
       if(!box) return;
       box.innerHTML='';
       const ids = Array.from(selectedUserIds);
-      if (go) go.disabled = ids.length === 0;
-      if (nameGroup) nameGroup.hidden = ids.length < 2;
+      if (caller === 'create') syncCreateBtn();
+      else if (go) go.disabled = ids.length === 0;
+      if (nameGroup) nameGroup.hidden = createRoomType === 'share' ? true : ids.length < 2;
       ids.forEach(uid=>{
         const u = getUserInfo(uid);
         const chip = document.createElement('div');
@@ -3688,14 +4190,25 @@ document.querySelector('.back-btn').addEventListener('click', () => {
       }
     }
 
+    function shareRoleLabel(role) {
+      if (role === 'owner') return '방장';
+      if (role === 'vice') return '부방장';
+      return '';
+    }
+
     function renderRoomMembersList() {
       const members = roomMembersMap[activeRoomId] || [];
       const container = document.getElementById('roomMembersList');
       if (!container) return;
       container.innerHTML = '';
+      const room = roomsCache[activeRoomId] || {};
+      const roleMap = {};
+      (room.members || []).forEach(member => { if (member && member.id) roleMap[member.id] = member.role || 'member'; });
+      const canModerate = activeShareRole === 'owner' || activeShareRole === 'vice';
 
       members.forEach(id => {
         const u = getUserInfo(id);
+        const role = roleMap[id] || (room.created_by === id ? 'owner' : 'member');
         const item = document.createElement('div');
         item.className = 'user-select-item';
         item.title = '클릭하여 프로필로 이동';
@@ -3703,15 +4216,24 @@ document.querySelector('.back-btn').addEventListener('click', () => {
         const avatarHTML = u.profile_image
           ? `<img src="${u.profile_image}" style="width:100%; height:100%; object-fit:cover;">`
           : `<span style="font-size:12px;">${u.nickname[0]}</span>`;
+        const badge = shareRoleLabel(role) ? `<span class="share-role-badge">${shareRoleLabel(role)}</span>` : '';
+        const actions = [];
+        if (activeShareRole === 'owner' && id !== currentUser.id && role !== 'owner') {
+          actions.push(`<button type="button" onclick="event.stopPropagation(); setShareVice('${id}', ${role === 'vice' ? 'false' : 'true'})">${role === 'vice' ? '부방장 해제' : '부방장'}</button>`);
+        }
+        if (canModerate && id !== currentUser.id && role !== 'owner' && !(activeShareRole === 'vice' && role === 'vice')) {
+          actions.push(`<button type="button" onclick="event.stopPropagation(); kickShareMember('${id}', false)">추방</button>`);
+          actions.push(`<button type="button" onclick="event.stopPropagation(); kickShareMember('${id}', true)">차단</button>`);
+        }
 
         item.innerHTML = `
           <div class="user-meta">
             <div style="width:32px; height:32px; border-radius:50%; background:var(--bg3); display:flex; align-items:center; justify-content:center; overflow:hidden;">
               ${avatarHTML}
             </div>
-            <span>${escapeHTML(u.nickname)} ${id === currentUser.id ? '(나)' : ''}</span>
+            <span>${escapeHTML(u.nickname)} ${id === currentUser.id ? '(나)' : ''}${badge}</span>
           </div>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--t3)" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+          ${actions.length ? `<div class="share-mod-actions">${actions.join('')}</div>` : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--t3)" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>`}
         `;
 
         item.onclick = () => {
@@ -3750,6 +4272,8 @@ document.querySelector('.back-btn').addEventListener('click', () => {
 
       const displayRoomName = document.getElementById('activeRoomName').textContent;
       document.getElementById('infoRoomName').value = displayRoomName;
+      const shareBtn = document.getElementById('roomShareLinkBtn');
+      if (shareBtn) shareBtn.hidden = !(roomsCache[activeRoomId] && roomsCache[activeRoomId].visibility === 'share');
       renderRoomMembersList();
     }
     window.closeRoomInfoPanel = closeRoomInfoPanel;
@@ -3880,13 +4404,112 @@ window.addEventListener('DOMContentLoaded', () => {
       renderUserSelectList(containerId, value.trim());
     }
 
+    function resetShareCreateExtras() {
+      shareCreateBannerUrl = '';
+      shareCreateProfileUrl = '';
+      shareCreateTags = [];
+      const banner = document.getElementById('shareBannerPick');
+      const profile = document.getElementById('shareProfilePick');
+      if (banner) banner.innerHTML = '<span>배너 이미지</span><input type="file" accept="image/*" hidden onchange="pickShareCreateImage(this, \'banner\')">';
+      if (profile) profile.innerHTML = '<span>방 프로필</span><input type="file" accept="image/*" hidden onchange="pickShareCreateImage(this, \'profile\')">';
+      const tagInput = document.getElementById('shareTagInput');
+      if (tagInput) tagInput.value = '';
+      renderShareTagChips();
+      const suggest = document.getElementById('shareTagSuggest');
+      if (suggest) { suggest.classList.remove('open'); suggest.innerHTML = ''; }
+    }
+
+    function renderShareTagChips() {
+      const box = document.getElementById('shareTagChips');
+      if (!box) return;
+      box.innerHTML = shareCreateTags.map(tag => `<button type="button" class="share-tag-chip" onclick="removeShareTag('${escapeHTML(tag)}')">#${escapeHTML(tag)}</button>`).join('');
+    }
+
+    function addShareTag(raw) {
+      const tag = String(raw || '').trim().replace(/^#+/, '').replace(/\s+/g, '').slice(0, 20);
+      if (!tag || /['"<>&]/.test(tag)) return;
+      if (shareCreateTags.includes(tag)) return;
+      if (shareCreateTags.length >= 5) {
+        showAlert('태그는 최대 5개까지 지정할 수 있습니다.');
+        return;
+      }
+      shareCreateTags.push(tag);
+      renderShareTagChips();
+      const input = document.getElementById('shareTagInput');
+      if (input) input.value = '';
+      const suggest = document.getElementById('shareTagSuggest');
+      if (suggest) { suggest.classList.remove('open'); suggest.innerHTML = ''; }
+    }
+
+    function removeShareTag(tag) {
+      shareCreateTags = shareCreateTags.filter(item => item !== tag);
+      renderShareTagChips();
+    }
+
+    function shareTagKey(event) {
+      if (event.key !== ' ' && event.key !== 'Spacebar') return;
+      event.preventDefault();
+      addShareTag(event.target.value);
+    }
+
+    function searchShareTags(value) {
+      const keyword = String(value || '').trim().replace(/^#+/, '');
+      clearTimeout(shareTagSearchTimer);
+      const suggest = document.getElementById('shareTagSuggest');
+      if (!suggest) return;
+      if (!keyword) {
+        suggest.classList.remove('open');
+        suggest.innerHTML = '';
+        return;
+      }
+      shareTagSearchTimer = setTimeout(async () => {
+        let tags = [];
+        try {
+          tags = await api('/share-tags?q=' + encodeURIComponent(keyword));
+        } catch (e) {
+          tags = [];
+        }
+        const list = (Array.isArray(tags) ? tags : []).filter(tag => !shareCreateTags.includes(tag));
+        suggest.innerHTML = list.map(tag => `<button type="button" onclick="addShareTag('${escapeHTML(tag)}')">#${escapeHTML(tag)}</button>`).join('');
+        suggest.classList.toggle('open', list.length > 0);
+      }, 180);
+    }
+
+    async function pickShareCreateImage(inputEl, kind) {
+      const file = inputEl.files && inputEl.files[0];
+      inputEl.value = '';
+      if (!file) return;
+      if (!file.type || !file.type.startsWith('image/')) {
+        showAlert('이미지 파일만 올릴 수 있습니다.');
+        return;
+      }
+      try {
+        const fitted = await fitDmImage(file);
+        const url = await uploadDmImage(fitted);
+        const pick = document.getElementById(kind === 'banner' ? 'shareBannerPick' : 'shareProfilePick');
+        if (kind === 'banner') shareCreateBannerUrl = url;
+        else shareCreateProfileUrl = url;
+        if (pick) pick.innerHTML = `<img src="${escapeHTML(url)}" alt=""><input type="file" accept="image/*" hidden onchange="pickShareCreateImage(this, '${kind}')">`;
+        syncCreateBtn();
+      } catch (e) {
+        showAlert('이미지를 올리지 못했습니다.');
+      }
+    }
+
     async function createRoom() {
       const selectedIds = Array.from(selectedUserIds);
-      if (!selectedIds.length) {
+      const isShare = createRoomType === 'share';
+      if (!isShare && !selectedIds.length) {
         showAlert('받는 사람을 선택해주세요.');
         return;
       }
-      let name = document.getElementById('newRoomName').value.trim();
+      let name = isShare
+        ? (document.getElementById('shareRoomName').value || '').trim()
+        : document.getElementById('newRoomName').value.trim();
+      if (isShare && !name) {
+        showAlert('셰어 메시지 이름을 입력해주세요.');
+        return;
+      }
       if (!name) {
         name = selectedIds.length === 1
           ? (getUserInfo(selectedIds[0]).nickname || '새 채팅방')
@@ -3898,7 +4521,13 @@ window.addEventListener('DOMContentLoaded', () => {
       NProgress.start();
 
       try {
-        const roomPayload = { name: name, created_at: new Date().toISOString() };
+        const roomPayload = { name: name, created_at: new Date().toISOString(), visibility: isShare ? 'share' : 'private' };
+        if (isShare) {
+          roomPayload.description = (document.getElementById('shareRoomDesc').value || '').trim();
+          if (shareCreateBannerUrl) roomPayload.banner_image = shareCreateBannerUrl;
+          if (shareCreateProfileUrl) roomPayload.profile_image = shareCreateProfileUrl;
+          roomPayload.tags = shareCreateTags.slice(0, 5);
+        }
         roomPayload.id = crypto.randomUUID ? crypto.randomUUID() : 'room-' + Date.now(); 
 
         const roomRes = await api("/dm_rooms", {
@@ -3913,7 +4542,7 @@ window.addEventListener('DOMContentLoaded', () => {
           { room_id: newRoomId, user_id: currentUser.id, joined_at: new Date().toISOString() }
         ];
 
-        selectedIds.forEach(id => {
+        if (!isShare) selectedIds.forEach(id => {
           membersData.push({ room_id: newRoomId, user_id: id, joined_at: new Date().toISOString() });
         });
 
@@ -3939,8 +4568,13 @@ window.addEventListener('DOMContentLoaded', () => {
 
         closeModals();
         await loadRooms();
+        if (isShare) {
+          try { await api(`/share-rooms/${encodeURIComponent(newRoomId)}`); } catch (e) {}
+          await loadShareRooms();
+          switchDmTab('share');
+        }
         openRoom(newRoomId, name);
-        showAlert("새 채팅방이 개설되었습니다.");
+        showAlert(isShare ? "셰어 메시지가 만들어졌습니다." : "새 채팅방이 개설되었습니다.");
       } catch (e) {
         showAlert("방 생성 실패: " + e.message);
       } finally {
@@ -4003,6 +4637,546 @@ window.addEventListener('DOMContentLoaded', () => {
       }
     }
 
+    function shareRoomUrl(roomId) {
+      return `${location.origin}${location.pathname.replace(/[^/]+$/, '')}dm.html?share=${encodeURIComponent(roomId)}`;
+    }
+
+    let activeShareRoom = null;
+    let pendingShareUrl = '';
+    function openShareLinkSheet(room) {
+      const modal = document.getElementById('shareLinkModal');
+      const thumb = document.getElementById('shareSheetThumb');
+      const title = document.getElementById('shareSheetTitle');
+      const urlEl = document.getElementById('shareSheetUrl');
+      pendingShareUrl = shareRoomUrl(room.id);
+      if (title) title.textContent = room.name || '셰어 메시지';
+      if (urlEl) urlEl.textContent = pendingShareUrl;
+      if (thumb) {
+        thumb.innerHTML = (room.profile_image || room.creator_image)
+          ? `<img src="${escapeHTML(room.profile_image || room.creator_image)}" alt="">`
+          : escapeHTML((room.name || '셰')[0]);
+      }
+      modal?.classList.add('open');
+    }
+    function closeShareLinkModal() {
+      document.getElementById('shareLinkModal')?.classList.remove('open');
+    }
+    async function copyShareLinkNow() {
+      try {
+        await navigator.clipboard.writeText(pendingShareUrl);
+        showAlert('링크를 복사했습니다.');
+      } catch (e) {
+        showAlert(pendingShareUrl);
+      }
+    }
+
+    function placeShareChrome() {
+      const pane = document.getElementById('shareMinePane');
+      const listPane = document.querySelector('.room-list-pane');
+      const container = document.getElementById('dmContainer');
+      const joinPane = document.getElementById('shareJoinPane');
+      const header = document.getElementById('dmListHeader');
+      if (!pane || !listPane || !container || !header) return;
+      if (dmListTab === 'share') {
+        pane.prepend(header);
+        if (window.innerWidth <= 768) listPane.prepend(pane);
+        else if (joinPane) container.insertBefore(pane, joinPane);
+        else container.appendChild(pane);
+      } else {
+        listPane.prepend(header);
+        if (joinPane) container.insertBefore(pane, joinPane);
+        else container.appendChild(pane);
+      }
+    }
+
+    function sharePagePath() {
+      const url = new URL(location.href);
+      url.searchParams.delete('share');
+      url.searchParams.delete('room');
+      url.searchParams.delete('tab');
+      if (dmListTab === 'share') {
+        url.searchParams.set('tab', 'share');
+        if (activeShareRoomId) url.searchParams.set('share', activeShareRoomId);
+        else if (activeRoomId) url.searchParams.set('room', activeRoomId);
+      } else if (activeRoomId) {
+        url.searchParams.set('room', activeRoomId);
+      }
+      const query = url.searchParams.toString();
+      return url.pathname + (query ? '?' + query : '');
+    }
+
+    function syncSharePage(push) {
+      if (shareHistoryLock) return;
+      const next = sharePagePath();
+      const current = location.pathname + location.search;
+      if (current === next) return;
+      const state = { sharePage: true, tab: dmListTab, share: activeShareRoomId, room: activeRoomId };
+      if (push) history.pushState(state, '', next);
+      else history.replaceState(state, '', next);
+    }
+
+    function switchDmTab(tab) {
+      const next = tab === 'share' ? 'share' : 'inbox';
+      if (next !== dmListTab) {
+        if (activeRoomId) closeRoom();
+        closeShareJoin(true);
+      }
+      dmListTab = next;
+      document.getElementById('dmContainer')?.classList.toggle('share-mode', dmListTab === 'share');
+      document.getElementById('dmContainer')?.classList.remove('share-chat-open', 'share-join-open');
+      document.getElementById('dmTabInbox')?.classList.toggle('active', dmListTab === 'inbox');
+      document.getElementById('dmTabShare')?.classList.toggle('active', dmListTab === 'share');
+      const roomList = document.getElementById('roomList');
+      const shareList = document.getElementById('shareList');
+      const exploreHead = document.getElementById('shareExploreHead');
+      const composeBtn = document.getElementById('composeBtn');
+      if (roomList) roomList.hidden = dmListTab !== 'inbox';
+      if (shareList) shareList.hidden = dmListTab !== 'share';
+      if (exploreHead) exploreHead.hidden = dmListTab !== 'share';
+      if (composeBtn) composeBtn.hidden = dmListTab === 'share';
+      const search = document.getElementById('roomSearchInput');
+      if (search) search.placeholder = dmListTab === 'share' ? '셰어 메시지 검색' : '대화 검색';
+      placeShareChrome();
+      if (dmListTab === 'share') {
+        const hasCache = shareRoomsCache.length > 0;
+        loadShareRooms(hasCache);
+        if (!shareFeedSeen.length) loadShareFeed(true);
+      } else applyRoomFilter();
+      syncSharePage(false);
+    }
+
+    function shareMineSignature(rooms) {
+      return rooms.map(room => [
+        room.id,
+        room.name || '',
+        room.member_count || 0,
+        room.message_count || 0,
+        room.created_at || '',
+        ((room.preview || []).slice(-1)[0] || {}).content || room.description || '',
+        (room.members || []).map(member => member.profile_image || member.nickname || member.id || '').join(',')
+      ].join('|')).join(';') + '::' + roomSearchQuery.trim().toLowerCase();
+    }
+
+    async function loadShareRooms(silent = false) {
+      const mineEl = document.getElementById('shareMineList');
+      if (!silent && mineEl && !shareRoomsCache.length) {
+        mineEl.innerHTML = '<div class="dm-empty">불러오는 중...</div>';
+      }
+      try {
+        const rows = await api('/share-rooms');
+        const nextRooms = Array.isArray(rows) ? rows : [];
+        nextRooms.forEach(room => {
+          room.members = resolveShareMembers(room);
+        });
+        const mine = nextRooms.filter(room => room.joined);
+        const nextSig = shareMineSignature(mine);
+        shareRoomsCache = nextRooms;
+        if (silent && nextSig === shareMineSig && mineEl?.querySelector('.share-row, .dm-empty')) return;
+        renderShareMineList(silent);
+      } catch (e) {
+        if (!silent && mineEl) mineEl.innerHTML = '<div class="dm-empty"><p>참여 중인 목록을 불러오지 못했습니다.</p></div>';
+      }
+    }
+
+    function resolveShareMembers(source) {
+      const roomId = String((source && (source.room_id || source.id)) || '');
+      const room = shareRoomsCache.find(item => String(item.id) === roomId) || source || {};
+      const listed = Array.isArray(source && source.members) && source.members.length
+        ? source.members
+        : (Array.isArray(room.members) && room.members.length && room !== source ? room.members : null);
+      if (listed) return listed.slice(0, 4);
+      const ids = (roomMembersMap[roomId] || []).filter(id => !currentUser || id !== currentUser.id);
+      if (ids.length) return ids.slice(0, 4).map(id => getUserInfo(id));
+      const seen = new Set();
+      const fromMessages = [];
+      [...(room.preview || []), ...(source && source.preview || []), ...(room.recent || [])].forEach(msg => {
+        if (!msg || !msg.sender_id || seen.has(msg.sender_id)) return;
+        seen.add(msg.sender_id);
+        fromMessages.push(getUserInfo(msg.sender_id));
+      });
+      if (fromMessages.length) return fromMessages.slice(0, 4);
+      const image = (source && source.creator_image) || room.creator_image || '';
+      const nick = (source && source.creator_nickname) || room.creator_nickname || (source && source.room_name) || room.name || '';
+      if (image || nick) return [{ nickname: nick || '?', profile_image: image || null }];
+      return [];
+    }
+
+    function shareMemberAvatarHTML(source) {
+      if (!Array.isArray(source) && source && source.profile_image) {
+        return `<div class="room-avatar grid-1"><img src="${escapeHTML(source.profile_image)}" alt=""></div>`;
+      }
+      const list = Array.isArray(source) ? source : resolveShareMembers(source || {});
+      const slice = (member) => {
+        if (member && member.profile_image) return `<img src="${escapeHTML(member.profile_image)}" alt="">`;
+        const letter = ((member && (member.nickname || member.id)) || '?')[0];
+        return `<div class="avatar-text">${escapeHTML(letter)}</div>`;
+      };
+      const label = (!Array.isArray(source) && ((source && (source.room_name || source.name)) || '?')) || '?';
+      if (!list.length) return `<div class="room-avatar grid-1"><div class="avatar-text">${escapeHTML(label[0])}</div></div>`;
+      if (list.length === 1) return `<div class="room-avatar grid-1">${slice(list[0])}</div>`;
+      if (list.length === 2) return `<div class="room-avatar grid-2">${slice(list[0])}${slice(list[1])}</div>`;
+      if (list.length === 3) return `<div class="room-avatar grid-3">${slice(list[0])}${slice(list[1])}${slice(list[2])}</div>`;
+      return `<div class="room-avatar grid-4">${slice(list[0])}${slice(list[1])}${slice(list[2])}${slice(list[3])}</div>`;
+    }
+
+    function formatSharePostTime(dateString) {
+      const now = new Date();
+      const date = new Date(dateString);
+      if (Number.isNaN(date.getTime())) return '';
+      const diffMin = Math.floor((now - date) / 60000);
+      const diffHour = Math.floor(diffMin / 60);
+      const diffDay = Math.floor(diffHour / 24);
+      if (diffMin < 1) return '방금 전';
+      if (diffMin < 60) return diffMin + '분 전';
+      if (diffHour < 24) return diffHour + '시간 전';
+      if (diffDay < 7) return diffDay + '일 전';
+      return date.toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' });
+    }
+
+    function shareRowHTML(room, index, animate) {
+      const preview = (room.preview || []).map(msg => msg.content).filter(Boolean).slice(-1)[0] || room.description || '아직 메시지가 없습니다.';
+      const id = String(room.id).replace(/'/g, '');
+      return `
+        <div class="share-row${animate ? ' share-enter' : ''}" data-room-id="${escapeHTML(id)}" style="--room-i:${index}" onclick="openJoinedShareRoom('${id}')">
+          ${shareMemberAvatarHTML(room)}
+          <div class="share-row-main">
+            <div class="share-row-top">
+              <div class="share-row-name">${escapeHTML(room.name || '셰어 메시지')}</div>
+              <span class="share-row-count">${room.member_count || 0}</span>
+            </div>
+            <div class="share-row-preview">${escapeHTML(preview)}</div>
+          </div>
+          <div class="share-row-side">
+            <div class="share-row-time">${room.created_at ? shortRoomTime(room.created_at) : ''}</div>
+            <div class="share-row-comments">댓글 ${room.message_count || 0}</div>
+          </div>
+        </div>`;
+    }
+
+    function sharePostHTML(post) {
+      const roomId = String(post.room_id || '').replace(/'/g, '');
+      return `
+        <article class="share-post share-enter" style="--room-i:${shareFeedSeen.length % 5}" onclick="openShareJoin('${roomId}')">
+          <div class="share-post-head">
+            ${shareMemberAvatarHTML(post)}
+            <div class="share-post-meta">
+              <div class="share-post-name">${escapeHTML(post.room_name || '셰어 메시지')}</div>
+              <div class="share-post-time">${escapeHTML(formatSharePostTime(post.created_at))}</div>
+            </div>
+          </div>
+          <div class="share-post-content">${escapeHTML(post.content || '')}</div>
+          <div class="share-post-actions">
+            <span class="share-post-like">
+              <svg viewBox="0 0 2300 2300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="currentColor" d="M 2169.75708 1273.707397 C 2082.986328 1435.051758 1959.814697 1592.116455 1800.239746 1744.902832 C 1640.756348 1897.699951 1451.88208 2043.705688 1233.619141 2182.920898 C 1220.223145 2191.470215 1206.115234 2198.850586 1191.452637 2204.979248 C 1165.430908 2218.340332 1134.569092 2218.340332 1108.547363 2204.979248 C 1093.884766 2198.850586 1079.776855 2191.470215 1066.380859 2182.920898 C 848.148438 2043.693726 659.267578 1897.687988 499.74292 1744.902832 C 340.21582 1592.116455 217.04187 1435.051758 130.216797 1273.707397 C 43.415771 1112.370728 0 944.232666 0 779.5177 C 0 642.959229 28.581055 527.005981 85.715088 421.457642 C 139.349243 319.653564 219.24231 234.056396 317.106201 173.547607 C 414.637207 113.417725 527.301025 82.374756 641.860352 84.066162 C 755.30127 84.066162 858.310303 112.998535 943.981934 171.086914 C 1030.09082 228.040771 1100.847168 305.330322 1150 396.127686 C 1199.152832 305.330322 1269.90918 228.040771 1356.018066 171.086914 C 1441.689697 112.998535 1544.744385 84.066162 1658.139648 84.066162 C 1772.703369 82.367188 1885.371582 113.411133 1982.904785 173.547607 C 2080.76001 234.048828 2160.637695 319.64917 2214.239258 421.457642 C 2271.384033 527.005981 2300 642.959229 2300 779.5177 C 2300 944.232666 2256.584229 1112.370728 2169.75708 1273.707397 Z"/></svg>
+              <span>${post.reaction_count || 0}</span>
+            </span>
+            <span class="share-post-reply">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              <span>${post.reply_count || 0}</span>
+            </span>
+          </div>
+        </article>`;
+    }
+
+    function renderShareMineList(silent = false) {
+      const mineEl = document.getElementById('shareMineList');
+      if (!mineEl) return;
+      const kw = roomSearchQuery.trim().toLowerCase();
+      const mine = shareRoomsCache.filter(room => {
+        if (!room.joined) return false;
+        if (!kw) return true;
+        return `${room.name || ''} ${room.description || ''} ${room.creator_nickname || ''}`.toLowerCase().includes(kw);
+      });
+      const nextSig = shareMineSignature(mine);
+      if (silent && nextSig === shareMineSig && mineEl.querySelector('.share-row, .dm-empty')) return;
+      shareMineSig = nextSig;
+      const animate = !shareMineAnimated;
+      if (!mine.length) {
+        mineEl.innerHTML = '<div class="dm-empty"><p>참여 중인 셰어 메시지가 없습니다.</p></div>';
+        return;
+      }
+      const existing = new Map([...mineEl.querySelectorAll('.share-row[data-room-id]')].map(el => [el.dataset.roomId, el]));
+      const canReuse = silent && existing.size > 0;
+      if (!canReuse) mineEl.innerHTML = '';
+      mine.forEach((room, index) => {
+        const id = String(room.id);
+        let row = canReuse ? existing.get(id) : null;
+        if (!row) {
+          const wrap = document.createElement('div');
+          wrap.innerHTML = shareRowHTML(room, index, animate).trim();
+          row = wrap.firstElementChild;
+        } else {
+          const wrap = document.createElement('div');
+          wrap.innerHTML = shareRowHTML(room, index, false).trim();
+          const next = wrap.firstElementChild;
+          row.replaceWith(next);
+          row = next;
+        }
+        mineEl.appendChild(row);
+        if (row.classList.contains('share-enter')) {
+          row.addEventListener('animationend', () => row.classList.remove('share-enter'), { once: true });
+        }
+      });
+      [...existing.values()].forEach(el => {
+        if (el.isConnected && !mine.some(room => String(room.id) === el.dataset.roomId)) el.remove();
+      });
+      if (animate) shareMineAnimated = true;
+    }
+
+    function renderShareList() {
+      renderShareMineList();
+    }
+
+    function shareFeedNearEnd() {
+      const listEl = document.getElementById('shareList');
+      if (!listEl || shareFeedDone) return false;
+      return listEl.scrollTop + listEl.clientHeight >= listEl.scrollHeight - 240;
+    }
+
+    async function loadShareFeed(reset = false) {
+      const listEl = document.getElementById('shareList');
+      if (!listEl) return;
+      if (reset) {
+        shareFeedSeq += 1;
+        shareFeedSeen = [];
+        shareFeedDone = false;
+        shareFeedLoading = false;
+        shareFeedObserver?.disconnect();
+        listEl.innerHTML = '<div class="dm-empty">탐색 메시지를 불러오는 중...</div>';
+      }
+      if (shareFeedLoading || shareFeedDone) return;
+      const seq = shareFeedSeq;
+      shareFeedLoading = true;
+      if (!reset) {
+        const more = document.createElement('div');
+        more.className = 'share-feed-more';
+        more.id = 'shareFeedMore';
+        more.textContent = '불러오는 중...';
+        listEl.appendChild(more);
+      }
+      try {
+        const params = new URLSearchParams({ limit: '5' });
+        if (shareFeedSeen.length) params.set('exclude', shareFeedSeen.join(','));
+        if (roomSearchQuery.trim()) params.set('q', roomSearchQuery.trim());
+        let data;
+        try {
+          data = await api('/share-feed?' + params.toString());
+        } catch (feedErr) {
+          data = fallbackShareFeed();
+        }
+        if (seq !== shareFeedSeq) return;
+        const items = Array.isArray(data?.items) ? data.items : [];
+        document.getElementById('shareFeedMore')?.remove();
+        document.getElementById('shareFeedSentinel')?.remove();
+        if (reset) listEl.innerHTML = '';
+        if (!items.length && !shareFeedSeen.length) {
+          listEl.innerHTML = `<div class="dm-empty"><p>${roomSearchQuery.trim() ? '검색 결과가 없습니다.' : '아직 탐색할 메시지가 없습니다.'}</p></div>`;
+          shareFeedDone = true;
+          return;
+        }
+        items.forEach(item => {
+          shareFeedSeen.push(String(item.id));
+          listEl.insertAdjacentHTML('beforeend', sharePostHTML(item));
+          const postEl = listEl.querySelector('.share-post:last-of-type');
+          postEl?.addEventListener('animationend', () => postEl.classList.remove('share-enter'), { once: true });
+        });
+        shareFeedDone = !!data?.done || items.length < 5;
+        if (!shareFeedDone) {
+          const sentinel = document.createElement('div');
+          sentinel.id = 'shareFeedSentinel';
+          sentinel.className = 'share-feed-more';
+          sentinel.textContent = '더 불러오는 중...';
+          listEl.appendChild(sentinel);
+          shareFeedObserver?.disconnect();
+          shareFeedObserver = new IntersectionObserver((entries) => {
+            if (entries.some(entry => entry.isIntersecting) && dmListTab === 'share') loadShareFeed(false);
+          }, { root: listEl, rootMargin: '240px' });
+          shareFeedObserver.observe(sentinel);
+        }
+      } catch (e) {
+        if (seq !== shareFeedSeq) return;
+        document.getElementById('shareFeedMore')?.remove();
+        if (!shareFeedSeen.length) listEl.innerHTML = '<div class="dm-empty"><p>탐색 메시지를 불러오지 못했습니다.</p></div>';
+      } finally {
+        if (seq === shareFeedSeq) {
+          shareFeedLoading = false;
+          if (!shareFeedDone && shareFeedNearEnd()) loadShareFeed(false);
+        }
+      }
+    }
+
+    function fallbackShareFeed() {
+      const kw = roomSearchQuery.trim().toLowerCase();
+      const posts = [];
+      shareRoomsCache.forEach(room => {
+        (room.preview || []).forEach(msg => {
+          if (shareFeedSeen.includes(String(msg.id))) return;
+          const text = `${room.name || ''} ${msg.content || ''}`.toLowerCase();
+          if (kw && !text.includes(kw)) return;
+          posts.push({
+            id: msg.id,
+            room_id: room.id,
+            room_name: room.name || '셰어 메시지',
+            content: msg.content || '',
+            created_at: msg.created_at,
+            reaction_count: 0,
+            reply_count: 0,
+            members: resolveShareMembers(room),
+            profile_image: room.profile_image || null,
+            tags: room.tags || [],
+            joined: !!room.joined,
+          });
+        });
+      });
+      for (let i = posts.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [posts[i], posts[j]] = [posts[j], posts[i]];
+      }
+      const items = posts.slice(0, 5);
+      return { items, done: posts.length <= 5 };
+    }
+
+    function openJoinedShareRoom(roomId) {
+      const room = shareRoomsCache.find(item => String(item.id) === String(roomId))
+        || roomsCache[roomId]
+        || {};
+      if (dmListTab !== 'share') switchDmTab('share');
+      openRoom(roomId, room.name || '셰어 메시지');
+    }
+
+    async function openShareJoin(roomId) {
+      if (activeRoomId) closeRoom();
+      activeShareRoomId = roomId;
+      const container = document.getElementById('dmContainer');
+      const pane = document.getElementById('shareJoinPane');
+      const body = document.getElementById('shareJoinBody');
+      container?.classList.remove('share-chat-open');
+      container?.classList.add('share-join-open');
+      document.body.classList.add('chat-room-active');
+      if (pane) pane.classList.add('open');
+      if (body) body.innerHTML = '<div class="dm-empty">불러오는 중...</div>';
+      syncSharePage(new URLSearchParams(location.search).get('share') !== String(roomId));
+      try {
+        const room = await api(`/share-rooms/${encodeURIComponent(roomId)}`);
+        if (String(activeShareRoomId) !== String(roomId)) return;
+        activeShareRoom = room;
+        const joinBtn = document.getElementById('shareJoinBtn');
+        if (joinBtn) joinBtn.textContent = room.joined ? '열기' : '참여하기';
+        const recent = (room.recent || []).map(msg => {
+          const nick = getUserInfo(msg.sender_id).nickname || '알 수 없음';
+          return `<div class="share-join-msg"><b>${escapeHTML(nick)}</b><span>${escapeHTML(msg.content || '')}</span></div>`;
+        }).join('') || '<div class="dm-empty">아직 메시지가 없습니다.</div>';
+        const thumb = shareMemberAvatarHTML(room);
+        const banner = room.banner_image
+          ? `<div class="share-join-banner"><img src="${escapeHTML(room.banner_image)}" alt=""></div>`
+          : `<div class="share-join-banner"></div>`;
+        const tags = (room.tags || []).map(tag => `<span class="share-join-tag">#${escapeHTML(tag)}</span>`).join('');
+        const created = room.created_at ? new Date(room.created_at).toLocaleDateString('ko-KR') : '';
+        if (body) {
+          body.innerHTML = `
+            ${banner}
+            <div class="share-join-thumb">${thumb}</div>
+            <div class="share-join-hero">
+              <h3>${escapeHTML(room.name || '셰어 메시지')}</h3>
+              <div class="share-join-stats"><span>${escapeHTML(room.creator_nickname || '')}</span><span>참여자 ${room.member_count || 0}</span>${created ? `<span>개설일 ${escapeHTML(created)}</span>` : ''}</div>
+              ${tags ? `<div class="share-join-tags">${tags}</div>` : ''}
+              <p>${escapeHTML(room.description || '소개가 없습니다.')}</p>
+            </div>
+            <div class="share-join-preview">${recent}</div>`;
+        }
+      } catch (e) {
+        if (body) body.innerHTML = '<div class="dm-empty">셰어 메시지를 찾을 수 없습니다.</div>';
+      }
+    }
+
+    function closeShareJoin(silent) {
+      activeShareRoomId = null;
+      const pane = document.getElementById('shareJoinPane');
+      if (pane) pane.classList.remove('open');
+      document.getElementById('dmContainer')?.classList.remove('share-join-open');
+      if (silent) return;
+      document.body.classList.remove('chat-room-active');
+      const emptyState = document.getElementById('chatEmptyState');
+      if (emptyState && !activeRoomId) emptyState.style.display = 'flex';
+      if (dmListTab === 'share') syncSharePage(false);
+    }
+
+    async function joinCurrentShareRoom() {
+      if (!activeShareRoomId) return;
+      const btn = document.getElementById('shareJoinBtn');
+      if (btn) btn.disabled = true;
+      const roomId = activeShareRoomId;
+      try {
+        const already = document.getElementById('shareJoinBtn')?.textContent === '열기';
+        if (!already) {
+          await api(`/share-rooms/${encodeURIComponent(roomId)}/join`, { method: 'POST', body: '{}' });
+        }
+        await loadRooms(true);
+        await loadShareRooms(true);
+        const room = roomsCache[roomId] || shareRoomsCache.find(r => String(r.id) === String(roomId)) || {};
+        openRoom(roomId, room.name || '셰어 메시지');
+      } catch (e) {
+        showAlert('참가하지 못했습니다.');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function toggleShareMessageHidden(messageId, hidden) {
+      if (!activeRoomId) return;
+      try {
+        await api(`/share-rooms/${encodeURIComponent(activeRoomId)}/hide`, {
+          method: 'POST',
+          body: JSON.stringify({ message_id: messageId, hidden: hidden !== false && hidden !== 'false' })
+        });
+        await loadMessages(activeRoomId, true);
+      } catch (e) {
+        showAlert('메시지를 가리지 못했습니다.');
+      }
+    }
+
+    async function setShareVice(userId, makeVice) {
+      if (!activeRoomId) return;
+      try {
+        await api(`/share-rooms/${encodeURIComponent(activeRoomId)}/staff`, {
+          method: 'POST',
+          body: JSON.stringify({ user_id: userId, role: makeVice ? 'vice' : 'member' })
+        });
+        const card = await api(`/share-rooms/${encodeURIComponent(activeRoomId)}`);
+        roomsCache[activeRoomId] = { ...(roomsCache[activeRoomId] || {}), ...card, visibility: 'share' };
+        renderRoomMembersList();
+        showAlert(makeVice ? '부방장으로 지정했습니다.' : '부방장을 해제했습니다.');
+      } catch (e) {
+        showAlert('권한을 바꾸지 못했습니다.');
+      }
+    }
+
+    async function kickShareMember(userId, block) {
+      if (!activeRoomId) return;
+      try {
+        await api(`/share-rooms/${encodeURIComponent(activeRoomId)}/${block ? 'block' : 'kick'}`, {
+          method: 'POST',
+          body: JSON.stringify({ user_id: userId })
+        });
+        roomMembersMap[activeRoomId] = (roomMembersMap[activeRoomId] || []).filter(id => id !== userId);
+        const card = await api(`/share-rooms/${encodeURIComponent(activeRoomId)}`);
+        roomsCache[activeRoomId] = { ...(roomsCache[activeRoomId] || {}), ...card, visibility: 'share' };
+        renderRoomMembersList();
+        showAlert(block ? '차단했습니다.' : '내보냈습니다.');
+      } catch (e) {
+        showAlert(block ? '차단하지 못했습니다.' : '내보내지 못했습니다.');
+      }
+    }
+
+    function shareCurrentShareRoom() {
+      const room = activeShareRoom || shareRoomsCache.find(r => String(r.id) === String(activeShareRoomId));
+      if (room) openShareLinkSheet(room);
+    }
+    function shareActiveRoomLink() {
+      const room = roomsCache[activeRoomId];
+      if (room) openShareLinkSheet({ ...room, creator_image: '' });
+    }
+
     function escapeHTML(str) {
       if (!str) return '';
       return str.replace(/[&<>'"]/g, 
@@ -4010,6 +5184,36 @@ window.addEventListener('DOMContentLoaded', () => {
       );
     }
     document.getElementById('leaveRoomConfirmBtn')?.addEventListener('click', leaveRoomConfirmed);
+    document.getElementById('shareList')?.addEventListener('scroll', () => {
+      if (dmListTab === 'share' && shareFeedNearEnd()) loadShareFeed(false);
+    });
+    window.addEventListener('resize', () => {
+      if (dmListTab === 'share') placeShareChrome();
+    });
+    window.addEventListener('popstate', () => {
+      shareHistoryLock = true;
+      const params = new URLSearchParams(location.search);
+      const shareId = params.get('share');
+      const roomId = params.get('room');
+      if (shareId || params.get('tab') === 'share') {
+        if (dmListTab !== 'share') switchDmTab('share');
+        if (shareId) openShareJoin(shareId);
+        else {
+          closeShareJoin(true);
+          if (roomId) openJoinedShareRoom(roomId);
+          else if (activeRoomId) closeRoom();
+        }
+      } else {
+        closeShareJoin(true);
+        if (activeRoomId) closeRoom();
+        if (dmListTab !== 'inbox') switchDmTab('inbox');
+        if (roomId) {
+          const roomEl = document.querySelector(`.room-item[data-room-id="${roomId}"]`);
+          if (roomEl) roomEl.click();
+        }
+      }
+      shareHistoryLock = false;
+    });
     initPage();
   </script>
   <script src="sharer-profile-sheet-host.js"></script>
