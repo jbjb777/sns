@@ -27,6 +27,7 @@
     if (savedTheme === 'light') {
       document.documentElement.setAttribute('data-theme', 'light');
     }
+    
   </script>
 
   <link rel="icon" type="image/svg+xml" href="./logo.svg">
@@ -35,6 +36,9 @@
   <script>window.NProgress = window.NProgress || { configure(){}, start(){}, done(){}, set(){}, inc(){} };</script>
   <script src="sharer-notifications.js"></script>
   <style>
+* {
+    -webkit-tap-highlight-color: transparent;
+}
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
     :root {
       --bg: #000;

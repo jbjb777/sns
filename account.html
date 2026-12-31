@@ -23,7 +23,7 @@
       opacity: 0; animation: fadeIn 0.4s ease forwards;
     }
     @keyframes fadeIn { to { opacity: 1; } }
-    
+
     .header { background: var(--bg); border-bottom: 1px solid var(--border); padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
     .logo-container { display: flex; align-items: center; gap: 10px; cursor: pointer; }
     .logo-svg { width: 32px; height: 32px; }
@@ -49,6 +49,9 @@
     .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(0,0,0,0.2); border-radius: 50%; border-top-color: #000; animation: spin 0.7s linear infinite; margin-right: 6px; vertical-align: middle; }
     @keyframes spin { to { transform: rotate(360deg); } }
     .footer { text-align: center; padding: 30px 20px; color: var(--t3); font-size: 11px; }
+* {
+    -webkit-tap-highlight-color: transparent;
+}
   </style>
 </head>
 <body>

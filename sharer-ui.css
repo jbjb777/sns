@@ -17,7 +17,9 @@ html {
   scrollbar-width: thin;
   scrollbar-color: var(--border2, #2a2a2a) transparent;
 }
-
+* {
+    -webkit-tap-highlight-color: transparent;
+}
 /* 버튼 안에서 올라오는 점 3개. 처리 중일 때만 .sharer-busy 를 붙인다. */
 .sharer-busy,
 .sharer-done {
